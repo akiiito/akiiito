@@ -103,8 +103,8 @@ def build_ui(path):
     # カウントダウン 10 → 3（止まる）
     for k, n in enumerate(range(10, 2, -1)):
         a_, b_ = COUNTS[k], (COUNTS[k + 1] if k + 1 < len(COUNTS) else END)
-        col = "&HFFFFFF&" if n > 5 else "&H2020F0&"
-        E(a_, b_, "count", r"{\an5\pos(600,520)\fs%d\c%s\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}%d" % (150 if n > 5 else 180, col, n), 18 if n == 3 else 13)
+        col = "&HFFFFFF&" if n > 7 else "&H2020F0&"
+        E(a_, b_, "count", r"{\an5\pos(585,540)\fs%d\c%s\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}%d" % (210 if n > 7 else 250, col, n), 18 if n == 3 else 13)
     # 2択カード
     S(CARD, END, rect(0, 0, 720, 1280), "&H000000&", "&H50&", 15, r"\fad(250,0)")
     E(CARD, END, "count", r"{\an5\pos(360,330)\fs64\c&HFFFFFF&\3c&H000000&\bord6\fad(200,0)}最後の1票。\N誰に入れる？", 16)

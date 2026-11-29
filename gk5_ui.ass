@@ -56,14 +56,14 @@ Dialogue: 14,0:00:26.00,0:00:33.50,card,,0,0,0,,{\an5\pos(360,140)\fs34\c&HFFFFF
 Dialogue: 14,0:00:26.00,0:00:33.50,card,,0,0,0,,{\an5\pos(360,215)\fs34\c&H202020&\fad(120,0)\move(360,-105,360,215,0,220)}いないはずの生徒は？
 Dialogue: 13,0:00:26.00,0:00:33.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\fad(120,0)\move(0,-320,0,0,0,220)}m 110 260 l 610 260 l 610 370 l 110 370{\p0}
 Dialogue: 15,0:00:26.50,0:00:33.50,card,,0,0,0,,{\an4\pos(130,315)\fs52\c&H202020&\t(0,500,\alpha&HFF&)\t(500,1000,\alpha&H00&)\t(1000,1500,\alpha&HFF&)\t(1500,2000,\alpha&H00&)\t(2000,2500,\alpha&HFF&)\t(2500,3000,\alpha&H00&)\t(3000,3500,\alpha&HFF&)\t(3500,4000,\alpha&H00&)}｜
-Dialogue: 13,0:00:27.50,0:00:28.45,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}10
-Dialogue: 13,0:00:28.45,0:00:29.30,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}9
-Dialogue: 13,0:00:29.30,0:00:30.07,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}8
-Dialogue: 13,0:00:30.07,0:00:30.77,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}7
-Dialogue: 13,0:00:30.77,0:00:31.39,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}6
-Dialogue: 13,0:00:31.39,0:00:31.95,count,,0,0,0,,{\an5\pos(600,520)\fs180\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}5
-Dialogue: 13,0:00:31.95,0:00:32.46,count,,0,0,0,,{\an5\pos(600,520)\fs180\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}4
-Dialogue: 18,0:00:32.46,0:00:39.50,count,,0,0,0,,{\an5\pos(600,520)\fs180\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}3
+Dialogue: 13,0:00:27.50,0:00:28.45,count,,0,0,0,,{\an5\pos(585,540)\fs210\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}10
+Dialogue: 13,0:00:28.45,0:00:29.30,count,,0,0,0,,{\an5\pos(585,540)\fs210\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}9
+Dialogue: 13,0:00:29.30,0:00:30.07,count,,0,0,0,,{\an5\pos(585,540)\fs210\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}8
+Dialogue: 13,0:00:30.07,0:00:30.77,count,,0,0,0,,{\an5\pos(585,540)\fs250\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}7
+Dialogue: 13,0:00:30.77,0:00:31.39,count,,0,0,0,,{\an5\pos(585,540)\fs250\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}6
+Dialogue: 13,0:00:31.39,0:00:31.95,count,,0,0,0,,{\an5\pos(585,540)\fs250\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}5
+Dialogue: 13,0:00:31.95,0:00:32.46,count,,0,0,0,,{\an5\pos(585,540)\fs250\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}4
+Dialogue: 18,0:00:32.46,0:00:39.50,count,,0,0,0,,{\an5\pos(585,540)\fs250\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}3
 Dialogue: 15,0:00:33.50,0:00:39.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H50&\bord0\shad0\fad(250,0)}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
 Dialogue: 16,0:00:33.50,0:00:39.50,count,,0,0,0,,{\an5\pos(360,330)\fs64\c&HFFFFFF&\3c&H000000&\bord6\fad(200,0)}最後の1票。\N誰に入れる？
 Dialogue: 16,0:00:33.65,0:00:39.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H2E9AC8&\1a&H00&\bord0\shad0\fad(150,0)\t(0,120,\fscx102\fscy102)}m 30 430 l 690 430 l 690 600 l 30 600{\p0}
