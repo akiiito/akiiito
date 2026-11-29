@@ -117,8 +117,10 @@ def build_ui(path):
     S(CARD + 0.5, END, rect(30, 700, 690, 870), "&HC07030&", "&H00&", 16, r"\fad(150,0)\t(0,120,\fscx102\fscy102)")
     E(CARD + 0.5, END, "count", r"{\an4\pos(140,785)\fs48\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}「なんで来た」", 17)
     E(CARD + 0.8, END, "count", r"{\an5\pos(360,960)\fs50\c&HFFFFFF&\3c&H000000&\bord5\fad(150,0)}コメントで教えて　", 17)
+    starts = sorted(l[0] for l in R.LINES)
     for st_, en, text, _, _, who in R.LINES:
-        if st_ < CARD: E(st_, min(en, CARD), who, r"{\an5\pos(360,1040)\fad(60,100)}%s" % text, 9)
+        nxt = min([s2 for s2 in starts if s2 > st_] + [CARD])            # 次のセリフが出たら前のは消す（重なり防止）
+        if st_ < CARD: E(st_, min(en, nxt), who, r"{\an5\pos(360,1040)\fad(60,100)}%s" % text, 9)
     head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
     open(path, "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
 
