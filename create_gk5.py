@@ -223,6 +223,7 @@ def place(t):
         r_ = C[k][0]
         if k == "kaih" and t >= 13.0:
             u = ease((t - 13.0) / 0.45); d0 = math.atan2(-0.0, 1.0); d1 = math.atan2(-(C0.x - HX), (C0.y - KSTOP))
+            p_ = p_ + Vector((float(os.environ.get('KDX', '0')), float(os.environ.get('KDY', '-0.3')), 0)) * u
             r_.location = p_; r_.rotation_euler = (0, 0, d0 + (d1 - d0) * u)
         else:
             face_to(r_, p_, (p_.x, p_.y + 1.0))
