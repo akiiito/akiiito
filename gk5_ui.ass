@@ -1,0 +1,89 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: hero,IPAPGothic,66,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,1,0,1,7,3,5,30,30,0,1
+Style: narr,IPAPGothic,62,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,2,0,1,7,3,5,30,30,0,1
+Style: shout,IPAPGothic,78,&H0040E6FF,&H0040E6FF,&H00200818,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: resolve,IPAPGothic,80,&H00FFFFFF,&H00FFFFFF,&H003C14DC,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: shape,IPAPGothic,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: ren,IPAPGothic,68,&H00FFFFFF,&H00FFFFFF,&H00202020,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: yui,IPAPGothic,68,&H00E8D0FF,&H00E8D0FF,&H00502040,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: kaito,IPAPGothic,68,&H00FFE0B0,&H00FFE0B0,&H00402010,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: mio,IPAPGothic,64,&H00C0E0FF,&H00C0E0FF,&H00203040,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: b2,IPAPGothic,70,&H00B0C8FF,&H00B0C8FF,&H00102040,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: sae,IPAPGothic,66,&H00D0FFD8,&H00D0FFD8,&H00204020,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: ann,IPAPGothic,60,&H00FFE8A0,&H00FFE8A0,&H00402000,&H00000000,-1,0,0,0,100,100,1,0,1,7,0,5,16,16,0,1
+Style: yuipa,IPAPGothic,60,&H00E8D0FF,&H00E8D0FF,&H00402000,&H00000000,-1,0,0,0,100,100,1,0,1,7,0,5,16,16,0,1
+Style: hook,IPAPGothic,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,7,0,5,20,20,0,1
+Style: hud,IPAPGothic,26,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,2,0,5,0,0,0,1
+Style: card,IPAPGothic,44,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,0,0,5,20,20,0,1
+Style: count,IPAPGothic,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 10,0:00:00.00,0:00:01.35,card,,0,0,0,,{\an8\pos(360,64)\fs26\c&HDDDDDD&\3c&H000000&\bord3}前回、あなたは{\c&H3030FF&}「なんで来た」{\c&HDDDDDD&}を選んだ
+Dialogue: 14,0:00:01.35,0:00:01.43,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H20&\bord0\shad0}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 11,0:00:01.35,0:00:02.85,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 380 l 720 380 l 720 560 l 0 560{\p0}
+Dialogue: 13,0:00:01.35,0:00:02.85,count,,0,0,0,,{\an5\pos(360,470)\fs120\c&H1818E0&\3c&HFFFFFF&\bord6\frz4\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,200)}BAD STORY
+Dialogue: 12,0:00:02.90,0:00:03.45,hud,,0,0,0,,{\an5\pos(360,330)\fs34\c&HFFE8A0&\3c&H000000&\bord3}♪ ピンポンパンポーン
+Dialogue: 11,0:00:03.45,0:00:05.60,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 170 l 720 170 l 720 420 l 0 420{\p0}
+Dialogue: 12,0:00:03.45,0:00:05.60,count,,0,0,0,,{\an5\pos(360,230)\fs46\c&HFFFFFF&\3c&H000000&\bord5\fad(0,200)}放送の声は――
+Dialogue: 13,0:00:03.90,0:00:05.60,count,,0,0,0,,{\an5\pos(360,345)\fs130\c&H2020F0&\3c&HFFFFFF&\bord7\frz-5\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,200)}ユイ
+Dialogue: 10,0:00:05.60,0:00:09.20,card,,0,0,0,,{\an8\pos(360,64)\fs28\c&HDDDDDD&\3c&H000000&\bord3\fad(200,300)}出席番号13番　{\c&HFFFFFF&\fs40}最終話「最後の投票」
+Dialogue: 11,0:00:11.20,0:00:14.55,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 170 l 720 170 l 720 400 l 0 400{\p0}
+Dialogue: 12,0:00:11.20,0:00:14.55,count,,0,0,0,,{\an5\pos(360,235)\fs50\c&HFFFFFF&\3c&H000000&\bord5\fad(100,200)}消えたんじゃない。
+Dialogue: 13,0:00:12.00,0:00:14.55,count,,0,0,0,,{\an5\pos(360,335)\fs56\c&H40C8FF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}泣きながら、帰っただけ
+Dialogue: 12,0:00:22.55,0:00:23.90,count,,0,0,0,,{\an5\pos(353,282)\fs52\c&H3030FF&\3c&H3030FF&\bord0\alpha&H60&\fad(80,100)}ユイが、こちら側に来ようとしている
+Dialogue: 12,0:00:22.55,0:00:23.90,count,,0,0,0,,{\an5\pos(367,278)\fs52\c&HFFFF30&\3c&HFFFF30&\bord0\alpha&H60&\fad(80,100)}ユイが、こちら側に来ようとしている
+Dialogue: 13,0:00:22.55,0:00:23.90,count,,0,0,0,,{\an5\pos(360,280)\fs52\c&HFFFFFF&\3c&H000000&\bord5\fad(80,100)}ユイが、こちら側に来ようとしている
+Dialogue: 12,0:00:24.10,0:00:26.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\3c&H2020F0&\bord7\shad0\fad(80,200)\org(360,640)\fscx150\fscy150\t(0,160,\fscx100\fscy100)}m 360 490 b 442 490 510 558 510 640 b 510 722 442 790 360 790 b 278 790 210 722 210 640 b 210 558 278 490 360 490{\p0}
+Dialogue: 12,0:00:24.15,0:00:25.05,count,,0,0,0,,{\an5\pos(353,872)\fs110\c&H3030FF&\3c&H3030FF&\bord0\alpha&H60&}16:44
+Dialogue: 12,0:00:24.15,0:00:25.05,count,,0,0,0,,{\an5\pos(367,868)\fs110\c&HFFFF30&\3c&HFFFF30&\bord0\alpha&H60&}16:44
+Dialogue: 13,0:00:24.15,0:00:25.05,count,,0,0,0,,{\an5\pos(360,870)\fs110\c&HFFFFFF&\3c&H000000&\bord5}16:44
+Dialogue: 12,0:00:25.05,0:00:26.00,count,,0,0,0,,{\an5\pos(353,872)\fs110\c&H3030FF&\3c&H3030FF&\bord0\alpha&H60&\fscx135\fscy135\t(0,140,\fscx100\fscy100)}16:45
+Dialogue: 12,0:00:25.05,0:00:26.00,count,,0,0,0,,{\an5\pos(367,868)\fs110\c&HFFFF30&\3c&HFFFF30&\bord0\alpha&H60&\fscx135\fscy135\t(0,140,\fscx100\fscy100)}16:45
+Dialogue: 13,0:00:25.05,0:00:26.00,count,,0,0,0,,{\an5\pos(360,870)\fs110\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)}16:45
+Dialogue: 12,0:00:25.10,0:00:26.00,count,,0,0,0,,{\an5\pos(360,250)\fs44\c&HFFFFFF&\3c&H000000&\bord5\fad(100,0)}止まっていた時間が、{\c&H3030FF&}動き出した
+Dialogue: 12,0:00:26.00,0:00:33.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HF2F2F2&\1a&H00&\bord0\shad0\fad(120,0)\move(0,-320,0,0,0,220)}m 60 110 l 660 110 l 660 400 l 60 400{\p0}
+Dialogue: 13,0:00:26.00,0:00:33.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H3A3AA8&\1a&H00&\bord0\shad0\fad(120,0)\move(0,-320,0,0,0,220)}m 60 110 l 660 110 l 660 170 l 60 170{\p0}
+Dialogue: 14,0:00:26.00,0:00:33.50,card,,0,0,0,,{\an5\pos(360,140)\fs34\c&HFFFFFF&\fad(120,0)\move(360,-180,360,140,0,220)}投　票　用　紙
+Dialogue: 14,0:00:26.00,0:00:33.50,card,,0,0,0,,{\an5\pos(360,215)\fs34\c&H202020&\fad(120,0)\move(360,-105,360,215,0,220)}いないはずの生徒は？
+Dialogue: 13,0:00:26.00,0:00:33.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\fad(120,0)\move(0,-320,0,0,0,220)}m 110 260 l 610 260 l 610 370 l 110 370{\p0}
+Dialogue: 15,0:00:26.50,0:00:33.50,card,,0,0,0,,{\an4\pos(130,315)\fs52\c&H202020&\t(0,500,\alpha&HFF&)\t(500,1000,\alpha&H00&)\t(1000,1500,\alpha&HFF&)\t(1500,2000,\alpha&H00&)\t(2000,2500,\alpha&HFF&)\t(2500,3000,\alpha&H00&)\t(3000,3500,\alpha&HFF&)\t(3500,4000,\alpha&H00&)}｜
+Dialogue: 13,0:00:27.50,0:00:28.45,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}10
+Dialogue: 13,0:00:28.45,0:00:29.30,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}9
+Dialogue: 13,0:00:29.30,0:00:30.07,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}8
+Dialogue: 13,0:00:30.07,0:00:30.77,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}7
+Dialogue: 13,0:00:30.77,0:00:31.39,count,,0,0,0,,{\an5\pos(600,520)\fs150\c&HFFFFFF&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}6
+Dialogue: 13,0:00:31.39,0:00:31.95,count,,0,0,0,,{\an5\pos(600,520)\fs180\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}5
+Dialogue: 13,0:00:31.95,0:00:32.46,count,,0,0,0,,{\an5\pos(600,520)\fs180\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}4
+Dialogue: 18,0:00:32.46,0:00:39.50,count,,0,0,0,,{\an5\pos(600,520)\fs180\c&H2020F0&\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}3
+Dialogue: 15,0:00:33.50,0:00:39.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H50&\bord0\shad0\fad(250,0)}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 16,0:00:33.50,0:00:39.50,count,,0,0,0,,{\an5\pos(360,330)\fs64\c&HFFFFFF&\3c&H000000&\bord6\fad(200,0)}最後の1票。\N誰に入れる？
+Dialogue: 16,0:00:33.65,0:00:39.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H2E9AC8&\1a&H00&\bord0\shad0\fad(150,0)\t(0,120,\fscx102\fscy102)}m 30 430 l 690 430 l 690 600 l 30 600{\p0}
+Dialogue: 17,0:00:33.65,0:00:39.50,count,,0,0,0,,{\an4\pos(140,515)\fs46\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}自分（13番 白石 蓮）
+Dialogue: 17,0:00:33.85,0:00:39.50,count,,0,0,0,,{\an5\pos(360,650)\fs44\c&H40E0FF&\3c&H000000&\bord4\fad(150,0)}それとも
+Dialogue: 16,0:00:34.00,0:00:39.50,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HC07030&\1a&H00&\bord0\shad0\fad(150,0)\t(0,120,\fscx102\fscy102)}m 30 700 l 690 700 l 690 870 l 30 870{\p0}
+Dialogue: 17,0:00:34.00,0:00:39.50,count,,0,0,0,,{\an4\pos(140,785)\fs48\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}ユイ
+Dialogue: 17,0:00:34.30,0:00:39.50,count,,0,0,0,,{\an5\pos(360,960)\fs50\c&HFFFFFF&\3c&H000000&\bord5\fad(150,0)}コメントで教えて　
+Dialogue: 9,0:00:00.05,0:00:01.50,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}なんで来たんだよ！
+Dialogue: 9,0:00:01.90,0:00:02.77,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}…そっか
+Dialogue: 9,0:00:02.90,0:00:05.75,yuipa,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}では、最後の投票を\N始めます
+Dialogue: 9,0:00:06.00,0:00:07.63,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}放送…\Nお前だったのか
+Dialogue: 9,0:00:07.63,0:00:09.67,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}ぜんぶ、\N私が仕組んだの
+Dialogue: 9,0:00:09.67,0:00:11.01,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}消えたみんなも…
+Dialogue: 9,0:00:11.50,0:00:13.24,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}…ほら、\N帰っていくでしょ
+Dialogue: 9,0:00:13.24,0:00:14.50,kaito,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}…ごめんな、蓮
+Dialogue: 9,0:00:14.50,0:00:16.04,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}なんで…\Nこんなこと
+Dialogue: 9,0:00:16.10,0:00:19.34,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}蓮くんが自分で気づけたら、\N帰れるって…信じてた
+Dialogue: 9,0:00:19.34,0:00:21.65,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}でも…「なんで来た」\Nって、言われちゃった
+Dialogue: 9,0:00:21.65,0:00:23.96,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}じゃあ…私が、\Nこっちに残る
+Dialogue: 9,0:00:23.96,0:00:26.01,ann,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}最後の1票。\Nあと10秒
+Dialogue: 9,0:00:26.01,0:00:26.91,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}俺は…
+Dialogue: 9,0:00:27.00,0:00:29.45,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}蓮くん。\Nちゃんと、選んでね
