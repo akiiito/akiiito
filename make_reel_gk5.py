@@ -102,9 +102,11 @@ def build_ui(path):
     E(VOTE + 0.5, CARD, "card", r"{\an4\pos(130,315)\fs52\c&H202020&\t(0,500,\alpha&HFF&)\t(500,1000,\alpha&H00&)\t(1000,1500,\alpha&HFF&)\t(1500,2000,\alpha&H00&)\t(2000,2500,\alpha&HFF&)\t(2500,3000,\alpha&H00&)\t(3000,3500,\alpha&HFF&)\t(3500,4000,\alpha&H00&)}｜", 15)
     # カウントダウン 10 → 3（止まる）
     for k, n in enumerate(range(10, 2, -1)):
-        a_, b_ = COUNTS[k], (COUNTS[k + 1] if k + 1 < len(COUNTS) else END)
+        a_, b_ = COUNTS[k], (COUNTS[k + 1] if k + 1 < len(COUNTS) else CARD)
         col = "&HFFFFFF&" if n > 7 else "&H2020F0&"
         E(a_, b_, "count", r"{\an5\pos(585,540)\fs%d\c%s\3c&H000000&\bord6\fscx150\fscy150\t(0,120,\fscx100\fscy100)}%d" % (210 if n > 7 else 250, col, n), 18 if n == 3 else 13)
+    # 止まった「3」はカードの上へ移す（選択肢に重ねない）
+    E(CARD, END, "count", r"{\an5\pos(360,175)\fs190\c&H2020F0&\3c&H000000&\bord6\move(585,540,360,175,0,200)}3", 18)
     # 2択カード
     S(CARD, END, rect(0, 0, 720, 1280), "&H000000&", "&H50&", 15, r"\fad(250,0)")
     E(CARD, END, "count", r"{\an5\pos(360,330)\fs64\c&HFFFFFF&\3c&H000000&\bord6\fad(200,0)}最後の1票。\N誰に入れる？", 16)
