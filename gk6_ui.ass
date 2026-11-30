@@ -1,0 +1,102 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: hero,IPAPGothic,66,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,1,0,1,7,3,5,30,30,0,1
+Style: narr,IPAPGothic,62,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,2,0,1,7,3,5,30,30,0,1
+Style: shout,IPAPGothic,78,&H0040E6FF,&H0040E6FF,&H00200818,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: resolve,IPAPGothic,80,&H00FFFFFF,&H00FFFFFF,&H003C14DC,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: shape,IPAPGothic,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: ren,IPAPGothic,68,&H00FFFFFF,&H00FFFFFF,&H00202020,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: yui,IPAPGothic,68,&H00E8D0FF,&H00E8D0FF,&H00502040,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: kaito,IPAPGothic,68,&H00FFE0B0,&H00FFE0B0,&H00402010,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: mio,IPAPGothic,64,&H00C0E0FF,&H00C0E0FF,&H00203040,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: b2,IPAPGothic,70,&H00B0C8FF,&H00B0C8FF,&H00102040,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: sae,IPAPGothic,66,&H00D0FFD8,&H00D0FFD8,&H00204020,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: ann,IPAPGothic,60,&H00FFE8A0,&H00FFE8A0,&H00402000,&H00000000,-1,0,0,0,100,100,1,0,1,7,0,5,16,16,0,1
+Style: mon,IPAPGothic,72,&H002020E8,&H002020E8,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,16,16,0,1
+Style: yuipa,IPAPGothic,60,&H00E8D0FF,&H00E8D0FF,&H00402000,&H00000000,-1,0,0,0,100,100,1,0,1,7,0,5,16,16,0,1
+Style: hook,IPAPGothic,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,7,0,5,20,20,0,1
+Style: hud,IPAPGothic,26,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,2,0,5,0,0,0,1
+Style: card,IPAPGothic,44,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,0,0,5,20,20,0,1
+Style: count,IPAPGothic,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 10,0:00:00.00,0:00:01.55,card,,0,0,0,,{\an8\pos(360,64)\fs26\c&HDDDDDD&\3c&H000000&\bord3}前回、あなたは{\c&H3030FF&}「ユイ」{\c&HDDDDDD&}に入れた
+Dialogue: 14,0:00:01.55,0:00:01.63,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H20&\bord0\shad0}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 11,0:00:01.55,0:00:04.40,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 380 l 720 380 l 720 560 l 0 560{\p0}
+Dialogue: 13,0:00:01.55,0:00:04.40,count,,0,0,0,,{\an5\pos(360,470)\fs150\c&H1818E0&\3c&HFFFFFF&\bord7\frz-4\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,200)}不正解
+Dialogue: 12,0:00:02.70,0:00:04.40,count,,0,0,0,,{\an5\pos(353,642)\fs40\c&H3030FF&\3c&H3030FF&\bord0\alpha&H60&\fad(80,100)}間違えたら、投票した人から――
+Dialogue: 12,0:00:02.70,0:00:04.40,count,,0,0,0,,{\an5\pos(367,638)\fs40\c&HFFFF30&\3c&HFFFF30&\bord0\alpha&H60&\fad(80,100)}間違えたら、投票した人から――
+Dialogue: 13,0:00:02.70,0:00:04.40,count,,0,0,0,,{\an5\pos(360,640)\fs40\c&HFFFFFF&\3c&H000000&\bord5\fad(80,100)}間違えたら、投票した人から――
+Dialogue: 14,0:00:06.20,0:00:06.27,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H30&\bord0\shad0}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 11,0:00:06.20,0:00:07.80,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 400 l 720 400 l 720 600 l 0 600{\p0}
+Dialogue: 13,0:00:06.20,0:00:07.80,count,,0,0,0,,{\an5\pos(360,470)\fs104\c&H20D0FF&\3c&H101010&\bord8\frz5\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,200)}BATTLE
+Dialogue: 13,0:00:06.35,0:00:07.80,count,,0,0,0,,{\an5\pos(360,560)\fs70\c&HFFFFFF&\3c&H101010&\bord7\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,200)}START
+Dialogue: 10,0:00:07.20,0:00:08.90,card,,0,0,0,,{\an8\pos(360,64)\fs28\c&HDDDDDD&\3c&H000000&\bord3\fad(200,300)}出席番号13番　{\c&HFFFFFF&\fs40}AFTER STORY「16時45分の怪物」
+Dialogue: 11,0:00:08.90,0:00:11.20,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 155 l 720 155 l 720 380 l 0 380{\p0}
+Dialogue: 13,0:00:08.90,0:00:11.20,count,,0,0,0,,{\an5\pos(360,195)\fs40\c&H30E0FF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}伏線回収①
+Dialogue: 12,0:00:09.10,0:00:11.20,count,,0,0,0,,{\an5\pos(360,255)\fs34\c&HDDDDDD&\3c&H000000&\bord4\fad(100,200)}第1話のルール
+Dialogue: 13,0:00:09.45,0:00:11.20,count,,0,0,0,,{\an5\pos(360,320)\fs46\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}「間違えたら、投票した人から消える」
+Dialogue: 13,0:00:10.30,0:00:11.20,count,,0,0,0,,{\an5\pos(360,420)\fs40\c&H3030FF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}投票したのは――俺
+Dialogue: 11,0:00:12.90,0:00:15.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 155 l 720 155 l 720 380 l 0 380{\p0}
+Dialogue: 13,0:00:12.90,0:00:15.00,count,,0,0,0,,{\an5\pos(360,195)\fs40\c&H30E0FF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}伏線回収②
+Dialogue: 12,0:00:13.10,0:00:15.00,count,,0,0,0,,{\an5\pos(360,255)\fs34\c&HDDDDDD&\3c&H000000&\bord4\fad(100,200)}第4話の、母さんのLINE
+Dialogue: 13,0:00:13.45,0:00:15.00,count,,0,0,0,,{\an5\pos(360,320)\fs46\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}「白い菊にしたよ」
+Dialogue: 12,0:00:13.50,0:00:15.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HF4F4F4&\1a&H10&\bord0\shad0\fad(150,200)\move(0,-60,0,0,0,200)}m 70 440 l 650 440 l 650 560 l 70 560{\p0}
+Dialogue: 13,0:00:13.50,0:00:15.00,card,,0,0,0,,{\an7\pos(95,452)\fs24\c&H3AB54A&\fad(150,200)\move(95,392,95,452,0,200)}LINE　{\c&H555555&}母さん
+Dialogue: 13,0:00:13.50,0:00:15.00,card,,0,0,0,,{\an7\pos(95,490)\fs30\c&H202020&\fad(150,200)\move(95,430,95,490,0,200)}あなた、好きだったでしょ
+Dialogue: 13,0:00:15.00,0:00:16.10,count,,0,0,0,,{\an5\pos(360,330)\fs96\c&HFFFFFF&\3c&HFFB060&\bord6\blur1\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,250)}白菊の刃
+Dialogue: 14,0:00:16.28,0:00:16.48,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\blur2\fad(0,120)}m 620 260 b 520 520 330 760 90 900 l 120 860 b 330 720 500 500 600 250{\p0}
+Dialogue: 13,0:00:16.28,0:00:16.48,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFE8C0&\1a&H40&\bord0\shad0\blur9\fad(0,120)}m 620 260 b 520 520 330 760 90 900 l 120 860 b 330 720 500 500 600 250{\p0}
+Dialogue: 14,0:00:16.30,0:00:16.75,count,,0,0,0,,{\an5\pos(520,330)\fs120\c&HFFFFFF&\3c&H101010&\bord7\frz-10\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,150)}斬
+Dialogue: 14,0:00:17.28,0:00:17.48,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\blur2\fad(0,120)}m 100 300 b 260 560 470 780 650 940 l 610 960 b 440 800 240 580 80 320{\p0}
+Dialogue: 13,0:00:17.28,0:00:17.48,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFE8C0&\1a&H40&\bord0\shad0\blur9\fad(0,120)}m 100 300 b 260 560 470 780 650 940 l 610 960 b 440 800 240 580 80 320{\p0}
+Dialogue: 14,0:00:17.30,0:00:17.75,count,,0,0,0,,{\an5\pos(300,420)\fs120\c&HFFFFFF&\3c&H101010&\bord7\frz8\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,150)}斬
+Dialogue: 14,0:00:18.38,0:00:18.58,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\blur2\fad(0,120)}m 660 420 b 480 520 280 640 60 700 l 80 660 b 290 600 470 490 640 400{\p0}
+Dialogue: 13,0:00:18.38,0:00:18.58,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFE8C0&\1a&H40&\bord0\shad0\blur9\fad(0,120)}m 660 420 b 480 520 280 640 60 700 l 80 660 b 290 600 470 490 640 400{\p0}
+Dialogue: 14,0:00:18.40,0:00:18.85,count,,0,0,0,,{\an5\pos(470,300)\fs120\c&HFFFFFF&\3c&H101010&\bord7\frz-6\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,150)}斬
+Dialogue: 12,0:00:20.50,0:00:23.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\3c&H2020F0&\bord7\shad0\fad(80,200)\org(365,718)\fscx150\fscy150\t(0,160,\fscx100\fscy100)}m 365 503 b 483 503 580 600 580 718 b 580 836 483 933 365 933 b 247 933 150 836 150 718 b 150 600 247 503 365 503{\p0}
+Dialogue: 11,0:00:20.50,0:00:22.90,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 135 l 720 135 l 720 360 l 0 360{\p0}
+Dialogue: 13,0:00:20.50,0:00:22.90,count,,0,0,0,,{\an5\pos(360,175)\fs40\c&H30E0FF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}伏線回収③
+Dialogue: 12,0:00:20.70,0:00:22.90,count,,0,0,0,,{\an5\pos(360,235)\fs34\c&HDDDDDD&\3c&H000000&\bord4\fad(100,200)}第1話から止まっていた時計
+Dialogue: 13,0:00:21.05,0:00:22.90,count,,0,0,0,,{\an5\pos(360,300)\fs46\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}16:44は、こいつの心臓だった
+Dialogue: 14,0:00:23.00,0:00:23.10,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 13,0:00:23.05,0:00:25.60,count,,0,0,0,,{\an5\pos(353,332)\fs150\c&H3030FF&\3c&H3030FF&\bord0\alpha&H60&\fscx180\fscy180\t(0,110,\fscx100\fscy100)}16:45
+Dialogue: 13,0:00:23.05,0:00:25.60,count,,0,0,0,,{\an5\pos(367,328)\fs150\c&HFFFF30&\3c&HFFFF30&\bord0\alpha&H60&\fscx180\fscy180\t(0,110,\fscx100\fscy100)}16:45
+Dialogue: 14,0:00:23.05,0:00:25.60,count,,0,0,0,,{\an5\pos(360,330)\fs150\c&HFFFFFF&\3c&H000000&\bord5\fscx180\fscy180\t(0,110,\fscx100\fscy100)}16:45
+Dialogue: 13,0:00:23.40,0:00:25.60,count,,0,0,0,,{\an5\pos(360,460)\fs44\c&HFFFFFF&\3c&H000000&\bord5\fad(100,300)}止まっていた時間を、斬った
+Dialogue: 12,0:00:29.55,0:00:30.75,shape,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\3c&H2020F0&\bord7\shad0\fad(80,200)\org(375,715)\fscx150\fscy150\t(0,160,\fscx100\fscy100)}m 375 485 b 501 485 605 589 605 715 b 605 841 501 945 375 945 b 249 945 145 841 145 715 b 145 589 249 485 375 485{\p0}
+Dialogue: 11,0:00:29.40,0:00:31.55,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 135 l 720 135 l 720 360 l 0 360{\p0}
+Dialogue: 13,0:00:29.40,0:00:31.55,count,,0,0,0,,{\an5\pos(360,175)\fs40\c&H30E0FF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}伏線回収④
+Dialogue: 12,0:00:29.60,0:00:31.55,count,,0,0,0,,{\an5\pos(360,235)\fs34\c&HDDDDDD&\3c&H000000&\bord4\fad(100,200)}第1話から黒板に残っていた「日直 13番」
+Dialogue: 13,0:00:29.95,0:00:31.55,count,,0,0,0,,{\an5\pos(360,300)\fs46\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}日直の最後の仕事＝号令
+Dialogue: 13,0:00:31.60,0:00:32.50,count,,0,0,0,,{\an5\pos(360,330)\fs110\c&HFFFFFF&\3c&H000000&\bord6\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}起立
+Dialogue: 13,0:00:32.35,0:00:33.40,count,,0,0,0,,{\an5\pos(360,330)\fs110\c&HFFFFFF&\3c&H000000&\bord6\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}礼
+Dialogue: 15,0:00:38.20,0:00:43.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H70&\bord0\shad0\fad(400,0)}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 16,0:00:38.40,0:00:43.00,count,,0,0,0,,{\an5\pos(360,250)\fs40\c&HDDDDDD&\3c&H000000&\bord4\fad(300,0)}出席番号13番　AFTER STORY
+Dialogue: 16,0:00:38.70,0:00:43.00,count,,0,0,0,,{\an5\pos(360,345)\fs92\c&HFFFFFF&\3c&H000000&\bord6\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(200,0)}完
+Dialogue: 17,0:00:39.20,0:00:43.00,count,,0,0,0,,{\an5\pos(360,470)\fs50\c&HFFFFFF&\3c&H000000&\bord5\fad(200,0)}どっちのENDが好き？
+Dialogue: 16,0:00:39.40,0:00:43.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H2E9AC8&\1a&H00&\bord0\shad0\fad(150,0)}m 30 540 l 690 540 l 690 690 l 30 690{\p0}
+Dialogue: 17,0:00:39.40,0:00:43.00,count,,0,0,0,,{\an4\pos(140,615)\fs40\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}自分に入れて、帰ったEND
+Dialogue: 16,0:00:39.60,0:00:43.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HC07030&\1a&H00&\bord0\shad0\fad(150,0)}m 30 720 l 690 720 l 690 870 l 30 870{\p0}
+Dialogue: 17,0:00:39.60,0:00:43.00,count,,0,0,0,,{\an4\pos(140,795)\fs40\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}ユイに入れた、このEND
+Dialogue: 17,0:00:39.90,0:00:43.00,count,,0,0,0,,{\an5\pos(360,960)\fs50\c&HFFFFFF&\3c&H000000&\bord5\fad(150,0)}コメントで教えて　
+Dialogue: 9,0:00:00.10,0:00:01.93,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}…ずっと、一緒だね
+Dialogue: 9,0:00:03.10,0:00:04.90,mon,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}イッショ…\Nダヨネ？
+Dialogue: 9,0:00:04.90,0:00:06.09,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}ユイじゃ…\Nない…！
+Dialogue: 9,0:00:09.30,0:00:11.56,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}投票した人から…\N消える…俺か！
+Dialogue: 9,0:00:13.30,0:00:15.22,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}母さん…\N借りるよ
+Dialogue: 9,0:00:17.60,0:00:20.45,mon,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}カエサナイ…\Nズット、16ジ44フン
+Dialogue: 9,0:00:20.90,0:00:23.18,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}あれが…\N16時44分！
+Dialogue: 9,0:00:27.40,0:00:28.51,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}…蓮くん？
+Dialogue: 9,0:00:29.00,0:00:31.53,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}日直の仕事…\Nまだ、残ってたんだ
+Dialogue: 9,0:00:31.60,0:00:33.35,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}起立。…礼。
+Dialogue: 9,0:00:33.60,0:00:34.90,ren,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}…さようなら
+Dialogue: 9,0:00:35.30,0:00:37.50,yui,,0,0,0,,{\an5\pos(360,1040)\fad(60,100)}…さようなら、\N蓮くん
