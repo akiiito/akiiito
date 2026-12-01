@@ -24,6 +24,7 @@
           <div>大会コード：<b id="code" style="font-size:22px;letter-spacing:.1em"></b></div>
           <div class="row" style="margin-top:8px">
             <a id="screenLink" target="_blank"><button class="primary">▶ スクリーンを開いて開始</button></a>
+            <a id="testLink" target="_blank"><button class="ghost">🤖 ボットでテストプレイ</button></a>
           </div>
           <div class="row" style="margin-top:8px">
             <button class="ghost" id="copySubmit">問題提出リンクをコピー</button>
@@ -87,6 +88,14 @@
         <p class="muted small" style="margin:4px 0 0">参加者は参加時に「自分が提出した名前」を選びます。幹事が作った問題（出題者「幹事」）は全員が答えられます。幹事はプレイヤーとして参加しない想定です。</p>
       </div>
       <div class="card">
+        <h2>BGM・効果音</h2>
+        <p class="muted small">スクリーンでは、カンパイクイズ<b>オリジナル</b>のクイズ番組風BGMと効果音が流れます（シンキングタイム、残り5秒の加速、ドラムロール→正解音、締切ブザー、ファンファーレなど）。</p>
+        <label>音量 <span id="volLabel"></span></label>
+        <input type="range" id="volume" min="0" max="100" step="5" style="width:100%">
+        <div id="soundSlots"></div>
+        <p class="muted small">⚠ 自分の音源に差し替える場合は、<b>使用許可のある音源だけ</b>を使ってください（テレビ番組の曲や市販のCD音源を無断で流すのは著作権侵害になります）。mp3 / m4a / ogg / wav、10MBまで。</p>
+      </div>
+      <div class="card">
         <h2>チーム戦</h2>
         <label class="row" style="color:var(--text)"><input type="checkbox" id="teamMode"> チーム戦にする</label>
         <div id="teamBox">
@@ -141,6 +150,7 @@
 </template>
 
 <script src="/common.js"></script>
+<script src="/audio.js"></script>
 <script src="/host.js"></script>
 </body>
 </html>

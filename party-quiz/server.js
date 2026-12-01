@@ -44,7 +44,10 @@ const safeEqual = (a, b) => {
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
 };
 const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp|gif)$/;
+const AUDIO_NAME = /^[a-f0-9]{16,40}\.(mp3|m4a|ogg|wav)$/;
 const isImageUrl = (u) => typeof u === 'string' && u.startsWith('/uploads/') && IMAGE_NAME.test(u.slice(9));
+const isAudioUrl = (u) => typeof u === 'string' && u.startsWith('/uploads/') && AUDIO_NAME.test(u.slice(9));
+const SOUND_SLOTS = ['lobby', 'question', 'ranking', 'final'];
 
 // ----------------------------------------------------------------- storage
 const events = new Map(); // id -> event（一度読み込んだらメモリに保持）
@@ -104,6 +107,9 @@ function sanitizeSettings(s = {}) {
     teamMode: !!s.teamMode && teams.length >= 2,
     teams: teams.length ? teams : ['Aチーム', 'Bチーム'],
     teamAssign: s.teamAssign === 'choose' ? 'choose' : 'auto',
+    // 場面ごとの自前BGM（未設定なら内蔵のオリジナルBGM）
+    sounds: Object.fromEntries(SOUND_SLOTS.map((k) => [k, s.sounds && isAudioUrl(s.sounds[k]) ? s.sounds[k] : ''])),
+    soundVolume: clampInt(s.soundVolume, 0, 100, 70),
   };
 }
 // 参加者が「自分は出題者◯◯です」と選べる名前の一覧（幹事は回答しないので除外）
@@ -253,10 +259,27 @@ app.post('/api/events/:id/upload', requireEvent, express.raw({ type: 'image/*', 
   res.json({ url: `/uploads/${name}` });
 }));
 
+const AUDIO_MAGIC = [
+  { ext: 'mp3', mime: 'audio/mpeg', test: (b) => b.subarray(0, 3).toString('latin1') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) },
+  { ext: 'm4a', mime: 'audio/mp4', test: (b) => b.subarray(4, 8).toString('latin1') === 'ftyp' },
+  { ext: 'ogg', mime: 'audio/ogg', test: (b) => b.subarray(0, 4).toString('latin1') === 'OggS' },
+  { ext: 'wav', mime: 'audio/wav', test: (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WAVE' },
+];
+app.post('/api/events/:id/upload-audio', requireHost, express.raw({ type: '*/*', limit: '10mb' }), wrap(async (req, res) => {
+  if (!rateLimit('upa:' + req.ip, 30, 10 * 60_000)) return res.status(429).json({ error: 'アップロードが多すぎます' });
+  const buf = req.body;
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return res.status(400).json({ error: '音声ファイルを送信してください' });
+  const kind = AUDIO_MAGIC.find((m) => m.test(buf));
+  if (!kind) return res.status(400).json({ error: '対応していない形式です（mp3 / m4a / ogg / wav）' });
+  const name = `${crypto.randomBytes(12).toString('hex')}.${kind.ext}`;
+  await store.putImage(name, kind.mime, buf, req.ev.id);
+  res.json({ url: `/uploads/${name}` });
+}));
+
 const imageCache = new Map(); // 出題中の画像をDBから毎回読まないための小さなキャッシュ
 app.get('/uploads/:name', wrap(async (req, res) => {
   const name = req.params.name;
-  if (!IMAGE_NAME.test(name)) return res.sendStatus(404);
+  if (!IMAGE_NAME.test(name) && !AUDIO_NAME.test(name)) return res.sendStatus(404);
   let img = imageCache.get(name);
   if (!img) {
     img = await store.getImage(name);
@@ -264,7 +287,7 @@ app.get('/uploads/:name', wrap(async (req, res) => {
     imageCache.set(name, img);
     if (imageCache.size > 200) imageCache.delete(imageCache.keys().next().value);
   }
-  const kind = MAGIC.find((m) => name.endsWith('.' + m.ext));
+  const kind = [...MAGIC, ...AUDIO_MAGIC].find((m) => name.endsWith('.' + m.ext));
   res.set('Cache-Control', 'public, max-age=604800, immutable').type(img.mime || kind.mime).send(img.buf);
 }));
 
@@ -275,7 +298,7 @@ app.get('/api/events/:id/qr.svg', requireEvent, wrap(async (req, res) => {
   res.type('image/svg+xml').send(svg);
 }));
 
-app.get('/healthz', (req, res) => res.send(`ok (${store.kind})`));
+app.get('/healthz', (req, res) => res.send(`ok (${store.kind}) v3`));
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'サーバーエラーが発生しました' });
@@ -290,7 +313,7 @@ const games = new Map(); // eventId -> game
 function getGame(eventId) {
   let g = games.get(eventId);
   if (!g) {
-    g = { eventId, phase: 'lobby', qIndex: -1, questions: [], players: new Map(), answers: new Map(), deadline: 0, startedAt: 0, timer: null, lastReveal: null };
+    g = { eventId, phase: 'lobby', qIndex: -1, questions: [], players: new Map(), answers: new Map(), deadline: 0, startedAt: 0, timer: null, botTimers: [], lastReveal: null };
     games.set(eventId, g);
   }
   return g;
@@ -367,9 +390,49 @@ function counts(g) {
   return c;
 }
 
+const isOnline = (p) => p.bot || p.sockets.size > 0;
 function eligibleCount(g, ev) {
   const q = currentQ(g);
-  return [...g.players.values()].filter((p) => p.sockets.size > 0 && !isAuthorOf(ev, p, q)).length;
+  return [...g.players.values()].filter((p) => isOnline(p) && !isAuthorOf(ev, p, q)).length;
+}
+
+// ---- テストモード用のボット
+const BOT_NAMES = ['ボットのたろう', 'ボットのはなこ', 'ボットのじろう', 'ボットのさくら', 'ボットのけんた', 'ボットのゆい', 'ボットのしょう', 'ボットのみき', 'ボットのだいき', 'ボットのあや'];
+function addBots(g, ev, count) {
+  const existing = [...g.players.values()].filter((p) => p.bot).length;
+  const n = Math.max(0, Math.min(count, MAX_PLAYERS - g.players.size));
+  for (let i = 0; i < n; i++) {
+    const k = existing + i;
+    const name = `🤖${BOT_NAMES[k % BOT_NAMES.length]}${k >= BOT_NAMES.length ? Math.floor(k / BOT_NAMES.length) + 1 : ''}`;
+    const p = { id: genId(), name, bot: true, skill: 0.35 + Math.random() * 0.5, score: 0, correct: 0, totalMs: 0, lastDelta: 0, rank: null, team: null, author: '', sockets: new Set() };
+    if (ev.settings.teamMode) p.team = pickTeam(g, ev);
+    g.players.set(p.id, p);
+  }
+  return n;
+}
+function scheduleBots(g, ev) {
+  const q = currentQ(g);
+  const qIndex = g.qIndex;
+  const limit = q.timeLimit * 1000;
+  for (const p of g.players.values()) {
+    if (!p.bot || isAuthorOf(ev, p, q)) continue;
+    if (Math.random() < 0.05) continue; // たまに答え忘れる
+    const delay = g.startedAt - Date.now() + 700 + Math.random() ** 1.6 * limit * 0.85;
+    const choice = Math.random() < p.skill ? q.answer : [0, 1, 2, 3].filter((c) => c !== q.answer)[crypto.randomInt(3)];
+    g.botTimers.push(setTimeout(() => {
+      if (g.phase === 'question' && g.qIndex === qIndex && g.players.has(p.id)) recordAnswer(g, ev, p, choice);
+    }, delay));
+  }
+}
+
+// 回答を記録して、回答できる全員が答えたら締め切る
+function recordAnswer(g, ev, p, c) {
+  if (g.answers.has(p.id)) return false;
+  g.answers.set(p.id, { choice: c, ms: Math.max(0, Date.now() - g.startedAt) });
+  const eligible = eligibleCount(g, ev);
+  io.to(`screen:${g.eventId}`).emit('answered', { answered: g.answers.size, eligible });
+  if (eligible > 0 && g.answers.size >= eligible) setTimeout(() => closeQuestion(g), 800);
+  return true;
 }
 
 function screenState(g, ev) {
@@ -393,7 +456,10 @@ function screenState(g, ev) {
     answered: g.answers.size,
     eligible: eligibleCount(g, ev),
     fastest: showAnswer && g.lastReveal ? g.lastReveal.fastest : [],
-    players: [...g.players.values()].map((p) => ({ id: p.id, name: p.name, connected: p.sockets.size > 0, team: p.team })),
+    players: [...g.players.values()].map((p) => ({ id: p.id, name: p.name, connected: isOnline(p), team: p.team, bot: !!p.bot })),
+    bots: [...g.players.values()].filter((p) => p.bot).length,
+    sounds: ev.settings.sounds,
+    soundVolume: ev.settings.soundVolume,
     ranking: g.phase === 'ranking' || g.phase === 'final' ? ranked.slice(0, 10).map((p) => ({ name: p.name, score: p.score, rank: p.rank, correct: p.correct, delta: p.lastDelta, team: p.team })) : [],
     teamMode: ev.settings.teamMode,
     teamNames: ev.settings.teamMode ? ev.settings.teams : [],
@@ -466,6 +532,8 @@ function setPhase(g, phase) {
   g.phase = phase;
   clearTimeout(g.timer);
   g.timer = null;
+  g.botTimers.forEach(clearTimeout);
+  g.botTimers = [];
 }
 
 function startQuestion(g, ev, index) {
@@ -478,6 +546,7 @@ function startQuestion(g, ev, index) {
   g.startedAt = Date.now() + 600; // 表示までの猶予
   g.deadline = g.startedAt + q.timeLimit * 1000;
   g.timer = setTimeout(() => closeQuestion(g), g.deadline - Date.now() + 300);
+  scheduleBots(g, ev);
   broadcast(g.eventId, true);
 }
 
@@ -577,7 +646,7 @@ io.on('connection', (socket) => {
     socket.emit('state', screenState(g, ev));
   });
 
-  socket.on('host:action', ({ type, playerId, team } = {}, cb = () => {}) => {
+  socket.on('host:action', ({ type, playerId, team, ...extra } = {}, cb = () => {}) => {
     if (!joined || joined.role !== 'screen') return cb({ error: '権限がありません' });
     const ev = events.get(joined.eventId);
     const g = getGame(joined.eventId);
@@ -594,6 +663,13 @@ io.on('connection', (socket) => {
       broadcast(g.eventId, true);
     } else if (type === 'reset') {
       resetGame(g);
+      broadcast(g.eventId, true);
+    } else if (type === 'addBots') {
+      const n = addBots(g, ev, clampInt(extra.count, 1, MAX_PLAYERS, 8));
+      if (!n) err = `参加人数の上限（${MAX_PLAYERS}人）です`;
+      broadcast(g.eventId, true);
+    } else if (type === 'removeBots') {
+      for (const [id, p] of g.players) if (p.bot) { g.players.delete(id); g.answers.delete(id); }
       broadcast(g.eventId, true);
     } else if (type === 'shuffleTeams' && ev.settings.teamMode) {
       // 全員をランダムに均等配分し直す
@@ -665,12 +741,8 @@ io.on('connection', (socket) => {
     const p = g.players.get(joined.playerId);
     if (!p) return cb({ error: '未参加です' });
     if (isAuthorOf(ev, p, currentQ(g))) return cb({ error: '自分が出題した問題には答えられません' });
-    g.answers.set(joined.playerId, { choice: c, ms: Math.max(0, now - g.startedAt) });
+    recordAnswer(g, ev, p, c);
     cb({ ok: true, choice: c });
-    const eligible = eligibleCount(g, ev);
-    io.to(`screen:${g.eventId}`).emit('answered', { answered: g.answers.size, eligible });
-    // 回答できる人が全員答えたら自動で締め切る
-    if (eligible > 0 && g.answers.size >= eligible) setTimeout(() => closeQuestion(g), 800);
   });
 
   socket.on('disconnect', () => {

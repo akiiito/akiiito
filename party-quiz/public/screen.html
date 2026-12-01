@@ -83,6 +83,15 @@
   .tbar.win { box-shadow: 0 0 0 .3vw var(--tc), 0 0 3vw var(--tc); }
   .tdot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--tc); margin-right: .4em; vertical-align: middle; }
 
+  /* 正解発表のタメ（ドラムロール中は正解を伏せる） */
+  .suspense .ch .cnt, .suspense .ch .fill, .suspense .side, .suspense .note { visibility: hidden; }
+  .suspense .choices .ch { animation: shake .12s infinite alternate; }
+  @keyframes shake { to { transform: translateY(-.25vh); } }
+  .chip.bot { border-style: dashed; opacity: .75; }
+  .testbadge { background: #5b3cc4; color: #fff; padding: .3em 1em; border-radius: 999px; font-size: 1.2vw; font-weight: 800; }
+  #soundGate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #000a; cursor: pointer; }
+  #soundGate div { background: var(--accent); color: #1a1400; font-weight: 900; font-size: 2.2vw; padding: 1em 2em; border-radius: 1em; box-shadow: 0 1vw 4vw #000; }
+
   /* controls */
   #ctrl { position: fixed; right: 1vw; bottom: 1vh; display: flex; gap: 6px; opacity: .15; transition: opacity .2s; z-index: 10; flex-wrap: wrap; justify-content: flex-end; max-width: 70vw; }
   #ctrl:hover, #ctrl:focus-within { opacity: 1; }
@@ -99,39 +108,54 @@
   <button id="btnFinal">最終結果へ</button>
   <button id="btnReset" class="danger">最初から</button>
   <button id="btnFs">全画面</button>
+  <button id="btnBots">🤖 ボット追加</button>
+  <button id="btnBotsRm" class="hidden">🤖 ボット削除</button>
   <button id="btnSound">🔊</button>
 </div>
+<div id="soundGate"><div>▶ クリックで準備OK（BGM・効果音が鳴ります）</div></div>
 <div id="login" class="hidden"><div class="card" style="max-width:420px"><p id="loginMsg"></p><a href="/">トップへ</a></div></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
+<script src="/audio.js"></script>
 <script>
 const eventId = (qs.get('e') || '').toUpperCase();
-const hostKey = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+const hashParams = new URLSearchParams(location.hash.slice(1));
+const hostKey = hashParams.get('k') || '';
+let autoBots = Number(hashParams.get('bots')) || 0; // 幹事ページの「ボットでテスト」から来たとき
 const stage = $('#stage');
 const socket = io();
 let state = null, offset = 0, raf = null, lastKey = '';
 
 // ---------------------------------------------------------------- sound
-let actx = null, soundOn = true;
-function beep(freq, dur = .12, type = 'sine', vol = .2, when = 0) {
-  if (!soundOn) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const t = actx.currentTime + when;
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
-  } catch {}
+let soundOn = true;
+try { soundOn = localStorage.getItem('pq_sound') !== 'off'; } catch {}
+Sound.setEnabled(soundOn);
+const REVEAL_MS = 1100; // ドラムロールの長さ（スマホ側も同じだけタメる）
+let bgmTimer = null;
+function phaseSound(s) {
+  Sound.setCustom(s.sounds || {});
+  Sound.setVolume((s.soundVolume ?? 70) / 100);
+  if (!Sound.unlocked) return;
+  clearTimeout(bgmTimer);
+  const later = (slot, ms) => { Sound.bgm(null); bgmTimer = setTimeout(() => { if (state && state.phase === s.phase) Sound.bgm(slot); }, ms); };
+  switch (s.phase) {
+    case 'lobby': Sound.bgm('lobby'); break;
+    case 'question': Sound.play('question'); later('question', 450); break;
+    case 'closed': Sound.bgm(null); Sound.play('close'); break;
+    case 'reveal': Sound.bgm(null); Sound.play('reveal', REVEAL_MS / 1000); break;
+    case 'ranking': Sound.play('ranking'); later('ranking', 1500); break;
+    case 'final': later('final', (Sound.play('fanfare') || 0) + 200); break;
+  }
 }
-const sfx = {
-  start: () => [523, 659, 784].forEach((f, i) => beep(f, .15, 'triangle', .2, i * .09)),
-  tick: () => beep(880, .06, 'square', .08),
-  close: () => beep(220, .35, 'sawtooth', .15),
-  reveal: () => [784, 988, 1175, 1568].forEach((f, i) => beep(f, .25, 'triangle', .22, i * .08)),
-  fanfare: () => [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => beep(f, .3, 'triangle', .22, i * .14)),
-};
+function unlockSound() {
+  if (!$('#soundGate')) return false;
+  $('#soundGate').remove();
+  Sound.unlock();
+  if (state) setTimeout(() => phaseSound(state), 50);
+  return true;
+}
+$('#soundGate').onclick = unlockSound;
 
 // ---------------------------------------------------------------- socket
 socket.on('connect', () => {
@@ -149,20 +173,28 @@ socket.on('state', (s) => {
   const key = [s.phase, s.qIndex].join('|');
   if (key !== lastKey) {
     lastKey = key;
-    if (s.phase === 'question') sfx.start();
-    if (s.phase === 'closed') sfx.close();
-    if (s.phase === 'reveal') sfx.reveal();
-    if (s.phase === 'final') sfx.fanfare();
+    phaseSound(s);
     render();
   } else if (s.phase === 'lobby') renderChips();
   else updateLive();
+  updateBotUi();
+  if (autoBots && s.phase === 'lobby' && !s.bots) { act('addBots', { count: autoBots }); autoBots = 0; }
 });
+let lastBlip = 0;
 socket.on('answered', ({ answered, eligible }) => {
   if (!state) return;
   state.answered = answered;
   state.eligible = eligible;
   const el = $('#answered'); if (el) el.textContent = `回答 ${answered} / ${eligible}`;
+  if (Date.now() - lastBlip > 90) { lastBlip = Date.now(); Sound.play('answered'); }
 });
+
+function updateBotUi() {
+  if (!state) return;
+  $('#btnBotsRm').classList.toggle('hidden', !state.bots);
+  const b = $('#testbadge');
+  if (b) { b.classList.toggle('hidden', !state.bots); b.textContent = `🤖 テストモード（ボット${state.bots}人）`; }
+}
 
 function act(type, extra = {}) {
   socket.emit('host:action', { type, ...extra }, (res) => { if (res && res.error) toast(res.error, 3500); });
@@ -182,7 +214,7 @@ function render() {
 function renderLobby() {
   const s = state;
   const url = `${location.host}/play`;
-  stage.innerHTML = `<div class="top"><div class="logo" style="font-size:1.8vw"><span class="dots"><i class="dot c0"></i><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i></span> カンパイクイズ</div><div class="spacer"></div><span class="pill">全 ${s.total} 問</span></div>
+  stage.innerHTML = `<div class="top"><div class="logo" style="font-size:1.8vw"><span class="dots"><i class="dot c0"></i><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i></span> カンパイクイズ</div><div class="spacer"></div><span class="testbadge hidden" id="testbadge"></span><span class="pill">全 ${s.total} 問</span></div>
     <div class="lobby">
       <div class="qrbox"><img src="/api/events/${s.eventId}/qr.svg" alt=""></div>
       <div>
@@ -214,11 +246,12 @@ function renderChips() {
       c.title = 'クリックでチーム変更・退出';
       c.onclick = () => chipMenu(p.id);
       el.appendChild(c);
-      if (have.size) beep(1200, .05, 'sine', .08);
+      if (have.size && !p.bot) Sound.play('join');
     }
     c.textContent = p.name;
     c.style.setProperty('--tc', state.teamMode && p.team != null ? teamColor(p.team) : 'transparent');
     c.classList.toggle('off', !p.connected);
+    c.classList.toggle('bot', !!p.bot);
   });
 }
 
@@ -243,6 +276,7 @@ function renderQuestion() {
       <span class="qno">Q${s.qIndex + 1}<span style="font-size:.6em;color:var(--muted)"> / ${s.total}</span></span>
       ${q.author ? `<span class="pill">出題：${esc(q.author)} さん${s.authorExcluded ? '（本人は回答できません）' : ''}</span>` : ''}
       <div class="spacer"></div>
+      <span class="testbadge hidden" id="testbadge"></span>
       <span class="pill" id="answered">回答 ${s.answered} / ${s.eligible}</span>
       <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff22" stroke-width="10"/>
         <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
@@ -261,7 +295,19 @@ function renderQuestion() {
         ${reveal ? `<span class="cnt">${s.counts[i]}人</span>` : ''}</div>`).join('')}
     </div>
     ${s.phase === 'closed' ? '<div class="closed-banner">しめきり！</div>' : ''}`;
-  if (reveal) requestAnimationFrame(() => $$('.fill').forEach((f) => (f.style.width = f.dataset.w + '%')));
+  if (reveal) {
+    // ドラムロールの間は正解を伏せて、鳴り終わった瞬間に発表
+    const ch = $('.choices');
+    ch.classList.remove('reveal');
+    stage.classList.add('suspense');
+    setTimeout(() => {
+      if (!state || state.phase !== 'reveal') return;
+      stage.classList.remove('suspense');
+      ch.classList.add('reveal');
+      $$('.fill').forEach((f) => (f.style.width = f.dataset.w + '%'));
+    }, REVEAL_MS);
+  } else stage.classList.remove('suspense');
+  updateBotUi();
   updateLive();
 }
 
@@ -280,7 +326,7 @@ function updateLive() {
     $('#tnum').textContent = s.phase === 'question' ? Math.min(sec, s.timeLimit) : '0';
     $('#arc').style.strokeDashoffset = 276.5 * (1 - Math.min(1, r / total));
     timer.classList.toggle('hurry', s.phase === 'question' && sec <= 5 && sec > 0);
-    if (s.phase === 'question' && sec !== lastSec && sec <= 5 && sec > 0) sfx.tick();
+    if (s.phase === 'question' && sec !== lastSec && sec <= 5 && sec > 0) { Sound.play('tick', sec); Sound.setHurry(true); }
     lastSec = sec;
     if (s.phase === 'question' && r > 0) raf = requestAnimationFrame(loop);
   };
@@ -288,6 +334,7 @@ function updateLive() {
 }
 
 function renderRanking() {
+  stage.classList.remove('suspense');
   const s = state;
   const final = s.phase === 'final';
   const list = s.ranking.slice();
@@ -323,9 +370,22 @@ $('#btnTeams').onclick = () => { if (confirm('全員のチームをランダム�
 $('#btnFinal').onclick = () => { if (confirm('最終結果を表示しますか？（残りの問題はスキップされます）')) act('final'); };
 $('#btnReset').onclick = () => { if (confirm('スコアをリセットして最初からやり直しますか？')) act('reset'); };
 $('#btnFs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-$('#btnSound').onclick = () => { soundOn = !soundOn; $('#btnSound').textContent = soundOn ? '🔊' : '🔇'; };
+$('#btnSound').textContent = soundOn ? '🔊' : '🔇';
+$('#btnSound').onclick = () => {
+  soundOn = !soundOn;
+  Sound.setEnabled(soundOn);
+  try { localStorage.setItem('pq_sound', soundOn ? 'on' : 'off'); } catch {}
+  $('#btnSound').textContent = soundOn ? '🔊' : '🔇';
+};
+$('#btnBots').onclick = () => {
+  const v = prompt('テスト用のボットを何人追加しますか？（あとで「ボット削除」で消せます）', '8');
+  const n = Number(v);
+  if (n > 0) act('addBots', { count: n });
+};
+$('#btnBotsRm').onclick = () => { if (confirm('ボットを全員削除しますか？')) act('removeBots'); };
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input,textarea')) return;
+  if (unlockSound()) { e.preventDefault(); return; } // 最初のキーは音の準備だけ
   if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') { e.preventDefault(); act('advance'); }
   if (e.key === 'r') act('ranking');
   if (e.key === 'f') $('#btnFs').click();

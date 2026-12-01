@@ -53,6 +53,7 @@ const saveStore = () => { try { localStorage.setItem('pq_player', JSON.stringify
 const mine = () => store.events[eventId] || {};
 let state = null, offset = 0, tick = null, pending = false, lastKey = '';
 let pendingJoin = false;
+const revealShown = {};
 let info = null; // 大会の公開情報（チーム・出題者一覧）
 const socket = io({ autoConnect: false });
 
@@ -187,6 +188,13 @@ function render() {
     return;
   }
   const teamRank = team ? `<p>${teamTag(team)} チーム ${team.rank}位 / ${team.count}チーム（平均 ${team.score}点）</p>` : '';
+  if (s.phase === 'reveal' && !revealShown[s.qIndex]) {
+    // スクリーンのドラムロールに合わせて少しタメる
+    revealShown[s.qIndex] = true;
+    main.innerHTML = `<div class="center"><div><div class="muted">${qLabel}</div><div style="font-size:64px">🥁</div><div class="big">正解は…</div></div></div>`;
+    setTimeout(() => { if (state && state.phase === 'reveal') { lastKey = ''; render(); } }, 1100);
+    return;
+  }
   if (s.phase === 'reveal') {
     const r = s.result;
     const ans = r.answer;

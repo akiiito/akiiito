@@ -158,6 +158,8 @@ async function init() {
   $('#code').textContent = eventId;
   $('#qr').src = `/api/events/${eventId}/qr.svg`;
   $('#screenLink').href = `/screen?e=${eventId}#k=${hostKey}`;
+  $('#testLink').href = `/screen?e=${eventId}#k=${hostKey}&bots=8`;
+  $('#testLink').onclick = () => toast('ボット8人が参加したテスト画面を開きます。自分のスマホで参加して一緒に遊べます');
   $('#title').value = ev.title;
   $('#title').oninput = (e) => { ev.title = e.target.value; scheduleSave(); };
 
@@ -198,6 +200,45 @@ ${submitUrl()}`);
   $('#rankingEvery').onchange = (e) => { s.rankingEvery = Number(e.target.value) || 0; scheduleSave(); };
   $('#shuffle').onchange = (e) => { s.shuffleChoices = e.target.checked; scheduleSave(); };
   $('#speed').onchange = (e) => { s.speedBonus = e.target.checked; scheduleSave(); };
+  // BGM・効果音
+  s.sounds = s.sounds || {};
+  const SLOT_LABELS = { lobby: '待機画面', question: '回答中（シンキングタイム）', ranking: '途中ランキング', final: '最終結果' };
+  const syncVol = () => { $('#volLabel').textContent = `${s.soundVolume}%`; Sound.setVolume(s.soundVolume / 100); };
+  $('#volume').value = s.soundVolume ?? 70;
+  s.soundVolume = Number($('#volume').value);
+  syncVol();
+  $('#volume').oninput = (e) => { s.soundVolume = Number(e.target.value); syncVol(); scheduleSave(); };
+  const renderSlots = () => {
+    Sound.setCustom(s.sounds);
+    $('#soundSlots').innerHTML = Object.entries(SLOT_LABELS).map(([k, label]) => `
+      <div class="row" style="margin:10px 0;border-top:1px dashed var(--line);padding-top:10px">
+        <span class="grow"><b>${label}</b><br><span class="muted small">${s.sounds[k] ? '🎵 アップロードした音源' : '内蔵BGM（オリジナル）'}</span></span>
+        <button class="ghost" data-play="${k}">▶ 試聴</button>
+        <label class="ghost" style="margin:0"><input type="file" accept="audio/*" class="hidden" data-up="${k}"><span class="badge" style="padding:10px 12px;cursor:pointer">差し替え</span></label>
+        ${s.sounds[k] ? `<button class="danger" data-rm="${k}">内蔵に戻す</button>` : ''}
+      </div>`).join('') + `<div class="row" style="margin-top:8px"><button class="ghost" id="sfxTest">効果音を試す</button><button class="ghost" id="stopSound">■ 停止</button></div>`;
+    $$('[data-play]').forEach((b) => b.onclick = () => { Sound.unlock(); Sound.preview(b.dataset.play, 8000); });
+    $$('[data-rm]').forEach((b) => b.onclick = () => { s.sounds[b.dataset.rm] = ''; renderSlots(); scheduleSave(); });
+    $$('[data-up]').forEach((inp) => inp.onchange = async () => {
+      const f = inp.files[0];
+      if (!f) return;
+      if (f.size > 10 * 1024 * 1024) return toast('10MBまでのファイルにしてください');
+      try {
+        setSaveState('音源をアップロード中…');
+        const { url } = await api(`/api/events/${eventId}/upload-audio`, { method: 'POST', hostKey, raw: f, type: f.type || 'application/octet-stream' });
+        s.sounds[inp.dataset.up] = url;
+        renderSlots(); scheduleSave();
+      } catch (err) { toast(err.message); setSaveState(''); }
+    });
+    $('#sfxTest').onclick = () => {
+      Sound.unlock(); Sound.bgm(null);
+      const seq = [['question', 0], ['tick', 1200, 3], ['tick', 2200, 2], ['tick', 3200, 1], ['close', 4200], ['reveal', 5400], ['fanfare', 7600]];
+      seq.forEach(([n, ms, a]) => setTimeout(() => Sound.play(n, a), ms));
+    };
+    $('#stopSound').onclick = () => Sound.bgm(null);
+  };
+  renderSlots();
+
   $('#authorEx').checked = s.authorExclude;
   $('#authorEx').onchange = (e) => { s.authorExclude = e.target.checked; scheduleSave(); };
   const syncTeamBox = () => $('#teamBox').classList.toggle('hidden', !s.teamMode);
