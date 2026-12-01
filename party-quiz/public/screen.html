@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スクリーン｜カンパイクイズ</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { background: radial-gradient(ellipse at 50% 0%, #1c2a5e 0%, var(--bg) 70%); }
+  #stage { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 2.2vh 2.4vw; gap: 2vh; font-size: 1.6vw; }
+  .top { display: flex; align-items: center; gap: 1.5vw; }
+  .qno { font-weight: 900; font-size: 2.4vw; color: var(--accent); }
+  .pill { background: #ffffff14; padding: .4em 1em; border-radius: 999px; font-size: 1.2vw; }
+  .spacer { flex: 1; }
+  .timer { width: 7vw; height: 7vw; position: relative; flex: none; }
+  .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.6vw; font-weight: 900; }
+  .timer.hurry .num { color: var(--red); animation: pulse .5s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.15); } }
+  .qbody { flex: 1; display: flex; gap: 2vw; min-height: 0; align-items: center; }
+  .qimg { flex: 0 0 auto; max-width: 42%; height: 100%; display: grid; place-items: center; }
+  .qimg img { max-width: 100%; max-height: 100%; border-radius: 1.2vw; box-shadow: 0 1vw 3vw #0008; object-fit: contain; }
+  .qtext { flex: 1; font-size: 3.1vw; font-weight: 900; line-height: 1.4; text-wrap: balance; }
+  .qtext.long { font-size: 2.4vw; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vh 1.2vw; height: 34vh; }
+  .ch { position: relative; background: var(--c); border-radius: 1.2vw; display: flex; align-items: center; gap: 1.2vw; padding: 0 1.6vw; overflow: hidden;
+    font-size: 2.5vw; font-weight: 900; color: #fff; text-shadow: 0 .15vw .4vw #0008; box-shadow: inset 0 -.6vh 0 #0003; transition: opacity .4s, transform .4s, filter .4s; }
+  .ch.c1 { color: #2a1f00; text-shadow: none; }
+  .ch .sym { width: 1.7em; height: 1.7em; font-size: 1.1em; border-radius: .4em; }
+  .ch .label { flex: 1; position: relative; z-index: 1; line-height: 1.25; }
+  .ch .cnt { position: relative; z-index: 1; font-size: 2.2vw; }
+  .ch .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #ffffff33; width: 0; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .reveal .ch:not(.correct) { opacity: .28; filter: grayscale(.6); transform: scale(.97); }
+  .reveal .ch.correct { transform: scale(1.03); box-shadow: 0 0 0 .5vw #fff, 0 0 4vw var(--c); animation: glow 1s ease-in-out infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0 .5vw #fff, 0 0 7vw var(--c); } }
+  .closed-banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-6deg); font-size: 6vw; font-weight: 900; color: #fff; background: var(--red);
+    padding: .1em .8em; border-radius: .2em; box-shadow: 0 1vw 4vw #000a; animation: stamp .35s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes stamp { from { transform: translate(-50%, -50%) rotate(-6deg) scale(2.5); opacity: 0; } }
+  .side { width: 24vw; background: #0007; border-radius: 1.2vw; padding: 1.2vw; align-self: stretch; overflow: hidden; }
+  .side h3 { margin: 0 0 .6em; font-size: 1.4vw; color: var(--accent); }
+  .side li { font-size: 1.5vw; margin: .35em 0; display: flex; justify-content: space-between; gap: .5em; animation: slidein .5s both; }
+  .side ol { margin: 0; padding-left: 1.4em; }
+  .note { font-size: 1.7vw; color: #fff; background: #0006; padding: .6em 1em; border-radius: .8em; }
+  @keyframes slidein { from { opacity: 0; transform: translateX(2vw); } }
+
+  /* lobby */
+  .lobby { flex: 1; display: grid; grid-template-columns: auto 1fr; gap: 3vw; align-items: center; min-height: 0; }
+  .lobby .qrbox { background: #fff; padding: 1.2vw; border-radius: 1.5vw; width: 30vw; }
+  .lobby .qrbox img { width: 100%; display: block; }
+  .lobby h1 { font-size: 4vw; margin: 0 0 .3em; }
+  .lobby .code { font-size: 5.5vw; font-weight: 900; letter-spacing: .12em; color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: .6vw; margin-top: 2vh; max-height: 38vh; overflow: hidden; }
+  .chip { background: #ffffff1c; padding: .35em .9em; border-radius: 999px; font-size: 1.4vw; animation: pop .4s cubic-bezier(.2,1.6,.4,1); cursor: pointer; }
+  .chip.off { opacity: .4; }
+  @keyframes pop { from { transform: scale(0); } }
+
+  /* ranking */
+  .rank { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+  .rank h1 { font-size: 4vw; margin: 0 0 2vh; }
+  .rank ol { list-style: none; padding: 0; margin: 0; width: 70vw; display: grid; gap: 1vh; }
+  .rank li { display: grid; grid-template-columns: 6vw 1fr auto auto; gap: 1.5vw; align-items: center; background: #ffffff12; border-radius: 1vw; padding: .8vh 1.6vw; font-size: 2.2vw; font-weight: 800; animation: slidein .6s both; }
+  .rank li .r { font-size: 2.6vw; color: var(--accent); }
+  .rank li .d { font-size: 1.4vw; color: var(--ok); }
+  .rank li.top1 { background: linear-gradient(90deg, #ffd23f55, #ffd23f11); font-size: 2.8vw; }
+  .rank li.top2 { background: linear-gradient(90deg, #d8e0ff44, #ffffff0d); }
+  .rank li.top3 { background: linear-gradient(90deg, #e0915244, #ffffff0d); }
+
+  /* controls */
+  #ctrl { position: fixed; right: 1vw; bottom: 1vh; display: flex; gap: 6px; opacity: .15; transition: opacity .2s; z-index: 10; flex-wrap: wrap; justify-content: flex-end; max-width: 70vw; }
+  #ctrl:hover, #ctrl:focus-within { opacity: 1; }
+  #ctrl button { font-size: 14px; padding: 8px 12px; }
+  #login { position: fixed; inset: 0; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ctrl" class="hidden">
+  <button class="primary" id="next">▶ 次へ</button>
+  <button id="btnRank">ランキング</button>
+  <button id="btnFinal">最終結果へ</button>
+  <button id="btnReset" class="danger">最初から</button>
+  <button id="btnFs">全画面</button>
+  <button id="btnSound">🔊</button>
+</div>
+<div id="login" class="hidden"><div class="card" style="max-width:420px"><p id="loginMsg"></p><a href="/">トップへ</a></div></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script>
+const eventId = (qs.get('e') || '').toUpperCase();
+const hostKey = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+const stage = $('#stage');
+const socket = io();
+let state = null, offset = 0, raf = null, lastKey = '';
+
+// ---------------------------------------------------------------- sound
+let actx = null, soundOn = true;
+function beep(freq, dur = .12, type = 'sine', vol = .2, when = 0) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime + when;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+  } catch {}
+}
+const sfx = {
+  start: () => [523, 659, 784].forEach((f, i) => beep(f, .15, 'triangle', .2, i * .09)),
+  tick: () => beep(880, .06, 'square', .08),
+  close: () => beep(220, .35, 'sawtooth', .15),
+  reveal: () => [784, 988, 1175, 1568].forEach((f, i) => beep(f, .25, 'triangle', .22, i * .08)),
+  fanfare: () => [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => beep(f, .3, 'triangle', .22, i * .14)),
+};
+
+// ---------------------------------------------------------------- socket
+socket.on('connect', () => {
+  socket.emit('screen:join', { eventId, hostKey }, (res) => {
+    if (res.error) {
+      $('#login').classList.remove('hidden');
+      $('#loginMsg').textContent = res.error;
+    } else $('#ctrl').classList.remove('hidden');
+  });
+});
+socket.on('state', (s) => {
+  offset = s.now - Date.now();
+  const prev = state;
+  state = s;
+  const key = [s.phase, s.qIndex].join('|');
+  if (key !== lastKey) {
+    lastKey = key;
+    if (s.phase === 'question') sfx.start();
+    if (s.phase === 'closed') sfx.close();
+    if (s.phase === 'reveal') sfx.reveal();
+    if (s.phase === 'final') sfx.fanfare();
+    render();
+  } else if (s.phase === 'lobby') renderChips();
+  else updateLive();
+});
+socket.on('answered', ({ answered, players }) => {
+  if (!state) return;
+  state.answered = answered;
+  const el = $('#answered'); if (el) el.textContent = `回答 ${answered} / ${players}`;
+});
+
+function act(type, extra = {}) {
+  socket.emit('host:action', { type, ...extra }, (res) => { if (res && res.error) toast(res.error, 3500); });
+}
+
+// ---------------------------------------------------------------- render
+function render() {
+  cancelAnimationFrame(raf);
+  const s = state;
+  updateNextLabel();
+  if (s.phase === 'lobby') return renderLobby();
+  if (s.phase === 'ranking' || s.phase === 'final') return renderRanking();
+  renderQuestion();
+}
+
+function renderLobby() {
+  const s = state;
+  const url = `${location.host}/play`;
+  stage.innerHTML = `<div class="top"><div class="logo" style="font-size:1.8vw"><span class="dots"><i class="dot c0"></i><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i></span> カンパイクイズ</div><div class="spacer"></div><span class="pill">全 ${s.total} 問</span></div>
+    <div class="lobby">
+      <div class="qrbox"><img src="/api/events/${s.eventId}/qr.svg" alt=""></div>
+      <div>
+        <h1>${esc(s.title)}</h1>
+        <div style="font-size:2vw">スマホでQRを読み取るか<br><b>${esc(url)}</b> で コード入力</div>
+        <div class="code">${esc(s.eventId)}</div>
+        <div style="font-size:2vw;margin-top:1vh">参加者 <b id="pcount" style="color:var(--accent);font-size:3vw">${s.players.length}</b> 人</div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>`;
+  renderChips();
+}
+function renderChips() {
+  const el = $('#chips');
+  if (!el) return;
+  $('#pcount').textContent = state.players.length;
+  const have = new Set($$('.chip', el).map((c) => c.dataset.id));
+  const now = new Set(state.players.map((p) => p.id));
+  $$('.chip', el).forEach((c) => { if (!now.has(c.dataset.id)) c.remove(); });
+  state.players.forEach((p) => {
+    let c = el.querySelector(`[data-id="${p.id}"]`);
+    if (!c) {
+      c = document.createElement('span');
+      c.className = 'chip';
+      c.dataset.id = p.id;
+      c.title = 'クリックで退出させる';
+      c.onclick = () => { if (confirm(`${p.name} さんを退出させますか？`)) act('kick', { playerId: p.id }); };
+      el.appendChild(c);
+      if (have.size) beep(1200, .05, 'sine', .08);
+    }
+    c.textContent = p.name;
+    c.classList.toggle('off', !p.connected);
+  });
+}
+
+function renderQuestion() {
+  const s = state, q = s.question;
+  const reveal = s.phase === 'reveal';
+  const max = reveal ? Math.max(1, ...s.counts) : 1;
+  stage.innerHTML = `
+    <div class="top">
+      <span class="qno">Q${s.qIndex + 1}<span style="font-size:.6em;color:var(--muted)"> / ${s.total}</span></span>
+      ${q.author ? `<span class="pill">出題：${esc(q.author)} さん</span>` : ''}
+      <div class="spacer"></div>
+      <span class="pill" id="answered">回答 ${s.answered} / ${s.players.length}</span>
+      <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff22" stroke-width="10"/>
+        <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+        <div class="num" id="tnum"></div></div>
+    </div>
+    <div class="qbody">
+      ${q.image ? `<div class="qimg"><img src="${esc(q.image)}" alt=""></div>` : ''}
+      <div class="qtext ${q.text.length > 45 ? 'long' : ''}">${esc(q.text)}
+        ${reveal && q.note ? `<div class="note" style="margin-top:2vh">💬 ${esc(q.note)}</div>` : ''}</div>
+      ${reveal ? `<div class="side"><h3>⚡ 早押し正解</h3>${s.fastest.length ? `<ol>${s.fastest.map((f, i) => `<li style="animation-delay:${.6 + i * .15}s"><span>${esc(f.name)}</span><span class="muted">${(f.ms / 1000).toFixed(2)}秒</span></li>`).join('')}</ol>` : '<p class="muted">正解者なし…</p>'}</div>` : ''}
+    </div>
+    <div class="choices ${reveal ? 'reveal' : ''}">
+      ${q.choices.map((c, i) => `<div class="ch c${i} ${reveal && s.answer === i ? 'correct' : ''}">
+        ${reveal ? `<div class="fill" data-w="${(s.counts[i] / max) * 100}"></div>` : ''}
+        <span class="sym">${SYMBOLS[i]}</span><span class="label">${esc(c)}</span>
+        ${reveal ? `<span class="cnt">${s.counts[i]}人</span>` : ''}</div>`).join('')}
+    </div>
+    ${s.phase === 'closed' ? '<div class="closed-banner">しめきり！</div>' : ''}`;
+  if (reveal) requestAnimationFrame(() => $$('.fill').forEach((f) => (f.style.width = f.dataset.w + '%')));
+  updateLive();
+}
+
+let lastSec = null;
+function updateLive() {
+  const s = state;
+  const a = $('#answered'); if (a) a.textContent = `回答 ${s.answered} / ${s.players.length}`;
+  if (s.phase === 'lobby') return;
+  const timer = $('#timer');
+  if (!timer) return;
+  cancelAnimationFrame(raf);
+  const total = s.timeLimit * 1000;
+  const loop = () => {
+    const r = s.phase === 'question' ? Math.max(0, s.deadline - (Date.now() + offset)) : 0;
+    const sec = Math.ceil(r / 1000);
+    $('#tnum').textContent = s.phase === 'question' ? Math.min(sec, s.timeLimit) : '0';
+    $('#arc').style.strokeDashoffset = 276.5 * (1 - Math.min(1, r / total));
+    timer.classList.toggle('hurry', s.phase === 'question' && sec <= 5 && sec > 0);
+    if (s.phase === 'question' && sec !== lastSec && sec <= 5 && sec > 0) sfx.tick();
+    lastSec = sec;
+    if (s.phase === 'question' && r > 0) raf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+function renderRanking() {
+  const s = state;
+  const final = s.phase === 'final';
+  const list = s.ranking.slice();
+  const n = list.length;
+  stage.innerHTML = `<div class="rank"><h1>${final ? '🏆 最終結果' : `📊 途中ランキング（${s.qIndex + 1}問終了）`}</h1>
+    <ol>${list.map((p, i) => `<li class="top${p.rank}" style="animation-delay:${final ? (n - i) * .35 : i * .08}s">
+      <span class="r">${p.rank}位</span><span>${esc(p.name)}</span><span class="d">${!final && p.delta ? '+' + p.delta : ''}</span><span>${p.score}点</span></li>`).join('')}</ol>
+    ${!n ? '<p class="muted">参加者がいません</p>' : ''}</div>`;
+}
+
+function updateNextLabel() {
+  const s = state;
+  const labels = { lobby: '▶ スタート', question: '⏹ 締め切る', closed: '✅ 正解発表', reveal: s.isLast ? '🏆 最終結果' : '▶ 次へ', ranking: '▶ 次の問題', final: '（終了）' };
+  $('#next').textContent = labels[s.phase] + '  [Space]';
+  $('#next').disabled = s.phase === 'final';
+}
+
+// ---------------------------------------------------------------- controls
+$('#next').onclick = () => act('advance');
+$('#btnRank').onclick = () => act('ranking');
+$('#btnFinal').onclick = () => { if (confirm('最終結果を表示しますか？（残りの問題はスキップされます）')) act('final'); };
+$('#btnReset').onclick = () => { if (confirm('スコアをリセットして最初からやり直しますか？')) act('reset'); };
+$('#btnFs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+$('#btnSound').onclick = () => { soundOn = !soundOn; $('#btnSound').textContent = soundOn ? '🔊' : '🔇'; };
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input,textarea')) return;
+  if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') { e.preventDefault(); act('advance'); }
+  if (e.key === 'r') act('ranking');
+  if (e.key === 'f') $('#btnFs').click();
+});
+</script>
+</body>
+</html>

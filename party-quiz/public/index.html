@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カンパイクイズ</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="logo" style="font-size:30px;margin-top:20px">
+    <span class="dots"><i class="dot c0"></i><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i></span>
+    カンパイクイズ
+  </div>
+  <p class="muted">飲み会・忘年会のための4色選択クイズ大会。参加者はスマホで回答、最大100人まで。</p>
+
+  <div class="card">
+    <h2>クイズに参加する</h2>
+    <form id="joinForm" class="row">
+      <input class="grow" id="joinCode" type="text" placeholder="6ケタのコード" maxlength="6" autocomplete="off" style="text-transform:uppercase">
+      <button class="primary">参加</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>幹事：新しいクイズ大会をつくる</h2>
+    <label for="title">大会名</label>
+    <input id="title" type="text" value="2026 忘年会クイズ大会" maxlength="60">
+    <div class="row" style="margin-top:12px"><button class="primary" id="create">つくる</button></div>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div class="card" id="recent" hidden>
+    <h2>このブラウザで作った大会</h2>
+    <div id="recentList"></div>
+  </div>
+</div>
+<script src="/common.js"></script>
+<script>
+const KEY = 'pq_hosted';
+const hosted = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } })();
+
+$('#joinForm').onsubmit = (e) => {
+  e.preventDefault();
+  const code = $('#joinCode').value.trim().toUpperCase();
+  if (code) location.href = `/play?e=${encodeURIComponent(code)}`;
+};
+
+$('#create').onclick = async () => {
+  $('#err').textContent = '';
+  try {
+    const { id, hostKey } = await api('/api/events', { method: 'POST', body: { title: $('#title').value } });
+    hosted.unshift({ id, hostKey, title: $('#title').value, at: Date.now() });
+    try { localStorage.setItem(KEY, JSON.stringify(hosted.slice(0, 20))); } catch {}
+    location.href = `/host?e=${id}#k=${hostKey}`;
+  } catch (err) { $('#err').textContent = err.message; }
+};
+
+if (hosted.length) {
+  $('#recent').hidden = false;
+  $('#recentList').innerHTML = hosted.map((h) =>
+    `<div class="row" style="margin:6px 0"><span class="grow">${esc(h.title)} <span class="muted small">(${esc(h.id)})</span></span>
+     <a href="/host?e=${esc(h.id)}#k=${esc(h.hostKey)}">編集</a> <a href="/screen?e=${esc(h.id)}#k=${esc(h.hostKey)}">スクリーン</a></div>`).join('');
+}
+</script>
+</body>
+</html>

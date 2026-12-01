@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<title>カンパイクイズ</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  html, body { height: 100%; overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--bg2); font-size: 14px; }
+  header b { color: var(--accent); }
+  main { flex: 1; display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; }
+  .center { flex: 1; display: grid; place-items: center; text-align: center; padding: 16px; }
+  .big { font-size: 28px; font-weight: 900; line-height: 1.4; }
+  .qtext { font-weight: 700; font-size: 16px; line-height: 1.45; padding: 4px 2px; }
+  .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; min-height: 0; }
+  .btn { background: var(--c); border-radius: 18px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px; font-size: 17px; font-weight: 800; text-shadow: 0 1px 3px #0007; box-shadow: inset 0 -6px 0 #0003; transition: transform .08s, opacity .2s; word-break: break-word; }
+  .btn .s { font-size: 34px; line-height: 1; }
+  .btn.c1 { color: #2a1f00; text-shadow: none; }
+  .btn:active { transform: scale(.96); }
+  .grid.locked .btn { opacity: .25; }
+  .grid.locked .btn.mine { opacity: 1; outline: 5px solid #fff; transform: scale(.97); }
+  .bar { height: 6px; background: #ffffff22; border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s linear; }
+  .result { font-size: 64px; font-weight: 900; }
+  .ok { color: var(--ok); } .ng { color: var(--ng); }
+  form.join { width: 100%; max-width: 360px; }
+</style>
+</head>
+<body>
+<header><span id="hTitle">カンパイクイズ</span><span id="hMe"></span></header>
+<main id="main"></main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script>
+const main = $('#main');
+let eventId = (qs.get('e') || '').toUpperCase();
+let store = {};
+try { store = JSON.parse(localStorage.getItem('pq_player') || '{}'); } catch {}
+const saveStore = () => { try { localStorage.setItem('pq_player', JSON.stringify(store)); } catch {} };
+let state = null, offset = 0, tick = null, pending = false, lastKey = '';
+const socket = io({ autoConnect: false });
+
+function showJoin(err = '') {
+  clearInterval(tick);
+  main.innerHTML = `<div class="center"><form class="join">
+    <div class="logo" style="font-size:26px;margin-bottom:14px"><span class="dots"><i class="dot c0"></i><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i></span> カンパイクイズ</div>
+    <label>大会コード</label><input type="text" id="code" maxlength="6" style="text-transform:uppercase;font-size:20px;letter-spacing:.15em" value="${esc(eventId)}">
+    <label>ニックネーム（画面に表示されます）</label><input type="text" id="name" maxlength="16" value="${esc(store.name || '')}">
+    <button class="primary" style="width:100%;margin-top:16px;padding:14px;font-size:18px">参加する</button>
+    <p class="err">${esc(err)}</p></form></div>`;
+  $('form', main).onsubmit = (e) => {
+    e.preventDefault();
+    eventId = $('#code').value.trim().toUpperCase();
+    store.name = $('#name').value.trim();
+    if (!eventId || !store.name) return;
+    saveStore();
+    history.replaceState(null, '', `/play?e=${eventId}`);
+    join();
+  };
+}
+
+function join() {
+  if (!socket.connected) { socket.connect(); return; } // connect 後に再度 join される
+  const pid = store.events && store.events[eventId];
+  socket.emit('player:join', { eventId, playerId: pid, name: store.name }, (res) => {
+    if (res.error) return showJoin(res.error);
+    store.events = { ...(store.events || {}), [eventId]: res.playerId };
+    saveStore();
+  });
+}
+socket.on('connect', () => { if (eventId && store.name) join(); });
+socket.on('disconnect', () => { lastKey = ''; $('#hMe').textContent = '再接続中…'; });
+socket.on('kicked', () => { if (store.events) delete store.events[eventId]; saveStore(); socket.disconnect(); showJoin('幹事により退出しました'); });
+socket.on('state', (s) => {
+  offset = s.now - Date.now();
+  const key = [s.phase, s.qIndex, s.myChoice, s.me.rank, s.me.score].join('|');
+  state = s;
+  pending = false;
+  if (key === lastKey) { $('#hMe').innerHTML = `${esc(s.me.name)}　<b>${s.me.score}</b>点`; return; }
+  lastKey = key;
+  render();
+});
+
+function remaining() { return Math.max(0, state.deadline - (Date.now() + offset)); }
+
+function render() {
+  const s = state;
+  clearInterval(tick);
+  $('#hTitle').textContent = s.title;
+  $('#hMe').innerHTML = `${esc(s.me.name)}　<b>${s.me.score}</b>点`;
+  const qLabel = s.total ? `Q${s.qIndex + 1} / ${s.total}` : '';
+
+  if (s.phase === 'lobby') {
+    main.innerHTML = `<div class="center"><div><div class="big">参加しました 🍻</div><p class="muted">スクリーンに注目！<br>まもなくスタートします</p><p class="muted small">現在 ${s.me.players} 人が参加中</p></div></div>`;
+    return;
+  }
+  if (s.phase === 'question' || s.phase === 'closed') {
+    const locked = s.myChoice !== null || s.phase === 'closed';
+    main.innerHTML = `<div class="row" style="justify-content:space-between"><b>${qLabel}</b><span id="sec" class="muted"></span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="qtext">${esc(s.question.text)}</div>
+      <div class="grid ${locked ? 'locked' : ''}">${s.question.choices.map((c, i) =>
+        `<button class="btn c${i} ${s.myChoice === i ? 'mine' : ''}" data-i="${i}" ${locked ? 'disabled' : ''}><span class="s">${SYMBOLS[i]}</span><span>${esc(c)}</span></button>`).join('')}</div>
+      <div class="muted small" style="text-align:center">${s.phase === 'closed' ? '締め切り！ 正解発表を待とう' : s.myChoice !== null ? '回答しました。結果を待とう' : 'スクリーンを見て、答えをタップ！'}</div>`;
+    $$('.btn', main).forEach((b) => b.onclick = () => answer(Number(b.dataset.i), b));
+    if (s.phase === 'question') {
+      const total = (s.timeLimit || 15) * 1000;
+      const upd = () => {
+        const r = remaining();
+        const el = $('#sec'); if (!el) return clearInterval(tick);
+        el.textContent = `残り ${Math.ceil(r / 1000)} 秒`;
+        $('#bar').style.width = `${Math.min(100, (r / Math.max(total, 1)) * 100)}%`;
+      };
+      upd(); tick = setInterval(upd, 200);
+    }
+    return;
+  }
+  if (s.phase === 'reveal') {
+    const r = s.result;
+    const ans = r.answer;
+    main.innerHTML = `<div class="center"><div>
+      <div class="muted">${qLabel}</div>
+      <div class="result ${r.correct ? 'ok' : 'ng'}">${r.correct ? '⭕ 正解！' : s.myChoice === null ? '⏱ 未回答' : '❌ 残念…'}</div>
+      ${r.correct ? `<div class="big">+${r.delta}点</div><div class="muted">${(r.ms / 1000).toFixed(2)} 秒</div>` : ''}
+      <p>正解は <b class="c${ans}" style="color:var(--c)">${SYMBOLS[ans]} ${esc(s.question.choices[ans])}</b></p>
+      <p class="muted">現在 ${s.me.rank} 位 / ${s.me.players} 人</p></div></div>`;
+    if (r.correct && navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    return;
+  }
+  if (s.phase === 'ranking') {
+    main.innerHTML = `<div class="center"><div><div class="muted">途中経過</div><div class="result">${s.me.rank}<span style="font-size:24px">位</span></div><div class="big">${s.me.score}点</div><p class="muted">${s.me.players}人中</p></div></div>`;
+    return;
+  }
+  if (s.phase === 'final') {
+    const medal = ['', '🥇', '🥈', '🥉'][s.me.rank] || '🎉';
+    main.innerHTML = `<div class="center"><div><div class="muted">最終結果</div><div style="font-size:60px">${medal}</div><div class="result">${s.me.rank}<span style="font-size:24px">位</span></div><div class="big">${s.me.score}点</div><p class="muted">${s.me.players}人中　おつかれさまでした！</p></div></div>`;
+  }
+}
+
+function answer(i, btn) {
+  if (pending || !state || state.phase !== 'question' || state.myChoice !== null) return;
+  pending = true;
+  if (navigator.vibrate) navigator.vibrate(30);
+  state.myChoice = i;
+  $('.grid', main).classList.add('locked');
+  btn.classList.add('mine');
+  $$('.btn', main).forEach((b) => (b.disabled = true));
+  socket.emit('player:answer', { choice: i }, (res) => {
+    pending = false;
+    if (res.error) { toast(res.error); if (res.error !== 'すでに回答済みです') { state.myChoice = null; render(); } }
+  });
+}
+
+if (eventId && store.name && store.events && store.events[eventId]) {
+  main.innerHTML = '<div class="center muted">接続中…</div>';
+  socket.connect();
+} else showJoin();
+</script>
+</body>
+</html>

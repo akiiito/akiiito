@@ -1,0 +1,18 @@
+{
+  "name": "party-quiz",
+  "version": "0.1.0",
+  "private": true,
+  "description": "飲み会・忘年会向け 4色選択式クイズ大会Webアプリ（最大100人同時接続）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  }
+}
