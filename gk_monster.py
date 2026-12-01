@@ -171,7 +171,7 @@ class Monster:
             self.drips.append((d, base.copy(), rnd.uniform(0, 1), rnd.uniform(0.5, 1.1)))
         # ---- 火の粉
         self.embers = []
-        em_m = W.mat("mon_ember", (1, 0.4, 0.1), 0.5, emit=(1.0, 0.42, 0.08) if palette == "charred" else (0.6, 0.3, 1.0), estr=25.0)
+        em_m = W.mat("mon_ember", (1, 0.4, 0.1) if palette == "charred" else (0.2, 0.0, 0.6), 0.5, emit=(1.0, 0.42, 0.08) if palette == "charred" else (0.35, 0.0, 1.0), estr=25.0 if palette == "charred" else 2.0)
         for k in range(36):
             e = _sphere("mon_emb", (0, 0, 0), 0.008, (1, 1, 1), em_m, None, seg=8, ring=6)
             self.embers.append((e, rnd.uniform(-0.6, 0.6), rnd.uniform(-0.4, 0.4), rnd.uniform(0, 1), rnd.uniform(0.4, 1.0)))
