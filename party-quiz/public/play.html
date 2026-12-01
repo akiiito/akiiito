@@ -9,9 +9,12 @@
 <style>
   html, body { height: 100%; overscroll-behavior: none; }
   body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--bg2); font-size: 14px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: var(--bg2); font-size: 14px; }
   header b { color: var(--accent); }
-  main { flex: 1; display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; }
+  header #hTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header #hMe { white-space: nowrap; }
+  .tm { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--tc); color: #111; font-weight: 800; font-size: 12px; margin-right: 6px; }
+  main { flex: 1; display: flex; flex-direction: column; padding: 12px; gap: 12px; min-height: 0; overflow: auto; }
   .center { flex: 1; display: grid; place-items: center; text-align: center; padding: 16px; }
   .big { font-size: 28px; font-weight: 900; line-height: 1.4; }
   .qtext { font-weight: 700; font-size: 16px; line-height: 1.45; padding: 4px 2px; }
@@ -27,7 +30,11 @@
   .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s linear; }
   .result { font-size: 64px; font-weight: 900; }
   .ok { color: var(--ok); } .ng { color: var(--ng); }
-  form.join { width: 100%; max-width: 360px; }
+  form.join { width: 100%; max-width: 360px; text-align: left; }
+  .teampick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .teampick label { margin: 0; display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; border: 2px solid var(--tc); color: var(--text); font-weight: 700; }
+  .teampick input { accent-color: var(--tc); }
+  .teamline { margin-top: 10px; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -41,62 +48,121 @@ const main = $('#main');
 let eventId = (qs.get('e') || '').toUpperCase();
 let store = {};
 try { store = JSON.parse(localStorage.getItem('pq_player') || '{}'); } catch {}
+store.events = store.events || {};
 const saveStore = () => { try { localStorage.setItem('pq_player', JSON.stringify(store)); } catch {} };
+const mine = () => store.events[eventId] || {};
 let state = null, offset = 0, tick = null, pending = false, lastKey = '';
+let pendingJoin = false;
+let info = null; // 大会の公開情報（チーム・出題者一覧）
 const socket = io({ autoConnect: false });
 
-function showJoin(err = '') {
+async function fetchInfo(code) {
+  if (!/^[A-Z0-9]{6}$/.test(code)) return null;
+  try { return await api(`/api/events/${code}/public`); } catch { return null; }
+}
+
+async function showJoin(err = '') {
   clearInterval(tick);
   main.innerHTML = `<div class="center"><form class="join">
-    <div class="logo" style="font-size:26px;margin-bottom:14px"><span class="dots"><i class="dot c0"></i><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i></span> カンパイクイズ</div>
-    <label>大会コード</label><input type="text" id="code" maxlength="6" style="text-transform:uppercase;font-size:20px;letter-spacing:.15em" value="${esc(eventId)}">
+    <div class="logo" style="font-size:26px;margin-bottom:14px;text-align:center"><span class="dots"><i class="dot c0"></i><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i></span> カンパイクイズ</div>
+    <label>大会コード</label><input type="text" id="code" maxlength="6" autocomplete="off" style="text-transform:uppercase;font-size:20px;letter-spacing:.15em" value="${esc(eventId)}">
+    <div id="evTitle" class="muted small" style="margin-top:4px"></div>
     <label>ニックネーム（画面に表示されます）</label><input type="text" id="name" maxlength="16" value="${esc(store.name || '')}">
+    <div id="extra"></div>
     <button class="primary" style="width:100%;margin-top:16px;padding:14px;font-size:18px">参加する</button>
     <p class="err">${esc(err)}</p></form></div>`;
+  const loadExtra = async () => {
+    const code = $('#code').value.trim().toUpperCase();
+    info = await fetchInfo(code);
+    $('#evTitle').textContent = info ? `「${info.title}」` : '';
+    const box = $('#extra');
+    if (!info) { box.innerHTML = ''; return; }
+    const saved = store.events[code] || {};
+    let html = '';
+    if (info.teams.length && info.teamAssign === 'choose') {
+      html += `<label>チームを選んでください</label><div class="teampick">${info.teams.map((t, i) =>
+        `<label style="--tc:${teamColor(i)}"><input type="radio" name="team" value="${i}" ${saved.team === i ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</div>`;
+    }
+    if (info.authors.length) {
+      let preset = saved.author;
+      if (preset === undefined) { try { const n = localStorage.getItem('pq_name'); if (info.authors.includes(n)) preset = n; } catch {} }
+      html += `<label>問題を提出した人は、提出したときの名前を選んでください</label>
+        <select id="author"><option value="">提出していない</option>${info.authors.map((a) => `<option ${a === preset ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+        <div class="muted small" style="margin-top:4px">自分の問題は答えられませんが、そのぶん正解者の平均点がもらえます</div>`;
+    }
+    box.innerHTML = html;
+  };
+  $('#code').addEventListener('input', () => { if ($('#code').value.trim().length === 6) loadExtra(); });
+  if (eventId) loadExtra();
   $('form', main).onsubmit = (e) => {
     e.preventDefault();
     eventId = $('#code').value.trim().toUpperCase();
     store.name = $('#name').value.trim();
     if (!eventId || !store.name) return;
+    const m = { ...mine() };
+    const t = $('input[name=team]:checked');
+    if (info && info.teams.length && info.teamAssign === 'choose' && !t) { $('.err', main).textContent = 'チームを選んでください'; return; }
+    if (t) m.team = Number(t.value);
+    if ($('#author')) m.author = $('#author').value;
+    store.events[eventId] = m;
     saveStore();
     history.replaceState(null, '', `/play?e=${eventId}`);
-    join();
+    join(true);
   };
 }
 
-function join() {
-  if (!socket.connected) { socket.connect(); return; } // connect 後に再度 join される
-  const pid = store.events && store.events[eventId];
-  socket.emit('player:join', { eventId, playerId: pid, name: store.name }, (res) => {
+function join(fromForm) {
+  if (!socket.connected) { pendingJoin = fromForm ? 'form' : true; socket.connect(); return; } // connect 後に再度 join される
+  const m = mine();
+  const payload = { eventId, playerId: m.playerId, name: store.name, team: m.team };
+  if (fromForm || m.author !== undefined) payload.author = m.author || '';
+  socket.emit('player:join', payload, (res) => {
     if (res.error) return showJoin(res.error);
-    store.events = { ...(store.events || {}), [eventId]: res.playerId };
+    store.events[eventId] = { ...mine(), playerId: res.playerId, team: res.team, author: res.author };
     saveStore();
   });
 }
-socket.on('connect', () => { if (eventId && store.name) join(); });
+socket.on('connect', () => {
+  const p = pendingJoin;
+  pendingJoin = false;
+  if (p || (eventId && store.name && mine().playerId)) join(p === 'form');
+});
 socket.on('disconnect', () => { lastKey = ''; $('#hMe').textContent = '再接続中…'; });
-socket.on('kicked', () => { if (store.events) delete store.events[eventId]; saveStore(); socket.disconnect(); showJoin('幹事により退出しました'); });
+socket.on('kicked', () => { delete store.events[eventId]; saveStore(); socket.disconnect(); showJoin('幹事により退出しました'); });
 socket.on('state', (s) => {
   offset = s.now - Date.now();
-  const key = [s.phase, s.qIndex, s.myChoice, s.me.rank, s.me.score].join('|');
+  const key = [s.phase, s.qIndex, s.myChoice, s.me.rank, s.me.score, s.me.team && s.me.team.index, s.isAuthor].join('|');
   state = s;
   pending = false;
-  if (key === lastKey) { $('#hMe').innerHTML = `${esc(s.me.name)}　<b>${s.me.score}</b>点`; return; }
+  renderHeader();
+  if (key === lastKey) return;
   lastKey = key;
   render();
 });
 
+function teamTag(t) { return t ? `<span class="tm" style="--tc:${teamColor(t.index)}">${esc(t.name)}</span>` : ''; }
+function renderHeader() {
+  const s = state;
+  $('#hTitle').textContent = s.title;
+  $('#hMe').innerHTML = `${teamTag(s.me.team)}${esc(s.me.name)}　<b>${s.me.score}</b>点`;
+}
 function remaining() { return Math.max(0, state.deadline - (Date.now() + offset)); }
 
 function render() {
   const s = state;
   clearInterval(tick);
-  $('#hTitle').textContent = s.title;
-  $('#hMe').innerHTML = `${esc(s.me.name)}　<b>${s.me.score}</b>点`;
   const qLabel = s.total ? `Q${s.qIndex + 1} / ${s.total}` : '';
+  const team = s.me.team;
 
   if (s.phase === 'lobby') {
-    main.innerHTML = `<div class="center"><div><div class="big">参加しました 🍻</div><p class="muted">スクリーンに注目！<br>まもなくスタートします</p><p class="muted small">現在 ${s.me.players} 人が参加中</p></div></div>`;
+    main.innerHTML = `<div class="center"><div><div class="big">参加しました 🍻</div>
+      ${team ? `<div class="teamline">あなたは ${teamTag(team)} です</div>` : ''}
+      <p class="muted">スクリーンに注目！<br>まもなくスタートします</p><p class="muted small">現在 ${s.me.players} 人が参加中</p></div></div>`;
+    return;
+  }
+  if ((s.phase === 'question' || s.phase === 'closed') && s.isAuthor) {
+    main.innerHTML = `<div class="center"><div><div class="muted">${qLabel}</div><div style="font-size:56px">🎤</div>
+      <div class="big">あなたが出題した問題です！</div><p class="muted">今回は回答できません。<br>みんなの反応を楽しもう<br>（正解者の平均点がもらえます）</p></div></div>`;
     return;
   }
   if (s.phase === 'question' || s.phase === 'closed') {
@@ -114,31 +180,35 @@ function render() {
         const r = remaining();
         const el = $('#sec'); if (!el) return clearInterval(tick);
         el.textContent = `残り ${Math.ceil(r / 1000)} 秒`;
-        $('#bar').style.width = `${Math.min(100, (r / Math.max(total, 1)) * 100)}%`;
+        $('#bar').style.width = `${Math.min(100, (r / total) * 100)}%`;
       };
       upd(); tick = setInterval(upd, 200);
     }
     return;
   }
+  const teamRank = team ? `<p>${teamTag(team)} チーム ${team.rank}位 / ${team.count}チーム（平均 ${team.score}点）</p>` : '';
   if (s.phase === 'reveal') {
     const r = s.result;
     const ans = r.answer;
+    const head = s.isAuthor
+      ? `<div class="result" style="font-size:34px">🎤 出題おつかれ！</div><div class="big">出題者ボーナス +${r.delta}点</div>`
+      : `<div class="result ${r.correct ? 'ok' : 'ng'}">${r.correct ? '⭕ 正解！' : s.myChoice === null ? '⏱ 未回答' : '❌ 残念…'}</div>
+         ${r.correct ? `<div class="big">+${r.delta}点</div><div class="muted">${(r.ms / 1000).toFixed(2)} 秒</div>` : ''}`;
     main.innerHTML = `<div class="center"><div>
-      <div class="muted">${qLabel}</div>
-      <div class="result ${r.correct ? 'ok' : 'ng'}">${r.correct ? '⭕ 正解！' : s.myChoice === null ? '⏱ 未回答' : '❌ 残念…'}</div>
-      ${r.correct ? `<div class="big">+${r.delta}点</div><div class="muted">${(r.ms / 1000).toFixed(2)} 秒</div>` : ''}
+      <div class="muted">${qLabel}</div>${head}
       <p>正解は <b class="c${ans}" style="color:var(--c)">${SYMBOLS[ans]} ${esc(s.question.choices[ans])}</b></p>
-      <p class="muted">現在 ${s.me.rank} 位 / ${s.me.players} 人</p></div></div>`;
+      <p class="muted">個人 ${s.me.rank} 位 / ${s.me.players} 人</p>${teamRank}</div></div>`;
     if (r.correct && navigator.vibrate) navigator.vibrate([60, 40, 60]);
     return;
   }
   if (s.phase === 'ranking') {
-    main.innerHTML = `<div class="center"><div><div class="muted">途中経過</div><div class="result">${s.me.rank}<span style="font-size:24px">位</span></div><div class="big">${s.me.score}点</div><p class="muted">${s.me.players}人中</p></div></div>`;
+    main.innerHTML = `<div class="center"><div><div class="muted">途中経過</div><div class="result">${s.me.rank}<span style="font-size:24px">位</span></div><div class="big">${s.me.score}点</div><p class="muted">${s.me.players}人中</p>${teamRank}</div></div>`;
     return;
   }
   if (s.phase === 'final') {
     const medal = ['', '🥇', '🥈', '🥉'][s.me.rank] || '🎉';
-    main.innerHTML = `<div class="center"><div><div class="muted">最終結果</div><div style="font-size:60px">${medal}</div><div class="result">${s.me.rank}<span style="font-size:24px">位</span></div><div class="big">${s.me.score}点</div><p class="muted">${s.me.players}人中　おつかれさまでした！</p></div></div>`;
+    const teamWin = team && team.rank === 1 ? `<div class="big" style="margin-top:8px">🏆 ${teamTag(team)} 優勝！</div>` : '';
+    main.innerHTML = `<div class="center"><div><div class="muted">最終結果</div><div style="font-size:60px">${medal}</div><div class="result">${s.me.rank}<span style="font-size:24px">位</span></div><div class="big">${s.me.score}点</div><p class="muted">${s.me.players}人中　おつかれさまでした！</p>${teamWin}${teamRank}</div></div>`;
   }
 }
 
@@ -152,11 +222,11 @@ function answer(i, btn) {
   $$('.btn', main).forEach((b) => (b.disabled = true));
   socket.emit('player:answer', { choice: i }, (res) => {
     pending = false;
-    if (res.error) { toast(res.error); if (res.error !== 'すでに回答済みです') { state.myChoice = null; render(); } }
+    if (res.error) { toast(res.error); if (res.error !== 'すでに回答済みです') { state.myChoice = null; lastKey = ''; render(); } }
   });
 }
 
-if (eventId && store.name && store.events && store.events[eventId]) {
+if (eventId && store.name && mine().playerId) {
   main.innerHTML = '<div class="center muted">接続中…</div>';
   socket.connect();
 } else showJoin();

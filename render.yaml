@@ -1,0 +1,27 @@
+# Render Blueprint：カンパイクイズ（party-quiz/）を無料プランで公開する設定
+# Render ダッシュボード → New → Blueprint → このリポジトリを選ぶだけで、
+# Webサーバーとデータ保存用の PostgreSQL（無料・作成から30日有効）が作られます。
+services:
+  - type: web
+    name: kanpai-quiz
+    runtime: node
+    plan: free
+    region: singapore # 日本に一番近いリージョン
+    rootDir: party-quiz
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kanpai-quiz-db
+          property: connectionString
+
+databases:
+  - name: kanpai-quiz-db
+    plan: free
+    region: singapore
+    databaseName: kanpai
+    user: kanpai

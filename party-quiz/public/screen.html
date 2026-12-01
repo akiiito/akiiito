@@ -66,6 +66,23 @@
   .rank li.top2 { background: linear-gradient(90deg, #d8e0ff44, #ffffff0d); }
   .rank li.top3 { background: linear-gradient(90deg, #e0915244, #ffffff0d); }
 
+  /* teams */
+  .teamcounts { display: flex; gap: .8vw; flex-wrap: wrap; margin-top: 1.5vh; }
+  .teamcounts span { border: .25vw solid var(--tc); border-radius: 999px; padding: .2em .9em; font-size: 1.5vw; font-weight: 800; }
+  .chip { border: .2vw solid var(--tc, transparent); }
+  .rankwrap { flex: 1; display: flex; gap: 3vw; width: 100%; justify-content: center; min-height: 0; }
+  .rankwrap.has-team ol { width: 44vw; align-content: start; }
+  .rankwrap.has-team li { font-size: 1.8vw; grid-template-columns: 5vw 1fr auto auto; }
+  .teams { width: 40vw; display: flex; flex-direction: column; gap: 1.4vh; }
+  .teams h2 { font-size: 2vw; margin: 0 0 .5vh; color: var(--muted); }
+  .tbar { position: relative; background: #ffffff10; border-radius: 1vw; padding: 1.2vh 1.4vw; font-size: 2.2vw; font-weight: 900; display: flex; justify-content: space-between; align-items: center; overflow: hidden; animation: slidein .6s both; }
+  .tbar .tfill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tc); opacity: .35; width: 0; transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+  .tbar > span { position: relative; }
+  .tbar .tn { display: flex; align-items: center; gap: .6em; }
+  .tbar .tn i { width: .8em; height: .8em; border-radius: 50%; background: var(--tc); display: inline-block; }
+  .tbar.win { box-shadow: 0 0 0 .3vw var(--tc), 0 0 3vw var(--tc); }
+  .tdot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--tc); margin-right: .4em; vertical-align: middle; }
+
   /* controls */
   #ctrl { position: fixed; right: 1vw; bottom: 1vh; display: flex; gap: 6px; opacity: .15; transition: opacity .2s; z-index: 10; flex-wrap: wrap; justify-content: flex-end; max-width: 70vw; }
   #ctrl:hover, #ctrl:focus-within { opacity: 1; }
@@ -77,6 +94,7 @@
 <div id="stage"></div>
 <div id="ctrl" class="hidden">
   <button class="primary" id="next">▶ 次へ</button>
+  <button id="btnTeams" class="hidden">チームをシャッフル</button>
   <button id="btnRank">ランキング</button>
   <button id="btnFinal">最終結果へ</button>
   <button id="btnReset" class="danger">最初から</button>
@@ -139,10 +157,11 @@ socket.on('state', (s) => {
   } else if (s.phase === 'lobby') renderChips();
   else updateLive();
 });
-socket.on('answered', ({ answered, players }) => {
+socket.on('answered', ({ answered, eligible }) => {
   if (!state) return;
   state.answered = answered;
-  const el = $('#answered'); if (el) el.textContent = `回答 ${answered} / ${players}`;
+  state.eligible = eligible;
+  const el = $('#answered'); if (el) el.textContent = `回答 ${answered} / ${eligible}`;
 });
 
 function act(type, extra = {}) {
@@ -154,6 +173,7 @@ function render() {
   cancelAnimationFrame(raf);
   const s = state;
   updateNextLabel();
+  $('#btnTeams').classList.toggle('hidden', !(s.teamMode && s.phase === 'lobby'));
   if (s.phase === 'lobby') return renderLobby();
   if (s.phase === 'ranking' || s.phase === 'final') return renderRanking();
   renderQuestion();
@@ -170,6 +190,7 @@ function renderLobby() {
         <div style="font-size:2vw">スマホでQRを読み取るか<br><b>${esc(url)}</b> で コード入力</div>
         <div class="code">${esc(s.eventId)}</div>
         <div style="font-size:2vw;margin-top:1vh">参加者 <b id="pcount" style="color:var(--accent);font-size:3vw">${s.players.length}</b> 人</div>
+        <div class="teamcounts" id="teamcounts"></div>
         <div class="chips" id="chips"></div>
       </div>
     </div>`;
@@ -179,6 +200,8 @@ function renderChips() {
   const el = $('#chips');
   if (!el) return;
   $('#pcount').textContent = state.players.length;
+  const tc = $('#teamcounts');
+  if (tc) tc.innerHTML = state.teamMode ? state.teamNames.map((t, i) => `<span style="--tc:${teamColor(i)}">${esc(t)} ${state.players.filter((p) => p.team === i).length}人</span>`).join('') : '';
   const have = new Set($$('.chip', el).map((c) => c.dataset.id));
   const now = new Set(state.players.map((p) => p.id));
   $$('.chip', el).forEach((c) => { if (!now.has(c.dataset.id)) c.remove(); });
@@ -188,14 +211,27 @@ function renderChips() {
       c = document.createElement('span');
       c.className = 'chip';
       c.dataset.id = p.id;
-      c.title = 'クリックで退出させる';
-      c.onclick = () => { if (confirm(`${p.name} さんを退出させますか？`)) act('kick', { playerId: p.id }); };
+      c.title = 'クリックでチーム変更・退出';
+      c.onclick = () => chipMenu(p.id);
       el.appendChild(c);
       if (have.size) beep(1200, .05, 'sine', .08);
     }
     c.textContent = p.name;
+    c.style.setProperty('--tc', state.teamMode && p.team != null ? teamColor(p.team) : 'transparent');
     c.classList.toggle('off', !p.connected);
   });
+}
+
+function chipMenu(id) {
+  const p = state.players.find((x) => x.id === id);
+  if (!p) return;
+  if (!state.teamMode) { if (confirm(`${p.name} さんを退出させますか？`)) act('kick', { playerId: id }); return; }
+  const list = state.teamNames.map((t, i) => `${i + 1}: ${t}`).join('\n');
+  const v = prompt(`${p.name} さん\nチームを変えるなら番号を、退出させるなら x を入力\n${list}`);
+  if (v == null || !v.trim()) return;
+  if (v.trim().toLowerCase() === 'x') { if (confirm(`${p.name} さんを退出させますか？`)) act('kick', { playerId: id }); return; }
+  const n = Number(v) - 1;
+  if (state.teamNames[n] !== undefined) act('setTeam', { playerId: id, team: n });
 }
 
 function renderQuestion() {
@@ -205,9 +241,9 @@ function renderQuestion() {
   stage.innerHTML = `
     <div class="top">
       <span class="qno">Q${s.qIndex + 1}<span style="font-size:.6em;color:var(--muted)"> / ${s.total}</span></span>
-      ${q.author ? `<span class="pill">出題：${esc(q.author)} さん</span>` : ''}
+      ${q.author ? `<span class="pill">出題：${esc(q.author)} さん${s.authorExcluded ? '（本人は回答できません）' : ''}</span>` : ''}
       <div class="spacer"></div>
-      <span class="pill" id="answered">回答 ${s.answered} / ${s.players.length}</span>
+      <span class="pill" id="answered">回答 ${s.answered} / ${s.eligible}</span>
       <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff22" stroke-width="10"/>
         <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
         <div class="num" id="tnum"></div></div>
@@ -232,7 +268,7 @@ function renderQuestion() {
 let lastSec = null;
 function updateLive() {
   const s = state;
-  const a = $('#answered'); if (a) a.textContent = `回答 ${s.answered} / ${s.players.length}`;
+  const a = $('#answered'); if (a) a.textContent = `回答 ${s.answered} / ${s.eligible}`;
   if (s.phase === 'lobby') return;
   const timer = $('#timer');
   if (!timer) return;
@@ -256,10 +292,21 @@ function renderRanking() {
   const final = s.phase === 'final';
   const list = s.ranking.slice();
   const n = list.length;
+  const teams = s.teamMode ? s.teams : [];
+  const tmax = Math.max(1, ...teams.map((t) => t.score));
+  const teamDelay = final ? n * .35 + .6 : 0;
+  const winners = teams.filter((t) => t.rank === 1).map((t) => t.name).join('・');
+  const teamHtml = teams.length ? `<div class="teams"><h2>チーム順位（平均点）</h2>${teams.map((t, i) =>
+      `<div class="tbar ${final && t.rank === 1 ? 'win' : ''}" style="--tc:${teamColor(t.index)};animation-delay:${teamDelay + (final ? (teams.length - i) * .3 : i * .1)}s">
+        <div class="tfill" data-w="${(t.score / tmax) * 100}"></div>
+        <span class="tn">${t.rank}位 <i></i>${esc(t.name)} <small class="muted" style="font-size:.55em">${t.members}人</small></span><span>${t.score}点</span></div>`).join('')}
+      ${final ? `<div style="font-size:2.6vw;font-weight:900;text-align:center;margin-top:1vh;animation:slidein .6s both;animation-delay:${teamDelay + (teams.length + 1) * .3}s">🏆 ${esc(winners)} 優勝！</div>` : ''}</div>` : '';
   stage.innerHTML = `<div class="rank"><h1>${final ? '🏆 最終結果' : `📊 途中ランキング（${s.qIndex + 1}問終了）`}</h1>
+    <div class="rankwrap ${teams.length ? 'has-team' : ''}">${teamHtml}
     <ol>${list.map((p, i) => `<li class="top${p.rank}" style="animation-delay:${final ? (n - i) * .35 : i * .08}s">
-      <span class="r">${p.rank}位</span><span>${esc(p.name)}</span><span class="d">${!final && p.delta ? '+' + p.delta : ''}</span><span>${p.score}点</span></li>`).join('')}</ol>
+      <span class="r">${p.rank}位</span><span>${s.teamMode && p.team != null ? `<i class="tdot" style="--tc:${teamColor(p.team)}"></i>` : ''}${esc(p.name)}</span><span class="d">${!final && p.delta ? '+' + p.delta : ''}</span><span>${p.score}点</span></li>`).join('')}</ol></div>
     ${!n ? '<p class="muted">参加者がいません</p>' : ''}</div>`;
+  if (teams.length) setTimeout(() => $$('.tfill').forEach((f) => (f.style.width = f.dataset.w + '%')), (teamDelay + .4) * 1000);
 }
 
 function updateNextLabel() {
@@ -272,6 +319,7 @@ function updateNextLabel() {
 // ---------------------------------------------------------------- controls
 $('#next').onclick = () => act('advance');
 $('#btnRank').onclick = () => act('ranking');
+$('#btnTeams').onclick = () => { if (confirm('全員のチームをランダムに振り分け直しますか？')) act('shuffleTeams'); };
 $('#btnFinal').onclick = () => { if (confirm('最終結果を表示しますか？（残りの問題はスキップされます）')) act('final'); };
 $('#btnReset').onclick = () => { if (confirm('スコアをリセットして最初からやり直しますか？')) act('reset'); };
 $('#btnFs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();

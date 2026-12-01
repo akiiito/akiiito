@@ -158,3 +158,7 @@ function parseQuestions(text) {
   if (!out.length) throw new Error('問題が見つかりませんでした');
   return out;
 }
+
+// チームの色（回答の4色と混同しないように別系統の色を使う）
+const TEAM_COLORS = ['#b37bff', '#ff8a3d', '#22c7d6', '#ff6fb5', '#a6e05a', '#e9e9e9', '#7c95ff', '#d1a171'];
+const teamColor = (i) => TEAM_COLORS[i % TEAM_COLORS.length];

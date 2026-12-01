@@ -198,6 +198,20 @@ ${submitUrl()}`);
   $('#rankingEvery').onchange = (e) => { s.rankingEvery = Number(e.target.value) || 0; scheduleSave(); };
   $('#shuffle').onchange = (e) => { s.shuffleChoices = e.target.checked; scheduleSave(); };
   $('#speed').onchange = (e) => { s.speedBonus = e.target.checked; scheduleSave(); };
+  $('#authorEx').checked = s.authorExclude;
+  $('#authorEx').onchange = (e) => { s.authorExclude = e.target.checked; scheduleSave(); };
+  const syncTeamBox = () => $('#teamBox').classList.toggle('hidden', !s.teamMode);
+  $('#teamMode').checked = s.teamMode;
+  $('#teams').value = s.teams.join('\n');
+  $('#teamAssign').value = s.teamAssign;
+  syncTeamBox();
+  $('#teamMode').onchange = (e) => {
+    s.teamMode = e.target.checked;
+    if (s.teamMode && s.teams.length < 2) { toast('チーム名を2つ以上入力してください'); }
+    syncTeamBox(); scheduleSave();
+  };
+  $('#teams').oninput = (e) => { s.teams = e.target.value.split('\n').map((t) => t.trim()).filter(Boolean).slice(0, 8); scheduleSave(); };
+  $('#teamAssign').onchange = (e) => { s.teamAssign = e.target.value; scheduleSave(); };
 
   $('#exportBtn').onclick = () => {
     const blob = new Blob([JSON.stringify({ title: ev.title, settings: ev.settings, questions: ev.questions }, null, 2)], { type: 'application/json' });

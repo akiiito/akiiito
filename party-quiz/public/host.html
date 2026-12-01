@@ -83,6 +83,22 @@
         <input type="number" id="rankingEvery" min="0" max="50">
         <label class="row" style="color:var(--text)"><input type="checkbox" id="shuffle"> 出題時に選択肢の並びをシャッフルする</label>
         <label class="row" style="color:var(--text)"><input type="checkbox" id="speed"> 早く答えるほど高得点（OFFなら正解で一律1000点）</label>
+        <label class="row" style="color:var(--text)"><input type="checkbox" id="authorEx"> 出題者は自分の問題に答えられない（代わりに正解者の平均点をもらう）</label>
+        <p class="muted small" style="margin:4px 0 0">参加者は参加時に「自分が提出した名前」を選びます。幹事が作った問題（出題者「幹事」）は全員が答えられます。幹事はプレイヤーとして参加しない想定です。</p>
+      </div>
+      <div class="card">
+        <h2>チーム戦</h2>
+        <label class="row" style="color:var(--text)"><input type="checkbox" id="teamMode"> チーム戦にする</label>
+        <div id="teamBox">
+          <label for="teams">チーム名（1行に1チーム、2〜8チーム）</label>
+          <textarea id="teams" rows="4" style="min-height:90px" placeholder="Aチーム&#10;Bチーム"></textarea>
+          <label for="teamAssign">チーム分け</label>
+          <select id="teamAssign">
+            <option value="auto">自動で均等に振り分ける</option>
+            <option value="choose">参加者が自分で選ぶ（部署対抗など）</option>
+          </select>
+          <p class="muted small">チームの得点は「メンバーの平均点」です（人数が違っても公平）。スクリーンの待機画面でチームのシャッフルや、名前クリックでチーム変更ができます。</p>
+        </div>
       </div>
       <div class="card">
         <h2>バックアップ</h2>
