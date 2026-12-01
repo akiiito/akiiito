@@ -7,9 +7,10 @@ from mathutils import Vector, Euler
 import s2_world as W
 
 
-def _node_mat_charred(name, ember=(1.0, 0.2, 0.03)):
+def _node_mat_charred(name, ember=(1.0, 0.2, 0.03), base=(0.011, 0.008, 0.007), sss=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (0.011, 0.008, 0.007, 1); b.inputs["Roughness"].default_value = 0.38
+    b.inputs["Base Color"].default_value = (*base, 1); b.inputs["Roughness"].default_value = 0.38
+    if sss: b.inputs["Subsurface Weight"].default_value = sss; b.inputs["Subsurface Radius"].default_value = (0.6, 0.2, 0.3)
     b.inputs["Coat Weight"].default_value = 0.35; b.inputs["Coat Roughness"].default_value = 0.15     # ぬめり
     co = nt.nodes.new("ShaderNodeTexCoord")
     vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 15.0
@@ -65,17 +66,26 @@ def _empty(name, parent, loc=(0, 0, 0)):
 
 
 class Monster:
-    def __init__(self, seed=13):
-        rnd = random.Random(seed); self.rnd = rnd
+    PALETTES = {
+        # 焼け焦げた黒（学園シリーズ）
+        "charred": dict(base=(0.011, 0.008, 0.007), ember=(1.0, 0.2, 0.03), sss=0.0, flesh=((0.12, 0.004, 0.006), (0.5, 0.01, 0.01)),
+                        iris=((0.6, 0.02, 0.01), (1.0, 0.25, 0.02)), hair=(0.035, 0.026, 0.022), core=(1.0, 0.4, 0.1), ooze=(0.004, 0.003, 0.003)),
+        # 青白い死人の肌に、紫に光る血管（異形狩り）
+        "pale": dict(base=(0.2, 0.205, 0.245), ember=(0.55, 0.08, 1.0), sss=0.15, flesh=((0.09, 0.0, 0.03), (0.35, 0.0, 0.25)),
+                     iris=((0.7, 0.6, 0.02), (1.0, 0.8, 0.05)), hair=(0.02, 0.018, 0.025), core=(0.6, 0.15, 1.0), ooze=(0.02, 0.0, 0.03)),
+    }
+
+    def __init__(self, seed=13, palette="charred"):
+        rnd = random.Random(seed); self.rnd = rnd; P = self.PALETTES[palette]; self.palette = palette
         self.root = _empty("mon", None)
-        self.charred = _node_mat_charred("mon_char")
-        self.flesh = W.mat("mon_flesh", (0.12, 0.004, 0.006), 0.12, sss=0.3, emit=(0.5, 0.01, 0.01), estr=0.25)
+        self.charred = _node_mat_charred("mon_char", P["ember"], P["base"], P["sss"])
+        self.flesh = W.mat("mon_flesh", P["flesh"][0], 0.12, sss=0.3, emit=P["flesh"][1], estr=0.25)
         self.teeth = W.mat("mon_teeth", (0.62, 0.55, 0.38), 0.3)
         self.white = W.mat("mon_eyewhite", (0.72, 0.5, 0.42), 0.15, emit=(0.6, 0.25, 0.2), estr=0.12)
-        self.iris = W.mat("mon_iris", (0.6, 0.02, 0.01), 0.2, emit=(1.0, 0.25, 0.02), estr=4.0)
+        self.iris = W.mat("mon_iris", P["iris"][0], 0.2, emit=P["iris"][1], estr=4.0)
         self.pupil = W.mat("mon_pupil", (0.0, 0.0, 0.0), 0.1)
-        self.ooze = W.mat("mon_ooze", (0.004, 0.003, 0.003), 0.08, spec=0.8)
-        self.hairm = W.mat("mon_hair", (0.035, 0.026, 0.022), 0.4)
+        self.ooze = W.mat("mon_ooze", P["ooze"], 0.08, spec=0.8)
+        self.hairm = W.mat("mon_hair", P["hair"], 0.4)
         self.skirtm = W.mat("mon_skirt", (0.03, 0.035, 0.08), 0.8)
         self.sockm = W.mat("mon_sock", (0.02, 0.02, 0.05), 0.8)
         self.parts = []
@@ -97,7 +107,7 @@ class Monster:
                 t_ = _cone("mon_btooth", (x, 0.25, 1.32 + 0.03 * s), 0.008, 0.0, rnd.uniform(0.025, 0.05), self.teeth, R, rot=(0 if s < 0 else math.pi, 0, 0), verts=5)
                 self.belly_teeth.append((t_, s))
         # ---- 胸の奥の「焼けた16:44」（心臓）と、それを隠すふた
-        self.core_light = bpy.data.lights.new("mon_core", "POINT"); self.core_light.energy = 0; self.core_light.color = (1.0, 0.4, 0.1)
+        self.core_light = bpy.data.lights.new("mon_core", "POINT"); self.core_light.energy = 0; self.core_light.color = P["core"]
         lo = bpy.data.objects.new("mon_core", self.core_light); bpy.context.collection.objects.link(lo); lo.parent = R; lo.location = (0, 0.42, 1.78)
         self.core_lo = lo
         self.flaps = []
@@ -161,7 +171,7 @@ class Monster:
             self.drips.append((d, base.copy(), rnd.uniform(0, 1), rnd.uniform(0.5, 1.1)))
         # ---- 火の粉
         self.embers = []
-        em_m = W.mat("mon_ember", (1, 0.4, 0.1), 0.5, emit=(1.0, 0.42, 0.08), estr=25.0)
+        em_m = W.mat("mon_ember", (1, 0.4, 0.1), 0.5, emit=(1.0, 0.42, 0.08) if palette == "charred" else (0.6, 0.3, 1.0), estr=25.0)
         for k in range(36):
             e = _sphere("mon_emb", (0, 0, 0), 0.008, (1, 1, 1), em_m, None, seg=8, ring=6)
             self.embers.append((e, rnd.uniform(-0.6, 0.6), rnd.uniform(-0.4, 0.4), rnd.uniform(0, 1), rnd.uniform(0.4, 1.0)))
