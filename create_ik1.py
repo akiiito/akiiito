@@ -140,13 +140,16 @@ ml = bpy.data.lights.new("monglow", "AREA"); ml.size = 1.2; ml.energy = 0; ml.co
 MLO = bpy.data.objects.new("monglow", ml); bpy.context.collection.objects.link(MLO)
 rim = bpy.data.lights.new("monrim", "SPOT"); rim.energy = 0; rim.color = (0.7, 0.2, 1.0); rim.spot_size = 1.3
 RIMO = bpy.data.objects.new("monrim", rim); bpy.context.collection.objects.link(RIMO)
-orbm = W.mat("orb", (0.0, 0.0, 0.0), 0.05, spec=1.0)
+orbm = bpy.data.materials.new("orb"); orbm.use_nodes = True; _on = orbm.node_tree.nodes; _on.clear()
+_oe = _on.new("ShaderNodeEmission"); _oe.inputs[0].default_value = (0.0, 0.0, 0.0, 1); _oe.inputs[1].default_value = 0.0
+_oo = _on.new("ShaderNodeOutputMaterial"); orbm.node_tree.links.new(_oe.outputs[0], _oo.inputs[0])   # 光を返さない真っ黒（盗んだ影）
 if True:
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.11, location=(0, 0.2, 1.78)); ORB = bpy.context.object; ORB.name = "orb"
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.11, location=(0, 0.45, 1.78)); ORB = bpy.context.object; ORB.name = "orb"
     ORB.data.materials.append(orbm); bpy.ops.object.shade_smooth()
 ORB.parent = MON.root; ORB.visible_shadow = False
+MON.core_light.volume_factor = 0.0; ml.volume_factor = 0.0   # 胸の光で霧が光ってコアが紫にかすまないように
 halo = W.mat("orbhalo", (0.2, 0.0, 0.4), 0.3, emit=(0.55, 0.1, 1.0), estr=6.0)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.14, minor_radius=0.008, location=(0, 0.2, 1.78), rotation=(math.pi / 2, 0, 0)); HALO = bpy.context.object
+bpy.ops.mesh.primitive_torus_add(major_radius=0.14, minor_radius=0.008, location=(0, 0.47, 1.78), rotation=(math.pi / 2, 0, 0)); HALO = bpy.context.object
 HALO.name = "orbhalo"; HALO.data.materials.append(halo); HALO.parent = MON.root; HALO.visible_shadow = False
 DISSOLVE = {o.name: random.Random(hash(o.name) % 999).uniform(0.0, 1.6) for o in MON.all if o.type == "MESH"}
 # 黒い煙（崩れるとき）
