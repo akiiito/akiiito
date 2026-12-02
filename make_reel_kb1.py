@@ -144,7 +144,7 @@ def build_ui(path):
     T(360, 300, 40, "&HFFFFFF&", "AM 2:44", CHIME, ENDCARD, 13, pop, 4, "&H000000&")
     # ---- エンドカード：次の客をコメントで決める
     S(ENDCARD, END, rect(0, 0, 720, 1280), "&H000000&", "&H60&", 15, r"\fad(400,0)")
-    E(ENDCARD + 0.2, END, "count", r"{\an5\pos(360,200)\fs40\c&HFFFFFF&\3c&H000000&\bord4\fad(300,0)}深夜2時のコンビニ {\c&H60FF60&}―異形接客マニュアル―", 16)
+    E(ENDCARD + 0.2, END, "count", r"{\an5\pos(360,175)\fs40\c&HFFFFFF&\3c&H000000&\bord4\fad(300,0)}深夜2時のコンビニ\N{\fs32\c&H60FF60&}―異形接客マニュアル―", 16)
     E(ENDCARD + 0.5, END, "count", r"{\an5\pos(360,300)\fs58\c&HFFFFFF&\3c&H000000&\bord5%s\fad(200,0)}次に来る客、決めて" % pop, 16)
     for k, (txt, col) in enumerate((("A　口裂け女", "&H3040C0&"), ("B　のっぺらぼう", "&HB07040&"), ("C　人面犬", "&H309060&"))):
         y0 = 420 + k * 150
@@ -177,10 +177,15 @@ def stretch(sec=0.8):
     """首がのびる：ぎちぎち＋ゴムがのびる音"""
     tt = R.tt(sec); f = 180 + 500 * tt / sec
     return 0.5 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, tt / 0.05) * np.exp(-tt / sec) + 0.5 * G6.flesh(sec, 3)
+def mx(*a):
+    out = np.zeros(max(len(x) for x in a))
+    for x in a: out[:len(x)] += x
+    return out
 def slap():
-    return R.lp(R.noise(0.12), 3000) * R.dec(0.12, 0.02) * 1.2 + 0.5 * R.kick(220, 90, 0.15, 0.04)
+    a = R.lp(R.noise(0.12), 3000) * R.dec(0.12, 0.02) * 1.2; b = 0.5 * R.kick(220, 90, 0.15, 0.04)
+    out = np.zeros(max(len(a), len(b))); out[:len(a)] += a; out[:len(b)] += b; return out
 def tong_click():
-    return R.bp(R.noise(0.04), 2500, 9000) * R.dec(0.04, 0.008) + 0.4 * tone(3100, 0.05, 0.01)
+    return mx(R.bp(R.noise(0.04), 2500, 9000) * R.dec(0.04, 0.008), 0.4 * tone(3100, 0.05, 0.01))
 def crinkle(sec=1.2, seed=2):
     rg = np.random.default_rng(seed); out = np.zeros(R.n_(sec))
     for k in range(int(sec * 70)):
