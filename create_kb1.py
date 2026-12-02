@@ -429,7 +429,7 @@ def CK(t):
     if t < NOREAD:
         u = ramp(t, READ, 1.8); return V((1.75, 1.95, 1.5)).lerp(V((1.7, 2.05, 1.48)), u), REIG + V((0, 0, 1.4)), 40
     if t < IRASSHAI:
-        return V((1.45, 2.05, 1.52)), SHIN1 + V((0, 0, 1.5)), 40
+        return V((0.6, 2.15, 1.5)), SHIN1 + V((0, 0, 1.45)), 40   # レイの頭で新人が隠れないよう横から
     if t < VS:
         u = ramp(t, IRASSHAI, 1.2); return V((3.4, -1.0, 0.8)).lerp(V((3.3, -1.3, 0.9)), u), V((1.6, 1.9, 1.2)).lerp(V((1.4, 1.2, 1.3)), u), 20
     if t < SCAN:
