@@ -39,9 +39,9 @@ STY = (
     "Style: count,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1\n")
 
 # 画面上の位置（720x1280）：create_ik1 のテスト画で確かめた値
-ANS_CIRCLE = (470, 905, 120)      # 3秒クイズ：影がない子の足もと
-FEET_CIRCLE = (360, 900, 190)     # 自分の足もと
-REPLAY_CIRCLE = (470, 1010, 150)  # 冒頭：机の上の手（影がない）
+ANS_CIRCLE = (530, 670, 110)      # 3秒クイズ：影がない子の足もと
+FEET_CIRCLE = (385, 900, 175)     # 自分の足もと
+REPLAY_CIRCLE = (610, 1120, 140)  # 冒頭：机の上の手（影がない）
 
 
 def build_ui(path):
@@ -81,8 +81,8 @@ def build_ui(path):
     E(QUIZ + 0.3, ANSWER, "card", r"{\an8\pos(360,330)\fs26\c&HDDDDDD&\3c&H000000&\bord3\fad(150,0)}（止めて探してもOK）", 12)
     # ---- 正解：影がない
     S(ANSWER, ANSWER + 0.07, rect(0, 0, 720, 1280), "&HFFFFFF&", "&H40&", 14)
-    circle(ANSWER + 0.1, TURN, *ANS_CIRCLE)
-    E(ANSWER + 0.1, TURN, "count", r"{\an5\pos(%d,%d)\fs50\c&H3030FF&\3c&HFFFFFF&\bord5%s}影がない" % (ANS_CIRCLE[0], ANS_CIRCLE[1] - ANS_CIRCLE[2] - 45, pop), 13)
+    circle(ANSWER + 0.4, TURN, *ANS_CIRCLE)
+    E(ANSWER + 0.4, TURN, "count", r"{\an5\pos(%d,%d)\fs50\c&H3030FF&\3c&HFFFFFF&\bord5%s}影がない" % (ANS_CIRCLE[0], ANS_CIRCLE[1] - ANS_CIRCLE[2] - 45, pop), 13)
     band(ANSWER + 0.5, TURN + 0.6, 140, 320)
     E(ANSWER + 0.5, TURN + 0.6, "count", r"{\an5\pos(360,185)\fs34\c&H30E0FF&\3c&H000000&\bord4%s\fad(0,200)}異形狩りのルール" % pop, 13)
     E(ANSWER + 0.75, TURN + 0.6, "count", r"{\an5\pos(360,262)\fs62\c&HFFFFFF&\3c&H000000&\bord6%s\fad(0,200)}異形には、影がない" % pop, 13)
