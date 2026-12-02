@@ -463,7 +463,7 @@ def CK(t):
     if t < WHO:
         u = ramp(t, POINT, WHO - POINT); return V((2.0, 1.75, 1.3)).lerp(V((1.95, 1.85, 1.3)), u), V((1.62, 2.75, 1.25)), 34
     if t < CHIME:
-        u = ramp(t, WHO, CHIME - WHO); return V((1.3, 1.0, 1.48)).lerp(V((1.32, 1.15, 1.46)), u), V((1.3, 3.1, 1.35)), 28
+        u = ramp(t, WHO, CHIME - WHO); return V((1.3, 1.0, 1.85)).lerp(V((1.32, 1.15, 1.82)), u), V((1.3, 3.1, 1.3)), 28   # レジ越しに新人の顔が見える高さ
     u = ramp(t, CHIME, END - CHIME); return V((2.3, 4.0, 1.7)).lerp(V((2.1, 3.7, 1.6)), u), V((1.5, Y0, 1.25)), lerp(30, 34, u)
 
 REI_NOW = [REIF]
