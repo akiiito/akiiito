@@ -1,0 +1,100 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: hero,IPAPGothic,66,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,1,0,1,7,3,5,30,30,0,1
+Style: narr,IPAPGothic,62,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,2,0,1,7,3,5,30,30,0,1
+Style: shout,IPAPGothic,78,&H0040E6FF,&H0040E6FF,&H00200818,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: resolve,IPAPGothic,80,&H00FFFFFF,&H00FFFFFF,&H003C14DC,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: shape,IPAPGothic,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: nagi,IPAPGothic,68,&H00FFF0D8,&H00FFF0D8,&H00402810,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: aoi,IPAPGothic,66,&H00D8F0FF,&H00D8F0FF,&H00103050,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: mon,IPAPGothic,72,&H00F040C0,&H00F040C0,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,16,16,0,1
+Style: card,IPAPGothic,44,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,0,0,5,20,20,0,1
+Style: count,IPAPGothic,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 11,0:00:00.00,0:00:02.30,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 150 l 720 150 l 720 330 l 0 330{\p0}
+Dialogue: 13,0:00:00.05,0:00:02.30,count,,0,0,0,,{\an5\pos(360,205)\fs56\c&HFFFFFF&\3c&H000000&\bord5\fscx180\fscy180\t(0,110,\fscx100\fscy100)}この中に1体
+Dialogue: 13,0:00:00.25,0:00:02.30,count,,0,0,0,,{\an5\pos(360,285)\fs80\c&H3030FF&\3c&HFFFFFF&\bord6\fscx180\fscy180\t(0,110,\fscx100\fscy100)}異形がいる
+Dialogue: 11,0:00:02.30,0:00:05.60,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 120 l 720 120 l 720 300 l 0 300{\p0}
+Dialogue: 13,0:00:02.30,0:00:05.60,count,,0,0,0,,{\an5\pos(360,170)\fs50\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)}3秒で見つけて
+Dialogue: 13,0:00:02.60,0:00:03.55,count,,0,0,0,,{\an5\pos(360,255)\fs110\c&H30E0FF&\3c&H000000&\bord7\fscx180\fscy180\t(0,110,\fscx100\fscy100)}3
+Dialogue: 13,0:00:03.60,0:00:04.55,count,,0,0,0,,{\an5\pos(360,255)\fs110\c&H30E0FF&\3c&H000000&\bord7\fscx180\fscy180\t(0,110,\fscx100\fscy100)}2
+Dialogue: 13,0:00:04.60,0:00:05.55,count,,0,0,0,,{\an5\pos(360,255)\fs110\c&H30E0FF&\3c&H000000&\bord7\fscx180\fscy180\t(0,110,\fscx100\fscy100)}1
+Dialogue: 12,0:00:02.60,0:00:05.60,card,,0,0,0,,{\an8\pos(360,330)\fs26\c&HDDDDDD&\3c&H000000&\bord3\fad(150,0)}（止めて探してもOK）
+Dialogue: 14,0:00:05.60,0:00:05.67,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H40&\bord0\shad0}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 12,0:00:06.00,0:00:07.40,shape,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\3c&H2020F0&\bord7\shad0\fad(80,200)\org(530,670)\fscx150\fscy150\t(0,160,\fscx100\fscy100)}m 530 560 b 590 560 640 610 640 670 b 640 730 590 780 530 780 b 470 780 420 730 420 670 b 420 610 470 560 530 560{\p0}
+Dialogue: 13,0:00:06.00,0:00:07.40,count,,0,0,0,,{\an5\pos(530,515)\fs50\c&H3030FF&\3c&HFFFFFF&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)}影がない
+Dialogue: 11,0:00:06.10,0:00:08.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 140 l 720 140 l 720 320 l 0 320{\p0}
+Dialogue: 13,0:00:06.10,0:00:08.00,count,,0,0,0,,{\an5\pos(360,185)\fs34\c&H30E0FF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}異形狩りのルール
+Dialogue: 13,0:00:06.35,0:00:08.00,count,,0,0,0,,{\an5\pos(360,262)\fs62\c&HFFFFFF&\3c&H000000&\bord6\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}異形には、影がない
+Dialogue: 12,0:00:07.60,0:00:10.20,count,,0,0,0,,{\an5\pos(353,562)\fs56\c&HFF30C0&\3c&HFF30C0&\bord0\alpha&H60&\fad(60,100)}ミツカッチャッタ
+Dialogue: 12,0:00:07.60,0:00:10.20,count,,0,0,0,,{\an5\pos(367,558)\fs56\c&H30FFFF&\3c&H30FFFF&\bord0\alpha&H60&\fad(60,100)}ミツカッチャッタ
+Dialogue: 13,0:00:07.60,0:00:10.20,count,,0,0,0,,{\an5\pos(360,560)\fs56\c&HFFFFFF&\3c&H000000&\bord5\fad(60,100)}ミツカッチャッタ
+Dialogue: 14,0:00:10.60,0:00:10.67,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H30&\bord0\shad0}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 11,0:00:10.60,0:00:12.10,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 400 l 720 400 l 720 600 l 0 600{\p0}
+Dialogue: 13,0:00:10.60,0:00:12.10,count,,0,0,0,,{\an5\pos(360,470)\fs104\c&HFF60C0&\3c&H101010&\bord8\frz5\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,200)}BATTLE
+Dialogue: 13,0:00:10.75,0:00:12.10,count,,0,0,0,,{\an5\pos(360,560)\fs70\c&HFFFFFF&\3c&H101010&\bord7\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,200)}START
+Dialogue: 10,0:00:11.50,0:00:15.00,card,,0,0,0,,{\an8\pos(360,58)\fs40\c&HFFFFFF&\3c&H000000&\bord4\fad(200,300)}異形狩り {\c&HFF60C0&}―影ナシ―{\c&HDDDDDD&\fs28}　第1話
+Dialogue: 14,0:00:13.38,0:00:13.58,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\blur2\fad(0,120)}m 620 260 b 520 520 330 760 90 900 l 120 860 b 330 720 500 500 600 250{\p0}
+Dialogue: 13,0:00:13.38,0:00:13.58,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFD080&\1a&H40&\bord0\shad0\blur9\fad(0,120)}m 620 260 b 520 520 330 760 90 900 l 120 860 b 330 720 500 500 600 250{\p0}
+Dialogue: 14,0:00:13.40,0:00:13.85,count,,0,0,0,,{\an5\pos(520,330)\fs120\c&HFFFFFF&\3c&H101010&\bord7\frz-10\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,150)}斬
+Dialogue: 14,0:00:13.45,0:00:14.30,count,,0,0,0,,{\an6\pos(690,620)\fs64\c&H30E0FF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}1{\fs36}HIT
+Dialogue: 14,0:00:14.18,0:00:14.38,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\blur2\fad(0,120)}m 100 300 b 260 560 470 780 650 940 l 610 960 b 440 800 240 580 80 320{\p0}
+Dialogue: 13,0:00:14.18,0:00:14.38,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFD080&\1a&H40&\bord0\shad0\blur9\fad(0,120)}m 100 300 b 260 560 470 780 650 940 l 610 960 b 440 800 240 580 80 320{\p0}
+Dialogue: 14,0:00:14.20,0:00:14.65,count,,0,0,0,,{\an5\pos(300,420)\fs120\c&HFFFFFF&\3c&H101010&\bord7\frz8\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,150)}斬
+Dialogue: 14,0:00:14.25,0:00:15.10,count,,0,0,0,,{\an6\pos(690,620)\fs64\c&H30E0FF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}2{\fs36}HIT
+Dialogue: 14,0:00:18.78,0:00:18.98,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\blur2\fad(0,120)}m 660 420 b 480 520 280 640 60 700 l 80 660 b 290 600 470 490 640 400{\p0}
+Dialogue: 13,0:00:18.78,0:00:18.98,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFD080&\1a&H40&\bord0\shad0\blur9\fad(0,120)}m 660 420 b 480 520 280 640 60 700 l 80 660 b 290 600 470 490 640 400{\p0}
+Dialogue: 14,0:00:18.80,0:00:19.25,count,,0,0,0,,{\an5\pos(470,300)\fs120\c&HFFFFFF&\3c&H101010&\bord7\frz-6\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,150)}斬
+Dialogue: 14,0:00:18.85,0:00:19.70,count,,0,0,0,,{\an6\pos(690,620)\fs64\c&H30E0FF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}3{\fs36}HIT
+Dialogue: 14,0:00:19.48,0:00:19.68,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0\blur2\fad(0,120)}m 620 260 b 520 520 330 760 90 900 l 120 860 b 330 720 500 500 600 250{\p0}
+Dialogue: 13,0:00:19.48,0:00:19.68,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFD080&\1a&H40&\bord0\shad0\blur9\fad(0,120)}m 620 260 b 520 520 330 760 90 900 l 120 860 b 330 720 500 500 600 250{\p0}
+Dialogue: 14,0:00:19.50,0:00:19.95,count,,0,0,0,,{\an5\pos(330,380)\fs120\c&HFFFFFF&\3c&H101010&\bord7\frz6\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,150)}斬
+Dialogue: 14,0:00:19.55,0:00:20.40,count,,0,0,0,,{\an6\pos(690,620)\fs64\c&H30E0FF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(0,200)}4{\fs36}HIT
+Dialogue: 13,0:00:20.90,0:00:23.10,count,,0,0,0,,{\an5\pos(360,250)\fs44\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(100,200)}胸の中に――盗んだ「影」
+Dialogue: 14,0:00:23.20,0:00:23.30,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H00&\bord0\shad0}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 13,0:00:23.30,0:00:25.80,count,,0,0,0,,{\an5\pos(360,330)\fs140\c&HFFFFFF&\3c&H8020A0&\bord8\frz-4\fscx180\fscy180\t(0,110,\fscx100\fscy100)\fad(0,250)}撃破
+Dialogue: 12,0:00:31.00,0:00:32.60,shape,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\3c&H2020F0&\bord7\shad0\fad(80,200)\org(385,900)\fscx150\fscy150\t(0,160,\fscx100\fscy100)}m 385 725 b 481 725 560 804 560 900 b 560 996 481 1075 385 1075 b 289 1075 210 996 210 900 b 210 804 289 725 385 725{\p0}
+Dialogue: 13,0:00:31.00,0:00:32.60,count,,0,0,0,,{\an5\pos(385,670)\fs64\c&H3030FF&\3c&HFFFFFF&\bord6\fscx135\fscy135\t(0,140,\fscx100\fscy100)}影がない
+Dialogue: 12,0:00:33.00,0:00:35.00,count,,0,0,0,,{\an5\pos(353,332)\fs52\c&HFF30C0&\3c&HFF30C0&\bord0\alpha&H60&\fad(100,100)}ダカラ、ナカマ、ッテ
+Dialogue: 12,0:00:33.00,0:00:35.00,count,,0,0,0,,{\an5\pos(367,328)\fs52\c&H30FFFF&\3c&H30FFFF&\bord0\alpha&H60&\fad(100,100)}ダカラ、ナカマ、ッテ
+Dialogue: 13,0:00:33.00,0:00:35.00,count,,0,0,0,,{\an5\pos(360,330)\fs52\c&HFFFFFF&\3c&H000000&\bord5\fad(100,100)}ダカラ、ナカマ、ッテ
+Dialogue: 15,0:00:35.00,0:00:36.60,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H00&\bord0\shad0\fad(150,100)}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 16,0:00:35.20,0:00:36.60,count,,0,0,0,,{\an5\pos(360,560)\fs46\c&HFFFFFF&\3c&H000000&\bord3\fad(250,100)}異形は、
+Dialogue: 16,0:00:35.60,0:00:36.60,count,,0,0,0,,{\an5\pos(360,660)\fs54\c&H3030FF&\3c&H000000&\bord3\fad(250,100)}自分が異形だと気づかない。
+Dialogue: 14,0:00:36.60,0:00:36.66,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1a&H30&\bord0\shad0}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 11,0:00:36.60,0:00:38.60,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H60&\bord0\shad0\fad(80,250)}m 0 140 l 720 140 l 720 320 l 0 320{\p0}
+Dialogue: 13,0:00:36.60,0:00:38.60,count,,0,0,0,,{\an5\pos(360,190)\fs40\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}最初の3秒、もう一回見て
+Dialogue: 13,0:00:36.80,0:00:38.60,count,,0,0,0,,{\an7\pos(30,350)\fs34\c&H3030FF&\3c&HFFFFFF&\bord3}● REPLAY  0:01
+Dialogue: 12,0:00:37.20,0:00:38.60,shape,,0,0,0,,{\an7\pos(0,0)\p1\1a&HFF&\3c&H2020F0&\bord7\shad0\fad(80,200)\org(610,1120)\fscx150\fscy150\t(0,160,\fscx100\fscy100)}m 610 980 b 687 980 750 1043 750 1120 b 750 1197 687 1260 610 1260 b 533 1260 470 1197 470 1120 b 470 1043 533 980 610 980{\p0}
+Dialogue: 13,0:00:37.40,0:00:38.60,count,,0,0,0,,{\an5\pos(360,268)\fs44\c&H30E0FF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)}手の下に、影がない
+Dialogue: 15,0:00:38.60,0:00:43.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H70&\bord0\shad0\fad(400,0)}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
+Dialogue: 16,0:00:38.80,0:00:43.00,count,,0,0,0,,{\an5\pos(360,230)\fs44\c&HFFFFFF&\3c&H000000&\bord4\fad(300,0)}異形狩り {\c&HFF60C0&}―影ナシ―
+Dialogue: 16,0:00:39.10,0:00:43.00,count,,0,0,0,,{\an5\pos(360,330)\fs58\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(200,0)}何回目で気づいた？
+Dialogue: 16,0:00:39.60,0:00:43.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H2E9AC8&\1a&H00&\bord0\shad0\fad(150,0)}m 30 420 l 690 420 l 690 540 l 30 540{\p0}
+Dialogue: 17,0:00:39.60,0:00:43.00,count,,0,0,0,,{\an4\pos(150,480)\fs44\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}1回目で気づいた
+Dialogue: 16,0:00:39.80,0:00:43.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HC07030&\1a&H00&\bord0\shad0\fad(150,0)}m 30 570 l 690 570 l 690 690 l 30 690{\p0}
+Dialogue: 17,0:00:39.80,0:00:43.00,count,,0,0,0,,{\an4\pos(150,630)\fs44\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}2回目で気づいた
+Dialogue: 16,0:00:40.00,0:00:43.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H5030A0&\1a&H00&\bord0\shad0\fad(150,0)}m 30 720 l 690 720 l 690 840 l 30 840{\p0}
+Dialogue: 17,0:00:40.00,0:00:43.00,count,,0,0,0,,{\an4\pos(150,780)\fs44\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}気づかなかった
+Dialogue: 17,0:00:40.40,0:00:43.00,count,,0,0,0,,{\an5\pos(360,920)\fs48\c&HFFFFFF&\3c&H000000&\bord5\fad(150,0)}コメントで教えて
+Dialogue: 17,0:00:40.90,0:00:43.00,count,,0,0,0,,{\an5\pos(360,1010)\fs32\c&HDDDDDD&\3c&H000000&\bord3\fad(200,0)}次回　第2話「狩られる側」
+Dialogue: 9,0:00:00.15,0:00:02.80,nagi,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}この中に一体…\N人間じゃないのがいる
+Dialogue: 9,0:00:05.60,0:00:07.59,nagi,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}…見つけた。\N影がない
+Dialogue: 9,0:00:07.60,0:00:09.15,mon,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}ミツカッチャッタ
+Dialogue: 9,0:00:15.00,0:00:16.89,mon,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}ナンデ…\Nナカマ、ナノニ
+Dialogue: 9,0:00:16.89,0:00:18.24,nagi,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}一緒にするな
+Dialogue: 9,0:00:21.00,0:00:22.75,nagi,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}影は…そこか！
+Dialogue: 9,0:00:26.00,0:00:27.01,nagi,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}…終わった
+Dialogue: 9,0:00:27.60,0:00:28.40,aoi,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}…ねえ
+Dialogue: 9,0:00:28.40,0:00:30.87,aoi,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}なんで、あんたも…\N影がないの？
+Dialogue: 9,0:00:31.30,0:00:32.15,nagi,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}…うそ
+Dialogue: 9,0:00:33.00,0:00:35.00,mon,,0,0,0,,{\an5\pos(360,1080)\fad(60,100)}…ダカラ、\Nナカマ、ッテ
