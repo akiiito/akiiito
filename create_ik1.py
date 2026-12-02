@@ -371,7 +371,7 @@ def place(t, replay=0.0):
             face_to(r_, DOOR[k], (cam.location.x, cam.location.y))
             r_.location += Vector((jr.uniform(-0.006, 0.006), jr.uniform(-0.006, 0.006), 0))          # 震える
             e = "shock"
-            if k == "aoi" and talking("aoi", t): e = "shockc" if mouth("aoi", t) else "shock"
+            if k == "aoi" and talking("aoi", t): e = "shock" if mouth("aoi", t) else "shockf"   # 閉じ口は への字
             T.set_expr(tx_, FACE[k], e)
     # ---- ミサキ
     mr, mtx = C["misaki"]
