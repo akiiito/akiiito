@@ -311,7 +311,7 @@ def rei_pos(t):
     if t < LUNGE - 0.2: return REI0, V((0, -1, 0)), "idle"
     if t < GUARD + 0.1: return REI0.lerp(REIG, ramp(t, LUNGE - 0.2, 0.45)), V((0, -1, 0)), "guard"
     if t < READ: return REIG, V((0, -1, 0)), "guard"
-    if t < IRASSHAI: return REIG, V((-0.3, 0.6, 0)).normalized() if t < NOREAD + 0.6 else V((0, -1, 0)), "idle"
+    if t < IRASSHAI: return REIG, V((0.45, -1, 0)).normalized() if t < NOREAD else (V((-0.3, 0.6, 0)).normalized() if t < NOREAD + 0.6 else V((0, -1, 0))), "idle"  # 振り返らずに言う
     if t < IRASSHAI + 0.8:                                         # カウンターを飛びこえる
         u = ramp(t, IRASSHAI + 0.1, 0.6); p = REIG.lerp(REIF, u); p.z = 1.15 * math.sin(math.pi * min(1, max(0, (t - IRASSHAI - 0.1) / 0.6)))
         return p, V((0, -1, 0)), "idle"
