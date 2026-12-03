@@ -61,15 +61,16 @@ def build_ui(path):
     big = r"\fscx190\fscy190\t(0,110,\fscx100\fscy100)"
     T = lambda x, y, fs, col, txt, t0, t1, layer=13, ex="", bord=5, oc="&H000000&": E(t0, t1, "count", r"{\an5\pos(%d,%d)\fs%d\c%s\3c%s\bord%d%s}%s" % (x, y, fs, col, oc, bord, ex, txt), layer)
     def SFXT(x, y, fs, col, txt, t0, dur=0.7, rot=-8, oc="&H000000&"):     # マンガの擬音
+        fs = min(fs, int(620 / max(1, len(txt))))
         T(x, y, fs, col, txt, t0, t0 + dur, 18, r"\frz%d\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(%d,%d,\alpha&HFF&)\i1" % (rot, int(dur * 1000) - 150, int(dur * 1000)), 8, oc)
     # ---- マニュアル（ルール2）
     S(0.0, MASK, rect(40, 110, 680, 330), "&HF4F8FA&", "&H10&", 11, r"\fad(0,150)")
     S(0.0, MASK, rect(40, 110, 680, 165), "&H2A7A1E&", "&H00&", 12, r"\fad(0,150)")
     T(360, 138, 34, "&HFFFFFF&", "深夜勤務マニュアル", 0.0, MASK, 13, r"\fad(0,150)", 0)
     T(360, 200, 40, "&H303030&", "ルール2", 0.05, MASK, 13, pop + r"\fad(0,150)", 0)
-    T(360, 262, 36, "&H2020D0&", "「キレイ？」と聞かれても、答えてはいけない", 0.25, MASK, 13, pop + r"\fad(0,150)", 0)
-    T(560, 240, 64, "&H2020F0&", "違反", ANSWER + 0.5, MASK, 14, r"\frz-14\fscx260\fscy260\t(0,120,\fscx100\fscy100)\fad(0,150)", 6, "&HFFFFFF&")
-    T(600, 380, 34, "&H60FF60&", "AM 3:03", 0.0, MASK, 13, r"\fad(0,150)", 3, "&H002000&")
+    T(360, 262, 31, "&H2020D0&", "「キレイ？」と聞かれても、答えてはいけない", 0.25, MASK, 13, pop + r"\fad(0,150)", 0)
+    T(580, 345, 64, "&H2020F0&", "違反", ANSWER + 0.5, MASK, 14, r"\frz-14\fscx260\fscy260\t(0,120,\fscx100\fscy100)\fad(0,150)", 6, "&HFFFFFF&")
+    T(600, 425, 34, "&H60FF60&", "AM 3:03", 0.0, MASK, 13, r"\fad(0,150)", 3, "&H002000&")
     # ---- 擬音（とんでも物理）
     SFXT(360, 330, 110, "&HFFFFFF&", "スポーン！", MASK + 0.05, 0.7, 6)
     T(520, 560, 52, "&H30E0FF&", "巨大化", SNIP - 0.9, SNIP - 0.1, 16, pop + r"\frz6", 5)
@@ -77,11 +78,11 @@ def build_ui(path):
     T(360, 820, 52, "&HFFFFFF&", "店ごと", SNIP + 0.35, TSUKKOMI, 17, pop, 5)
     SFXT(380, 760, 140, "&H2040FF&", "ドゴォ！", SORRY + 0.3, 0.8, 8, "&HFFFFFF&")
     T(560, 980, 34, "&HFFFFFF&", "※土下座です", SORRY + 0.5, VS, 16, pop, 4)
-    SFXT(360, 300, 120, "&HFF80FF&", "ギュオオオオ", RUN0 + 0.1 if False else DASH + 0.4, 1.6, -4, "&H600060&")
+    SFXT(360, 560, 120, "&HFF80FF&", "ギュオオオオ", DASH + 0.4, 1.6, -4, "&H600060&")
     for k, (txt, fs) in enumerate((("ドン！", 130), ("ドドン！", 150), ("ドガシャアア！", 150))):
         SFXT(300 + 60 * k, 620 - 40 * k, fs, "&H30D0FF&", txt, POM_H[k], 0.75, -8 + 8 * k, "&H0040A0&")
     SFXT(330, 720, 120, "&HFFFFFF&", "スパッ", UICUT + 0.05, 0.7, -20)
-    SFXT(380, 540, 130, "&H80FFFF&", "ピタッ", CANDY + 0.3, 0.9, 0)
+    SFXT(260, 790, 130, "&H80FFFF&", "ピタッ", CANDY + 0.3, 0.9, 0)
     SFXT(360, 640, 170, "&H30E0FF&", "ドゴォォン！！", PUNCH, 1.0, -6, "&H0000C0&")
     SFXT(360, 980, 120, "&HFFFFFF&", "ガッシャーン！", RETURN + 0.55, 0.9, 4)
     T(540, 1140, 36, "&HFFFFFF&", "※元通り", RETURN + 0.8, BACK, 16, pop, 4)
