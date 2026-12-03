@@ -478,8 +478,8 @@ def kq_state(t):
         return p, toR(KQF), "hurt" if u < 0.5 else "stand", lerp(-1.1, 0.0, u), 6.28 * u, True
     if t < BARRAGE - 0.2:
         bite = UICUT - 0.3 <= t < UICUT + 0.3
-        if bite:                                                       # カメラ（＝画面のUI）にかみつく
-            dc = UICAM - KQF; dc.z = 0; return KQF, dc.normalized(), "bite", 0.12, 0.0, True
+        if bite or t < UICUT - 0.3:                                    # カメラ（＝見てる人）に向かってキレる→UIにかみつく
+            dc = UICAM - KQF; dc.z = 0; return KQF, dc.normalized(), "bite" if bite else "stand", 0.12 if bite else 0.0, 0.0, True
         return KQF, toR(KQF), "stand", 0.0, 0.0, True
     if t < RUSH:                                                       # お手玉
         u = ramp(t, BARRAGE - 0.2, 0.25); p = KQF.lerp(KQB, u); p.z = 0.2 + 0.55 * abs(math.sin((t - BARRAGE) * 7.0)) * min(1.0, (t - BARRAGE + 0.2) * 3)
@@ -551,7 +551,7 @@ def CK(t):
     if t < KIRAI:
         u = ramp(t, CRASH_T - 0.3, 0.5); return V((4.5, -3.35, 1.95)).lerp(V((4.2, -3.9, 1.9)), u), V((1.2, -0.3, 1.15)).lerp(V((0.2, -0.8, 0.9)), u), lerp(20, 17, u)
     if t < UICUT - 0.3:
-        return V((2.0, 0.15, 1.25)), kh + V((0, 0, -0.05)) if t > KIRAI + 0.6 else V((0.6, -0.6, 0.9)), 28
+        return UICAM + V((0.3, -0.35, 0.05)), kh + V((0, 0, -0.05)) if t > KIRAI + 0.6 else V((0.6, -0.6, 0.9)), 26
     if t < UISHOUT:
         return UICAM, kh, 22
     if t < ODEN:
