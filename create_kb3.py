@@ -575,7 +575,7 @@ def CK(t):
     if t < MOU:
         return V((0.9, 1.3, 1.6)), (V((1.6, -2.5, 0.4))).lerp(STOPP + V((0, 0, 0.5)), ramp(t, RETURN + 0.2, STOP - RETURN)), 18
     if t < BACK:
-        u = ramp(t, MOU, BACK - MOU); return V((2.45, 2.58, 1.16)).lerp(V((2.44, 2.55, 1.15)), u), th, 28
+        u = ramp(t, MOU, BACK - MOU); return V((2.5, 2.17, 1.0)).lerp(V((2.49, 2.14, 0.99)), u), th, 24
     if t < SHINYA:
         u = ramp(t, BACK, SHINYA - BACK); return V((3.0, 0.1, 1.5)).lerp(V((3.05, 0.0, 1.5)), u), sh, 30
     if t < CHIME:
