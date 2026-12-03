@@ -1,5 +1,5 @@
 """
-make_reel_kb2.py ― 『深夜2時のコンビニ ―異形接客マニュアル―』第2話「ワタシ、キレイ？」
+make_reel_kb2.py ― 『深夜2時のコンビニ ―異形接客マニュアル―』第2話「犬の客」
   1) --voice で声（kb2_voice.npy / kb2_lines.json）
   2) create_kb2.py → post_kb2.py --src frames_KB2 --dst frames_KB2_post で絵
   3) 引数なしで 絵＋声＋効果音＋BGM＋格ゲーUI＋字幕 → kb_ep2.mp4（--ui なら音と字幕だけ）
@@ -41,7 +41,7 @@ STY = (
 POM_H = [POMADE + 0.9 * k + 0.5 for k in range(3)]
 CRASH_T = POM_H[2] + 0.22
 HITS100 = [BARRAGE + 2.35 * k / 99 for k in range(100)]
-def hp_kuchi(t):
+def hp_jinmen(t):
     h = 100.0 - 15 * sum(1 for x in POM_H if t >= x) - (10 if t >= CRASH_T else 0)
     if t >= BARRAGE: h -= 37 * sum(1 for x in HITS100 if t >= x) / 100
     if t >= PUNCH: h = max(0.0, 8 - 8 * (t - PUNCH) / 0.2)
@@ -68,20 +68,21 @@ def build_ui(path):
     S(0.0, MASK, rect(40, 110, 680, 165), "&H2A7A1E&", "&H00&", 12, r"\fad(0,150)")
     T(360, 138, 34, "&HFFFFFF&", "深夜勤務マニュアル", 0.0, MASK, 13, r"\fad(0,150)", 0)
     T(360, 200, 40, "&H303030&", "ルール2", 0.05, MASK, 13, pop + r"\fad(0,150)", 0)
-    T(360, 262, 31, "&H2020D0&", "「キレイ？」と聞かれても、答えてはいけない", 0.25, MASK, 13, pop + r"\fad(0,150)", 0)
+    T(360, 262, 31, "&H2020D0&", "犬の客に、話しかけてはいけない", 0.25, MASK, 13, pop + r"\fad(0,150)", 0)
     T(580, 345, 64, "&H2020F0&", "違反", ANSWER + 0.5, MASK, 14, r"\frz-14\fscx260\fscy260\t(0,120,\fscx100\fscy100)\fad(0,150)", 6, "&HFFFFFF&")
     T(600, 425, 34, "&H60FF60&", "AM 3:03", 0.0, MASK, 13, r"\fad(0,150)", 3, "&H002000&")
     # ---- 擬音（とんでも物理）
-    SFXT(360, 330, 110, "&HFFFFFF&", "スポーン！", MASK + 0.05, 0.7, 6)
+    SFXT(360, 900, 110, "&HFFFFFF&", "グリンッ", ANSWER - 0.15, 0.6, -6)
+    SFXT(360, 330, 110, "&HFFFFFF&", "ムキムキッ！", MASK + 0.25, 0.8, 6)
     T(520, 560, 52, "&H30E0FF&", "巨大化", SNIP - 0.9, SNIP - 0.1, 16, pop + r"\frz6", 5)
-    SFXT(360, 600, 170, "&H30F0FF&", "チョッキン！！", SNIP, 0.9, -10, "&H0000A0&")
-    T(360, 820, 52, "&HFFFFFF&", "店ごと", SNIP + 0.35, TSUKKOMI, 17, pop, 5)
+    SFXT(360, 600, 170, "&H30F0FF&", "ドッカーン！！", SNIP, 0.9, -10, "&H0000A0&")
+    T(360, 820, 52, "&HFFFFFF&", "屋根ごと", SNIP + 0.35, TSUKKOMI, 17, pop, 5)
     SFXT(380, 760, 140, "&H2040FF&", "ドゴォ！", SORRY + 0.3, 0.8, 8, "&HFFFFFF&")
     T(560, 980, 34, "&HFFFFFF&", "※土下座です", SORRY + 0.5, VS, 16, pop, 4)
     SFXT(360, 560, 120, "&HFF80FF&", "ギュオオオオ", DASH + 0.4, 1.6, -4, "&H600060&")
     for k, (txt, fs) in enumerate((("ドン！", 130), ("ドドン！", 150), ("ドガシャアア！", 150))):
         SFXT(300 + 60 * k, 620 - 40 * k, fs, "&H30D0FF&", txt, POM_H[k], 0.75, -8 + 8 * k, "&H0040A0&")
-    SFXT(330, 720, 120, "&HFFFFFF&", "スパッ", UICUT + 0.05, 0.7, -20)
+    SFXT(330, 720, 120, "&HFFFFFF&", "ガブッ！", UICUT + 0.05, 0.7, -20)
     SFXT(260, 790, 130, "&H80FFFF&", "ピタッ", CANDY + 0.3, 0.9, 0)
     SFXT(360, 640, 170, "&H30E0FF&", "ドゴォォン！！", PUNCH, 1.0, -6, "&H0000C0&")
     SFXT(360, 980, 120, "&HFFFFFF&", "ガッシャーン！", RETURN + 0.55, 0.9, 4)
@@ -95,7 +96,7 @@ def build_ui(path):
     S(VS, FIGHT, "m 0 0 l 720 0 l 720 560 l 0 720", "&H30A040&", "&H40&", 12, r"\move(-720,0,0,0,0,180)")
     S(VS, FIGHT, "m 0 720 l 720 560 l 720 1280 l 0 1280", "&H2020B0&", "&H40&", 12, r"\move(720,0,0,0,0,180)")
     T(220, 420, 58, "&HFFFFFF&", "深夜バイト　レイ", VS + 0.15, FIGHT, 14, r"\fad(100,0)", 6, "&H104010&")
-    T(500, 900, 58, "&HFFFFFF&", "異形　口裂け女", VS + 0.3, FIGHT, 14, r"\fad(100,0)", 6, "&H101040&")
+    T(500, 900, 58, "&HFFFFFF&", "異形　人面犬", VS + 0.3, FIGHT, 14, r"\fad(100,0)", 6, "&H101040&")
     T(360, 660, 150, "&H30E0FF&", "VS", VS + 0.45, FIGHT, 15, big + r"\i1", 9, "&H000000&")
     T(360, 560, 84, "&HFFFFFF&", "ROUND 2", FIGHT, FIGHT + 0.55, 15, big + r"\i1", 7)
     T(360, 560, 150, "&H30C0FF&", "FIGHT!", FIGHT + 0.5, FIGHT + 1.1, 15, big + r"\i1\fad(0,150)", 9, "&H0000A0&")
@@ -103,7 +104,7 @@ def build_ui(path):
     t = FIGHT; step = 1 / 24; END_HP = KO + 1.5
     y0, y1 = 70, 102
     while t < END_HP:
-        t1 = t + step; hk = hp_kuchi(t)
+        t1 = t + step; hk = hp_jinmen(t)
         x0 = 24 if t < UICUT + 0.05 else CUTX
         S(t, t1, para(x0 - 4, y0 - 4, 344, y1 + 4), "&H101010&", "&H20&", 11)
         S(t, t1, para(x0, y0, 340, y1), "&H30E070&", "&H00&", 12)
@@ -116,7 +117,7 @@ def build_ui(path):
       r"\org(100,86)\t(0,1500,\frz-70)\move(0,0,-40,1400,0,1500)")
     T(150, 175, 34, "&HFFFFFF&", "※UIです", UICUT + 0.3, UICUT + 2.2, 14, pop, 4)
     T(120, 130, 30, "&HFFFFFF&", "レイ", FIGHT, END_HP, 13, "", 3)
-    T(600, 130, 30, "&HFFFFFF&", "口裂け女", FIGHT, END_HP, 13, "", 3)
+    T(600, 130, 30, "&HFFFFFF&", "人面犬", FIGHT, END_HP, 13, "", 3)
     T(360, 88, 40, "&H30E0FF&", "99", FIGHT, KO, 13, "", 4)
     # ---- 技の名前
     def move(t0, t1, small, name, col, right=False):
@@ -128,9 +129,9 @@ def build_ui(path):
             S(t0, t1, para(160, 300, 720, 410, 30), "&H000000&", "&H40&", 12, r"\move(560,0,0,0,0,120)\fad(0,150)")
             E(t0, t1, "count", r"{\an6\move(1000,325,690,325,0,120)\fs30\c&HFFFFFF&\3c&H000000&\bord3\i1\fad(0,150)}%s" % small, 13)
             E(t0, t1, "count", r"{\an6\move(1000,375,690,375,0,120)\fs60\c%s\3c&H000000&\bord6\i1\fad(0,150)}%s" % (col, name), 13)
-    move(DASH, DASH + 1.8, "異形の技", "100m6秒ダッシュ", "&H8040FF&", True)
-    move(POMADE, POMADE + 2.4, "技①", "ポマード三唱", "&H30D0FF&")
-    move(UICUT - 0.2, UICUT + 1.2, "異形の技", "UIカット", "&H3030FF&", True)
+    move(DASH, DASH + 1.8, "異形の技", "時速100キロ", "&H8040FF&", True)
+    move(POMADE, POMADE + 2.4, "技①", "おすわり三唱", "&H30D0FF&")
+    move(UICUT - 0.2, UICUT + 1.2, "異形の技", "UIかじり", "&H3030FF&", True)
     move(ODEN, ODEN + 2.4, "技②", "おでん・百連串", "&H40C0FF&")
     move(UPPER, UPPER + 1.6, "必殺", "レジ・アッパー", "&HFFFFFF&")
     # ---- 巻きぞえ注意：DANGER（UIカット後）
@@ -144,9 +145,9 @@ def build_ui(path):
     # ---- べっこう飴（説明札）
     S(CANDY + 0.6, WA, rect(380, 470, 690, 660), "&H40F0FF&", "&H00&", 13, r"\fad(80,150)" + pop)
     S(CANDY + 0.6, WA, rect(380, 470, 690, 515), "&H1060D0&", "&H00&", 14, r"\fad(80,150)")
-    T(535, 492, 30, "&HFFFFFF&", "べっこう飴", CANDY + 0.6, WA, 15, r"\fad(80,150)", 0)
-    T(535, 560, 58, "&H101010&", "¥100", CANDY + 0.6, WA, 15, r"\fad(80,150)", 0)
-    T(535, 625, 28, "&H1010A0&", "口裂け女の大好物", CANDY + 0.6, WA, 15, r"\fad(80,150)", 0)
+    T(535, 492, 30, "&HFFFFFF&", "ほねっこ", CANDY + 0.6, WA, 15, r"\fad(80,150)", 0)
+    T(535, 560, 58, "&H101010&", "¥150", CANDY + 0.6, WA, 15, r"\fad(80,150)", 0)
+    T(535, 625, 28, "&H1010A0&", "人面犬の大好物", CANDY + 0.6, WA, 15, r"\fad(80,150)", 0)
     # ---- K.O.
     S(KO, KO + 0.08, rect(0, 0, 720, 1280), "&HFFFFFF&", "&H20&", 16)
     T(360, 760, 200, "&H2020F0&", "K.O.", KO + 0.05, STAR - 0.1, 17, big + r"\i1\fad(0,200)", 10, "&HFFFFFF&")
@@ -154,8 +155,8 @@ def build_ui(path):
     R0 = REPAIR; R1 = RETURN
     S(R0, R1, rect(150, 110, 570, 640), "&HF8FAFA&", "&H00&", 13, r"\move(0,-560,0,0,0,450)\fad(0,200)")
     rows = [("深夜2時のコンビニ", 36, 160), ("ご来店ありがとうございます", 22, 205), ("3:13  レジ#2  担当 レイ", 22, 240),
-            ("べっこう飴　　×1　　¥100", 28, 300), ("ポマード　　　×3　　　¥0", 28, 342), ("店の上半分　修理", 28, 384), ("　　　　　¥3,000,000", 28, 422),
-            ("――――――――――――", 24, 458), ("合計　¥3,000,100", 42, 505), ("お支払い　経費", 28, 560), ("ポイント　0pt", 22, 600)]
+            ("ほねっこ　　　×1　　¥150", 28, 300), ("おすわり　　　×3　　　¥0", 28, 342), ("屋根　修理", 28, 384), ("　　　　　¥3,000,000", 28, 422),
+            ("――――――――――――", 24, 458), ("合計　¥3,000,150", 42, 505), ("お支払い　経費", 28, 560), ("ポイント　0pt", 22, 600)]
     for k, (txt, fs, y) in enumerate(rows):
         E(R0, R1, "count", r"{\an5\move(360,%d,360,%d,0,450)\fs%d\c&H202020&\bord0\fad(0,200)}%s" % (y - 560, y, fs, txt), 14)
     # ---- 次の客
@@ -164,7 +165,7 @@ def build_ui(path):
     S(ENDCARD, END, rect(0, 0, 720, 1280), "&H000000&", "&H60&", 15, r"\fad(400,0)")
     E(ENDCARD + 0.2, END, "count", r"{\an5\pos(360,175)\fs40\c&HFFFFFF&\3c&H000000&\bord4\fad(300,0)}深夜2時のコンビニ\N{\fs32\c&H60FF60&}―異形接客マニュアル―", 16)
     E(ENDCARD + 0.5, END, "count", r"{\an5\pos(360,300)\fs58\c&HFFFFFF&\3c&H000000&\bord5%s\fad(200,0)}次に来る客、決めて" % pop, 16)
-    for k, (txt, col) in enumerate((("A　のっぺらぼう", "&HB07040&"), ("B　人面犬", "&H309060&"), ("C　テケテケ", "&H3040C0&"))):
+    for k, (txt, col) in enumerate((("A　口裂け女", "&H3030B0&"), ("B　のっぺらぼう", "&HB07040&"), ("C　テケテケ", "&H309060&"))):
         y0_ = 420 + k * 150
         S(ENDCARD + 1.0 + 0.2 * k, END, rect(30, y0_, 690, y0_ + 120), col, "&H00&", 16, r"\fad(150,0)")
         E(ENDCARD + 1.0 + 0.2 * k, END, "count", r"{\an4\pos(150,%d)\fs48\c&HFFFFFF&\3c&H303030&\bord4\fad(150,0)}%s" % (y0_ + 60, txt), 17)
@@ -174,7 +175,7 @@ def build_ui(path):
     starts = sorted(l[0] for l in R.LINES)
     for st_, en, text, _, _, who in R.LINES:
         nxt = min([s2 for s2 in starts if s2 > st_] + [ENDCARD])
-        if who == "rei" and any(w in text for w in ("ポマード", "おでん", "アッパー")): continue   # 技の名前は大きく出す
+        if who == "rei" and any(w in text for w in ("おすわり", "おでん", "アッパー")): continue   # 技の名前は大きく出す
         if st_ < ENDCARD: E(st_, min(en, nxt), who, r"{\an5\pos(360,1080)\fad(60,100)}%s" % text, 9)
     head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
     open(path, "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
@@ -252,10 +253,11 @@ def build_sfx():
     add(K.hit(1.0), 0.05, 0.3)
     add(X.tinnitus(1.6, 5400), KIREI, 0.04); add(G6.buzzer(0.5), ANSWER + 0.5, 0.35); add(K.hit(1.2), ANSWER + 0.5, 0.5)
     # マスクがロケット → ハサミ巨大化 → チョッキン
-    add(rocket(0.4), MASK, 0.6); add(K.hit(1.0), MASK + 0.18, 0.6); add(G6.glitch_snd(0.4, 3), MASK + 0.2, 0.35)
-    for k in range(6): add(snip() * 0.35, MASK + 0.6 + k * 0.2, 0.35, 0.3 * (-1) ** k)
+    add(K.whoosh(0.25), ANSWER - 0.2, 0.5)
+    add(G6.roar(1.4, 70.0, 2), MASK + 0.2, 0.6); add(K.hit(1.0), MASK + 0.25, 0.6); add(G6.glitch_snd(0.4, 3), MASK + 0.3, 0.35)
+    for k in range(6): add(K.hit(0.6), MASK + 0.6 + k * 0.2, 0.3, 0.3 * (-1) ** k)
     add(sweep(80, 400, SNIP - MASK - 0.8) * 0.5, MASK + 0.6, 0.35)
-    add(snip(), SNIP - 0.05, 1.0); add(K.boom_big(2.4), SNIP + 0.05, 0.8); add(X.braam(2.2, 40.0), SNIP + 0.1, 0.5)
+    add(rocket(1.2), SNIP, 0.7); add(K.boom_big(2.4), SNIP + 0.05, 0.8); add(X.braam(2.2, 40.0), SNIP + 0.1, 0.5)
     add(K.crumble(1.4, 30), SNIP + 0.4, 0.6); add(wind(3.0), SNIP + 0.3, 0.25)
     add(K.boom_big(1.6), SNIP + 1.9, 0.4)
     # 土下座
@@ -273,7 +275,7 @@ def build_sfx():
     for k in range(8): add(G6.wood(0.4), CRASH_T + 0.05 + k * 0.06, 0.4, 0.5 * (-1) ** k)
     add(K.whoosh(0.3), KIRAI, 0.5); add(K.hit(1.0), KIRAI + 0.6, 0.5)
     # UIカット
-    add(snip(), UICUT, 0.9); add(G6.glitch_snd(0.5, 5), UICUT + 0.1, 0.6); add(whistle_down(0.9), UICUT + 0.2, 0.35)
+    add(G6.roar(0.5, 110.0, 2), UICUT - 0.2, 0.5); add(K.hit(1.6), UICUT, 0.9); add(G6.glitch_snd(0.5, 5), UICUT + 0.1, 0.6); add(whistle_down(0.9), UICUT + 0.2, 0.35)
     # おでん百連串
     add(K.whoosh(0.3), ODEN + 0.2, 0.5)
     for k, h in enumerate(HITS100):
@@ -311,7 +313,7 @@ def render_mp4():
     if "--ui" in sys.argv: print("wrote", wav, ass); return
     mp4 = os.path.join(HERE, "kb_ep2.mp4")
     em = []
-    for nm, ch in (("a", "😶"), ("b", "🐶"), ("c", "✋"), ("down", "👇")):
+    for nm, ch in (("a", "😷"), ("b", "😶"), ("c", "✋"), ("down", "👇")):
         pth = os.path.join(HERE, "kb2_%s.png" % nm); em.append(pth)
         subprocess.run(["python3", "-c", "import s2_endcard as e; e.emoji_png(%r, %r, 160)" % (ch, pth)], check=True, cwd=HERE)
     T0 = ENDCARD + 1.0

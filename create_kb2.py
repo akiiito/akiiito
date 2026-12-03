@@ -1,6 +1,6 @@
 """
-create_kb2.py ― 『深夜2時のコンビニ ―異形接客マニュアル―』第2話「ワタシ、キレイ？」（とんでも物理回）
-  口裂け女の巨大バサミで店ごと上下まっぷたつ → 夜空の下で格ゲー。ポマード（物理の文字）／おでん百連串／べっこう飴／レジ・アッパーで星に。
+create_kb2.py ― 『深夜2時のコンビニ ―異形接客マニュアル―』第2話「犬の客」（とんでも物理回）
+  人面犬が巨大化して屋根を吹き飛ばす → 夜空の下で格ゲー。おすわり（物理の文字）／おでん百連串／ほねっこ／レジ・アッパーで星に。
   python create_kb2.py [--samples 12] [--thr 0.06] [--res 0.667] [--test 24,100,...]
   2コマ打ち：偶数コマだけ描いて、奇数コマは前のコマを複製（メタは毎コマ）
 """
@@ -309,68 +309,77 @@ SHAIR = bpy.data.objects.new("shin_hairgrp", None); bpy.context.collection.objec
 for o in list(SHIN[0].children):
     if o.name.startswith(("shin_bang", "shin_hair", "shin_tuft")):
         mw = o.matrix_world.copy(); o.parent = SHAIR; o.matrix_parent_inverse = Matrix.Identity(4); o.matrix_world = mw
-# 口裂け女：赤いコート、長い黒髪、白いマスク、巨大バサミ
-KQ_POSES = {
-    "idle": None,
-    "hold": {"R": ((-0.2, 0.15, 1.12), (-0.14, 0.36, 1.16)), "L": ((0.2, 0.08, 1.08), (0.18, 0.1, 0.88))},
-    "raise": {"R": ((-0.22, 0.05, 1.5), (-0.18, 0.12, 1.86)), "L": ((0.2, 0.1, 1.1), (0.2, 0.24, 0.98))},
-    "run": {"R": ((-0.2, -0.2, 1.12), (-0.17, -0.42, 1.06)), "L": ((0.2, -0.2, 1.12), (0.17, -0.42, 1.06))},
-    "clasp": {"R": ((-0.15, 0.18, 1.06), (-0.02, 0.28, 1.22)), "L": ((0.15, 0.18, 1.06), (0.02, 0.28, 1.22))},
-    "hurt": {"R": ((-0.26, 0.0, 1.45), (-0.36, 0.05, 1.75)), "L": ((0.26, 0.0, 1.45), (0.36, 0.05, 1.75))},
-}
-KQ = {}
-for pn, arms in KQ_POSES.items():
-    r_, tx_ = T.girl("kq_" + pn, (0, 0, 0), hair=(0.02, 0.02, 0.025), face="kuchi", ponytail=False, arms=arms)
-    pbr(r_, {"blazer": (0.72, 0.06, 0.08), "skirt": (0.35, 0.03, 0.05), "ribbon": (0.1, 0.1, 0.1), "sock": (0.08, 0.06, 0.06)})
-    H.upgrade(r_, "kq_" + pn, [m for o in r_.children if o.name.startswith("kq_" + pn + "_hair") for m in o.data.materials][0], seed=53)
-    r_.scale = (1.06, 1.06, 1.06)
-    KQ[pn] = (r_, tx_)
-# マスク（口もと）
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1, segments=24, ring_count=12); MASK_O = bpy.context.object; MASK_O.name = "mask"
-MASK_O.scale = (1.0, 0.45, 0.62); MASK_O.data.materials.append(W.mat("maskw", (0.93, 0.94, 0.95), 0.6)); bpy.ops.object.shade_smooth()
-# 巨大バサミ（支点＝原点、刃は +y 方向）
-SCI = bpy.data.objects.new("scissors", None); bpy.context.collection.objects.link(SCI)
-steel = W.mat("steel", (0.45, 0.47, 0.52), 0.3, 0.7); redh = W.mat("redh", (0.6, 0.03, 0.05), 0.4)
-BLADES = []
-for s in (-1, 1):
-    half = bpy.data.objects.new("sci_half", None); bpy.context.collection.objects.link(half); half.parent = SCI
-    bm = bmesh.new()
-    pts = [(0.0, -0.02), (0.05 * s, 0.0), (0.016 * s, 0.36), (0.0, 0.37)]
-    for z in (-0.006, 0.006): [bm.verts.new((x, y, z)) for x, y in pts]
-    bm.verts.ensure_lookup_table(); v = bm.verts
-    for f in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)): bm.faces.new([v[i] for i in f])
-    me = bpy.data.meshes.new("blade"); bm.to_mesh(me); bm.free()
-    bl = bpy.data.objects.new("blade", me); bpy.context.collection.objects.link(bl); bl.parent = half; me.materials.append(steel)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.035, minor_radius=0.01, location=(-0.04 * s, -0.1, 0)); ring = bpy.context.object; ring.parent = half
-    ring.data.materials.append(redh)
-    W.box("sci_arm", (-0.022 * s, -0.06, 0), (0.016, 0.1, 0.012), steel, parent=half).location = (-0.022 * s, -0.06, 0)
-    BLADES.append((half, s))
-W.cyl("sci_pin", (0, 0, 0), 0.012, 0.03, redh).parent = SCI
-def sci_set(loc, fwd, up, scale, opening):
-    """fwd：刃の向き、up：刃の面の法線、opening：開き（ラジアン）"""
-    m = Matrix((fwd.cross(up).normalized(), fwd.normalized(), up.normalized())).transposed()
-    SCI.matrix_world = Matrix.Translation(loc) @ m.to_4x4() @ Matrix.Scale(scale, 4)
-    for half, s in BLADES: half.rotation_euler = (0, 0, -s * opening / 2)
-def sci_show(on):
-    for o in SCI.children_recursive:
-        if o.type == "MESH": o.hide_render = not on
-# 肉まん・べっこう飴
+# 人面犬：柴犬っぽい体＋おじさんの顔（顔は透過PNGの板。表情は画像の差し替え）
+def emp(name, loc, parent):
+    e = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(e); e.parent = parent; e.location = loc; return e
+def sph(name, loc, r, m, scale=(1, 1, 1), parent=None):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=24, ring_count=12); o = bpy.context.object; o.name = name
+    o.parent = parent; o.location = loc; o.scale = scale; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+fur = W.mat("fur", (0.8, 0.43, 0.17), 0.75, sss=0.1); furw = W.mat("furw", (0.96, 0.91, 0.83), 0.75)
+DOG = bpy.data.objects.new("dog", None); bpy.context.collection.objects.link(DOG)
+BODYP = emp("dog_bodyp", (0, -0.2, 0.25), DOG)                      # 後ろ足のつけ根（すわると前が上がる）
+sph("dog_body", (0, 0.2, 0.17), 0.2, fur, (0.85, 1.6, 0.85), BODYP)
+sph("dog_belly", (0, 0.22, 0.09), 0.15, furw, (0.8, 1.7, 0.7), BODYP)
+LEGS = []
+for sx in (-1, 1):
+    for fy, fr in ((0.42, True), (0.0, False)):
+        lp = emp("dog_hip", (0.1 * sx, fy, 0.12), BODYP)
+        cylp("dog_leg", (0, 0, -0.17), 0.045, 0.34, fur, parent=lp)
+        sph("dog_paw", (0, 0.02, -0.35), 0.055, furw, (1, 1.3, 0.7), lp)
+        LEGS.append((lp, sx, fr))
+TAILP = emp("dog_tailp", (0, -0.1, 0.27), BODYP)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.075, minor_radius=0.035, location=(0, -0.03, 0.08), rotation=(0, math.pi / 2, 0)); tl = bpy.context.object
+tl.name = "dog_tail"; tl.parent = TAILP; tl.location = (0, -0.03, 0.08); tl.data.materials.append(fur); bpy.ops.object.shade_smooth()
+HEADP = emp("dog_headp", (0, 0.5, 0.28), BODYP); HEADP.rotation_mode = "ZXY"
+sph("dog_neck", (0, -0.02, -0.04), 0.1, fur, (1, 1, 1.3), HEADP)
+sph("dog_head", (0, 0.06, 0.1), 0.16, fur, (1.0, 0.85, 0.95), HEADP)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.1, minor_radius=0.018); cr_ = bpy.context.object; cr_.name = "dog_collar"; cr_.parent = HEADP
+cr_.location = (0, -0.02, -0.05); cr_.rotation_euler = (0.35, 0, 0); cr_.data.materials.append(W.mat("collar", (0.75, 0.05, 0.08), 0.4))
+for sx in (-1, 1):
+    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.055, depth=0.12); e_ = bpy.context.object; e_.name = "dog_ear"; e_.parent = HEADP
+    e_.location = (0.085 * sx, 0.04, 0.25); e_.rotation_euler = (0.15, 0.32 * sx, 0); e_.scale = (1, 0.55, 1); e_.data.materials.append(fur)
+JFACE_M = imat("jface", A("face_jinmen_base.png"), 0.6)
+JTX = [n for n in JFACE_M.node_tree.nodes if n.type == "TEX_IMAGE"][0]
+JFACE = plane("dog_face", (0, 0.205, 0.1), (0.3, 0.3), JFACE_M, rot=(math.pi / 2, 0, math.pi), parent=HEADP)
+JFACE.visible_shadow = False; to_nol(JFACE)
+GS = 5.5; FS = 1.7                                                     # 巨大化／戦うときの大きさ
+def dog_pose(mode, t, hy=0.0, hp=0.0):
+    sit = 1.0 if mode in ("sit", "beg") else 0.0
+    bt = 0.75 if mode == "sit" else (1.1 if mode == "beg" else 0.0)
+    BODYP.rotation_euler = (bt, 0, 0); BODYP.location = (0, -0.2, 0.25 - 0.1 * sit + (0.03 * abs(math.sin(t * 22)) if mode == "run" else 0.0))
+    HEADP.rotation_euler = (-bt + hp, 0, hy)
+    for lp, sx, fr in LEGS:
+        rx, ry, sz = 0.0, 0.0, 1.0
+        if mode == "sit": rx, sz = (-bt, 1.6) if fr else (1.0 - bt, 1.0)
+        elif mode == "beg": rx = (-bt + 1.3 + 0.25 * math.sin(t * 14 + sx)) if fr else (1.0 - bt)
+        elif mode == "run": rx = 0.8 * math.sin(t * 22 + (0 if fr else math.pi) + 0.4 * sx)
+        elif mode == "hurt": rx, ry = (0.35 if fr else -0.35), -0.75 * sx
+        elif mode == "bite": rx = (-0.4 if fr else 0.3)
+        else: rx = 0.05 * math.sin(t * 3 + sx)
+        lp.rotation_euler = (rx, ry, 0); lp.scale = (1, 1, sz)
+    if mode == "beg": TAILP.rotation_euler = (0.2, 0.7 * math.sin(t * 28), 0)
+    elif mode == "hurt": TAILP.rotation_euler = (-0.9, 0.2 * math.sin(t * 9), 0)
+    elif mode == "run": TAILP.rotation_euler = (-0.3, 0.3 * math.sin(t * 15), 0)
+    else: TAILP.rotation_euler = (0, 0.25 * math.sin(t * 4), 0)
+# 肉まん
 bpy.ops.mesh.primitive_uv_sphere_add(radius=0.055, location=(0, 0, 0)); BUN = bpy.context.object; BUN.scale = (1, 1, 0.75)
 BUN.data.materials.append(W.mat("bun", (0.97, 0.95, 0.9), 0.7, sss=0.2)); bpy.ops.object.shade_smooth()
 STEAM = []
-for k in range(0):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, segments=12, ring_count=6); s_ = bpy.context.object
-    s_.data.materials.append(fxmat("steam%d" % k, (1, 1, 1), 1.2, 0.5)[0]); to_nol(s_); s_.visible_shadow = False; STEAM.append(s_)
-CANDY_O = W.cyl("candy", (0, 0, 0), 0.065, 0.012, emat("ame", (1.0, 0.55, 0.08), 3.0), rot=(math.pi / 2, 0, 0), verts=32)
-cylp("candystick", (0, 0, -0.1), 0.005, 0.16, W.mat("stick", (0.95, 0.93, 0.85), 0.6), parent=CANDY_O).location = (0, -0.1, 0)
-cl_ = bpy.data.lights.new("candyl", "POINT"); cl_.energy = 0; cl_.color = (1.0, 0.6, 0.2); CL = bpy.data.objects.new("candyl", cl_); bpy.context.collection.objects.link(CL)
+# ほねっこ（光る）
+bonem = W.mat("bonem", (0.98, 0.95, 0.86), 0.5); bonem.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.9, 0.6, 1)
+bonem.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.5
+CANDY_O = bpy.data.objects.new("bone", None); bpy.context.collection.objects.link(CANDY_O)
+cylp("bone_sh", (0, 0, 0), 0.02, 0.17, bonem, rot=(0, math.pi / 2, 0), parent=CANDY_O)
+for sx in (-1, 1):
+    for sz in (-1, 1): sph("bone_k", (0.085 * sx, 0, 0.02 * sz), 0.03, bonem, parent=CANDY_O)
+cl_ = bpy.data.lights.new("candyl", "POINT"); cl_.energy = 0; cl_.color = (1.0, 0.85, 0.5); CL = bpy.data.objects.new("candyl", cl_); bpy.context.collection.objects.link(CL)
 # 「ポマード」（物理の文字）
 FONT = bpy.data.fonts.load("/usr/share/fonts/truetype/fonts-japanese-gothic.ttf")
 POM = []
 pmm = W.mat("pomm", (1.0, 0.75, 0.05), 0.35); pmm.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.6, 0.05, 1)
 pmm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.2
 for k in range(3):
-    cu = bpy.data.curves.new("pom%d" % k, "FONT"); cu.body = "ポマード"; cu.font = FONT; cu.size = 0.42; cu.extrude = 0.07; cu.bevel_depth = 0.012
+    cu = bpy.data.curves.new("pom%d" % k, "FONT"); cu.body = "おすわり"; cu.font = FONT; cu.size = 0.42; cu.extrude = 0.07; cu.bevel_depth = 0.012
     cu.align_x = "CENTER"; cu.align_y = "CENTER"
     o = bpy.data.objects.new("pom%d" % k, cu); bpy.context.collection.objects.link(o); o.data.materials.append(pmm); o.rotation_mode = "QUATERNION"; o.hide_render = True
     POM.append(o)
@@ -402,7 +411,7 @@ door_l = bpy.data.lights.new("doorback", "AREA"); door_l.size = 2.5; door_l.ener
 DLO = bpy.data.objects.new("doorback", door_l); bpy.context.collection.objects.link(DLO); DLO.location = (1.5, Y0 - 2.2, 1.6); W.aim(DLO, (1.5, Y0, 1.2))
 
 # ---------------------------------------------------------------- 位置と動き
-SHIN0 = V((1.2, 3.2, 0)); REI0 = V((2.9, 3.3, 0)); KQ0 = V((1.2, 1.8, 0))
+SHIN0 = V((1.2, 3.2, 0)); REI0 = V((2.9, 3.3, 0)); KQ0 = V((1.2, 1.55, 0)); UICAM = V((2.2, -1.3, 1.05))
 REIF = V((1.9, 0.5, 0)); KQF = V((0.9, -0.6, 0)); C = REIF
 BACKD = (KQF - C).normalized()
 KQB = KQF - BACKD * 0.45                      # お手玉される位置（レイの腕がとどく）
@@ -436,21 +445,27 @@ def rei_pos(t):
     if t < REPAIR: return REIF, tok, "idle", 0.0
     return REIF, V((0.15, -1, 0)).normalized(), "idle", 0.0
 
+def dog_scale(t):
+    if t < MASK + 0.2: return 1.0
+    if t < SNIP:
+        u = ease((t - MASK - 0.2) / (SNIP - MASK - 0.25)); return lerp(1.0, 2.7, u) * (1 + 0.05 * math.sin(t * 38))   # ムキムキ
+    if t < VS: return lerp(2.7, GS, ease((t - SNIP) / 0.25))
+    if t < VS + 0.6: return lerp(GS, FS, ramp(t, VS, 0.45))
+    return FS
 def kq_state(t):
     """(位置, 向き, ポーズ, 前後の傾き, ひねり, 見える)"""
     toR = lambda p: (V((C.x - p.x, C.y - p.y, 0))).normalized()
-    if t < MASK: return KQ0, V((0, 1, 0)), "idle", 0.0, 0.0, True
     if t < VS:
-        pose = "raise" if SNIP - 0.6 <= t < SNIP + 0.3 else ("hold" if t >= MASK + 0.2 else "idle")
-        return KQ0, V((0, 1, 0)), pose, (-0.08 if t < SNIP else 0.0), 0.0, True
+        sc_ = dog_scale(t); return KQ0 + V((0, 0.64 - 0.64 * sc_, 0)), V((0, -1, 0)), "sit", 0.0, 0.0, True
     if t < VS + 0.6:
-        u = ramp(t, VS, 0.6); p = KQ0.lerp(KQF, u); return p, V((0, 1, 0)).lerp(toR(KQF), u).normalized(), "hold", 0.0, 0.0, True
-    if t < RUN0: return KQF, toR(KQF), "hold", 0.25 * ramp(t, DASH, 0.25), 0.0, True
+        u = ramp(t, VS, 0.6); p0 = KQ0 + V((0, 0.64 - 0.64 * GS, 0)); p = p0.lerp(KQF, u)
+        return p, V((0, -1, 0)).lerp(toR(KQF), u).normalized(), "stand", 0.0, 0.0, True
+    if t < RUN0: return KQF, toR(KQF), "stand", 0.1 * ramp(t, DASH, 0.25), 0.0, True
     if t < RUN1:                                                      # 竜巻ダッシュ：3周してもとの場所へ
         a0 = math.atan2(BACKD.y, BACKD.x); a = a0 + 2 * math.pi * 3 * ease((t - RUN0) / (RUN1 - RUN0)) ** 0.85
         p = C + V((1.5 * math.cos(a), 1.5 * math.sin(a), 0)); d = V((-math.sin(a), math.cos(a), 0))
-        return p, d, "run", 0.45, 0.0, True
-    if t < POM_H[0]: return KQF, toR(KQF), "hold", 0.0, 0.0, True
+        return p, d, "run", 0.08, 0.0, True
+    if t < POM_H[0]: return KQF, toR(KQF), "stand", 0.0, 0.0, True
     if t < CRASH_T - 0.22:
         k = sum(1 for h in POM_H if t >= h); p = KQF + BACKD * (0.32 * k)
         return p, toR(KQF), "hurt", -0.25 * max(0.0, 1 - (t - POM_H[k - 1]) / 0.3), 0.0, True
@@ -460,27 +475,29 @@ def kq_state(t):
     if t < KIRAI: return GCR, toR(KQF), "hurt", -0.6 - 0.5 * ramp(t, CRASH_T, 0.3), 0.0, True
     if t < KIRAI + 0.6:
         u = ramp(t, KIRAI, 0.6); p = GCR.lerp(KQF, u); p.z = 1.1 * math.sin(math.pi * min(1.0, (t - KIRAI) / 0.6))
-        return p, toR(KQF), "hurt" if u < 0.5 else "hold", lerp(-1.1, 0.0, u), 6.28 * u, True
+        return p, toR(KQF), "hurt" if u < 0.5 else "stand", lerp(-1.1, 0.0, u), 6.28 * u, True
     if t < BARRAGE - 0.2:
-        pose = "raise" if UICUT - 0.25 <= t < UICUT + 0.25 else "hold"
-        return KQF, toR(KQF), pose, 0.15 if pose == "raise" else 0.0, 0.0, True
+        bite = UICUT - 0.3 <= t < UICUT + 0.3
+        if bite:                                                       # カメラ（＝画面のUI）にかみつく
+            dc = UICAM - KQF; dc.z = 0; return KQF, dc.normalized(), "bite", 0.12, 0.0, True
+        return KQF, toR(KQF), "stand", 0.0, 0.0, True
     if t < RUSH:                                                       # お手玉
         u = ramp(t, BARRAGE - 0.2, 0.25); p = KQF.lerp(KQB, u); p.z = 0.2 + 0.55 * abs(math.sin((t - BARRAGE) * 7.0)) * min(1.0, (t - BARRAGE + 0.2) * 3)
         jr_ = random.Random(int(t * 12)); return p, toR(KQB), "hurt", -0.35, jr_.uniform(-0.6, 0.6), True
     if t < CANDY + 0.3:
-        u = ramp(t, RUSH, 0.45); return KQB.lerp(KQC, u), toR(KQB), "raise", 0.3, 0.0, True
-    if t < PUNCH: return KQC, toR(KQC), "clasp", -0.05 * math.sin(t * 6), 0.0, True
+        u = ramp(t, RUSH, 0.45); return KQB.lerp(KQC, u), toR(KQB), "run", 0.1, 0.0, True
+    if t < PUNCH: return KQC, toR(KQC), "beg", -0.05 * math.sin(t * 6), 0.0, True
     u = t - PUNCH; p = KQC + V((0, 0, 9.0 * u + 7.0 * u * u))
     return p, toR(KQC), "hurt", -0.3 - 8.0 * u, 3.0 * u, t < STAR + 0.4
 
 def top_mat(t):
-    """店の上半分：(行列, 見える)"""
-    if t < SNIP + 0.12: return Matrix.Identity(4), True
+    """店の上半分：(行列, 見える)　巨大化した頭で、屋根ごと夜空へ吹き飛ぶ"""
+    if t < SNIP + 0.03: return Matrix.Identity(4), True
     if t < RETURN:
-        u = t - SNIP - 0.12
-        if u > 2.2: return Matrix.Identity(4), False
-        d = 0.5 * u + 2.8 * u * u; off = V((0.97, -0.24, 0)) * d; off.z = -0.9 * max(0.0, d - 3.5)
-        return Matrix.Translation(off) @ Matrix.Rotation(-0.06 * u - 0.12 * u * u, 4, "Y"), True
+        u = t - SNIP - 0.03
+        if u > 2.6: return Matrix.Identity(4), False
+        c_ = V((0.5, 0.0, 2.6)); off = V((0.7 * u, 0.4 * u, 9.0 * u + 4.0 * u * u))
+        return Matrix.Translation(c_ + off) @ Matrix.Rotation(1.1 * u, 4, "X") @ Matrix.Rotation(0.6 * u, 4, "Y") @ Matrix.Translation(-c_), True
     u = t - RETURN
     if u < 0.55: z = 22.0 * (1 - (u / 0.55) ** 2); return Matrix.Translation(V((0.03 * math.sin(u * 20), 0, z))) @ Matrix.Rotation(0.05 * (1 - u / 0.55), 4, "X"), True
     b = 0.1 * math.sin(math.pi * min(1.0, (u - 0.55) / 0.25)) * (1 if u < 0.8 else 0)
@@ -496,7 +513,9 @@ def shin_state(t):
 
 KQ_NOW = [KQ0]; REI_NOW = [REI0]
 def kq_head(t):
-    p = kq_state(t)[0]; return p + V((0, 0, 1.6))
+    p, d, pose = kq_state(t)[:3]; sc_ = dog_scale(t)
+    f, z = (0.035, 0.8) if pose in ("sit", "beg") else (0.36, 0.63)
+    return p + d * (f * sc_) + V((0, 0, z * sc_))
 
 # ---------------------------------------------------------------- カメラ
 cam = W.camera((0, -2, 1.5), (0, 0, 1.4), lens=30, fstop=4.0)
@@ -506,20 +525,17 @@ def CK(t):
     """(カメラ位置, 注視点, 焦点距離)"""
     kh = kq_head(t); rh = REIF + V((0, 0, 1.45)); sh = SHIN0 + V((0, 0, 1.55))
     if t < ANSWER:
-        u = ramp(t, 0, ANSWER); return V((1.34, 2.85, 1.56)).lerp(V((1.3, 2.7, 1.56)), u), KQ0 + V((0, 0, 1.58)), lerp(34, 40, u)
+        u = ramp(t, 0, ANSWER); return V((1.5, 2.95, 1.5)).lerp(V((1.48, 2.85, 1.45)), u), KQ0 + V((0, 0, 0.5)), lerp(34, 40, u)
     if t < MASK:
-        u = ramp(t, ANSWER, 1.6); return V((1.15, 2.35, 1.5)).lerp(V((1.15, 2.45, 1.52)), u), sh, 36
-    if t < MASK + 0.45:
-        look = (KQ0 + V((0, 0, 1.6))).lerp(V((1.28, 1.88, 2.5)), ramp(t, MASK + 0.05, 0.15) * (1 - ramp(t, MASK + 0.3, 0.15)))
-        return V((1.55, 3.05, 1.45)), look, 26
+        u = ramp(t, ANSWER, 1.6); return V((1.27, 2.2, 0.98)).lerp(V((1.26, 2.15, 0.96)), u), kh, 26
     if t < SNIP - 0.7:
-        u = ramp(t, MASK + 0.45, SNIP - 0.7 - MASK - 0.45); return V((1.32, 2.75, 1.58)).lerp(V((1.3, 2.62, 1.58)), u), KQ0 + V((0, 0, 1.55)), 32
+        u = ramp(t, MASK, SNIP - 0.7 - MASK); return V((1.45, 0.45, 0.65)).lerp(V((1.65, -0.6, 0.5)), u), kh, lerp(26, 20, u)
     if t < SNIP:
-        u = ramp(t, SNIP - 0.7, 0.7); return V((3.7, -1.6, 1.0)).lerp(V((3.9, -2.2, 0.9)), u), V((1.3, 1.6, 1.9)), 17
+        u = ramp(t, SNIP - 0.7, 0.7); return V((3.7, -1.6, 1.0)).lerp(V((3.9, -2.2, 0.9)), u), kh + V((0, 0, 0.3)), 17
     if t < TSUKKOMI:
-        u = ramp(t, SNIP, TSUKKOMI - SNIP); return V((4.2, -7.4, 2.0)).lerp(V((4.5, -7.9, 2.1)), u), V((0.8, 0.0, 2.1)), 19
+        u = ramp(t, SNIP, TSUKKOMI - SNIP); return V((4.2, -7.4, 2.0)).lerp(V((4.5, -7.9, 2.1)), u), V((0.8, -0.5, 2.3)).lerp(V((0.8, -0.5, 4.0)), u), 19
     if t < RULE2:
-        u = ramp(t, TSUKKOMI, RULE2 - TSUKKOMI); return V((1.27, 2.0, 1.3)).lerp(V((1.25, 2.15, 1.32)), u), sh + V((0, 0, 0.15)), 24
+        u = ramp(t, TSUKKOMI, RULE2 - TSUKKOMI); return V((1.27, 2.3, 1.4)).lerp(V((1.25, 2.4, 1.4)), u), sh + V((0, 0, 0.1)), 26
     if t < SORRY:
         u = ramp(t, RULE2, 1.8); return V((2.98, 2.35, 1.5)).lerp(V((2.96, 2.45, 1.5)), u), REI0 + V((0, 0, 1.42)), 36
     if t < VS:
@@ -535,9 +551,9 @@ def CK(t):
     if t < KIRAI:
         u = ramp(t, CRASH_T - 0.3, 0.5); return V((4.5, -3.35, 1.95)).lerp(V((4.2, -3.9, 1.9)), u), V((1.2, -0.3, 1.15)).lerp(V((0.2, -0.8, 0.9)), u), lerp(20, 17, u)
     if t < UICUT - 0.3:
-        return V((2.0, 0.15, 1.5)), kh + V((0, 0, -0.05)) if t > KIRAI + 0.6 else V((0.6, -0.6, 1.2)), 28
+        return V((2.0, 0.15, 1.25)), kh + V((0, 0, -0.05)) if t > KIRAI + 0.6 else V((0.6, -0.6, 0.9)), 28
     if t < UISHOUT:
-        return V((1.15, 0.55, 1.55)), KQF + V((0, 0, 1.7)), 22
+        return UICAM, kh, 22
     if t < ODEN:
         u = ramp(t, UISHOUT, ODEN - UISHOUT); return V((1.27, 2.1, 1.42)).lerp(V((1.25, 2.2, 1.45)), u), sh + V((0, 0, 0.05)), 30
     if t < BARRAGE:
@@ -547,9 +563,9 @@ def CK(t):
     if t < CANDY + 0.3:
         return V((2.45, 1.15, 1.5)), V((1.2, -0.25, 1.4)), 24
     if t < WA:
-        u = ramp(t, CANDY + 0.3, WA - CANDY - 0.3); return V((2.6, -0.25, 1.4)).lerp(V((2.5, -0.15, 1.42)), u), V((1.55, 0.05, 1.42)), 24
+        u = ramp(t, CANDY + 0.3, WA - CANDY - 0.3); return V((1.2, 1.7, 1.35)).lerp(V((1.2, 1.6, 1.35)), u), V((1.55, 0.1, 1.15)), 24
     if t < UPPER:
-        return V((1.71, 1.12, 1.62)), KQC + V((0, 0, 1.6)), 36
+        return V((1.75, 1.0, 1.25)), kh, 36
     if t < PUNCH:
         u = ramp(t, UPPER, PUNCH - UPPER); return V((3.6, -1.47, 0.45)).lerp(V((3.5, -1.4, 0.4)), u), V((1.69, 0.27, 1.0)), 17
     if t < STAR + 0.6:
@@ -588,63 +604,29 @@ def meta(t):
     g = max(spike(t, KIREI, 0.25, 0.4), spike(t, MASK + 0.2, 0.6, 0.5), spike(t, UICUT + 0.1, 0.6, 0.5), spike(t, CHIME + 0.5, 0.5, 0.5))
     return dict(t=t, kind="", edit=0.0, pov=False, dash=dash, impact=imp, white=min(1.0, white), red=red, creep=creep, glitch=g, crack=0.0)
 
-KQ_HAND = {"hold": V((-0.14, 0.38, 1.16)), "raise": V((-0.18, 0.14, 1.9)), "clasp": V((0.0, 0.3, 1.22)), "hurt": V((-0.36, 0.08, 1.75))}
 REI_HAND = {"eat": V((-0.1, 0.24, 1.36)), "candy": V((-0.12, 0.55, 1.3)), "upper": V((-0.16, 0.16, 1.92))}
-MASK_LOCAL = V((0.0, 0.13, 1.39)); MASK_STUCK = V((1.3, 1.85, 2.77))
 def place(t):
     jr = random.Random(int(t * FPS) * 7 + 3)
-    # ---- 口裂け女
-    p, d, pose, tilt, twist, vis = kq_state(t); KQ_NOW[0] = p
-    for pn, (r_, tx_) in KQ.items():
-        on = pn == pose and vis; show(r_, on)
-        if pn != pose: continue
-        face_dir(r_, p, d); r_.rotation_euler = (-tilt, 0, r_.rotation_euler.z + twist)
-        if t < MASK: e = "blink" if blink(t, 2) else "base"
-        elif talking("kuchi", t): e = "slittalk" if mouth("kuchi", t) else "slitshock"
-        elif CANDY + 0.3 <= t < PUNCH: e = "heart"
-        elif t >= PUNCH or (POM_H[2] <= t < KIRAI) or (BARRAGE <= t < RUSH): e = "dizzy"
-        elif POM_H[0] <= t < POM_H[2]: e = "slitshock"
-        elif RUN0 <= t < RUN1 or RUSH <= t: e = "slitshock"
-        else: e = "slitsmile" if t < VS else "slit"
-        T.set_expr(tx_, "kuchi", e)
-    kr = KQ[pose][0]; bpy.context.view_layer.update(); KM = kr.matrix_world
-    # マスク
-    MASK_O.hide_render = False
-    if t < MASK:
-        MASK_O.matrix_world = KM @ Matrix.Translation(MASK_LOCAL) @ Matrix.Diagonal((0.7, 0.35, 0.4, 1.0))
-    else:
-        if t < MASK + 0.18:
-            u = (t - MASK) / 0.18; a_ = KM @ MASK_LOCAL; pp = a_.lerp(MASK_STUCK, u)
-            MASK_O.matrix_world = Matrix.Translation(pp) @ Matrix.Rotation(u * 9, 4, "X") @ Matrix.Diagonal((1.0, 0.45, 0.62, 1.0))
-        else:
-            tm, tv = top_mat(t)
-            MASK_O.matrix_world = tm @ Matrix.Translation(MASK_STUCK) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((1.15, 0.25, 0.72, 1.0))
-            MASK_O.hide_render = not tv
-    # ハサミ
-    hand = KQ_HAND.get(pose)
-    fwd = (KM.to_3x3() @ V((0, 1, 0))).normalized()
-    if t < MASK + 0.2 or (RUN0 - 0.05 <= t < RUN1 + 0.05) or (KIRAI <= t < KIRAI + 0.6) or (BARRAGE - 0.2 <= t < RUSH):
-        sci_show(False)
-    elif t >= CANDY + 0.3:                                             # 落とす
-        sci_show(True); u = ramp(t, CANDY + 0.3, 0.25)
-        lp = KQC + V((0.35, -0.25, 0.02 + 1.0 * (1 - u)))
-        sci_set(lp, V((1, 0.3, 0)).normalized(), V((0, 0, 1)), 1.6, 0.6)
-    else:
-        sci_show(True)
-        if hand is None: hand = V((-0.14, 0.38, 1.16))
-        hp_ = KM @ hand
-        sc_ = 1.6; op = 0.8
-        if t < VS:
-            sc_ = lerp(1.0, 7.0, ramp(t, MASK + 0.5, SNIP - 0.4 - MASK - 0.5)) if t < SNIP + 0.3 else lerp(7.0, 1.6, ramp(t, SNIP + 0.3, 0.8))
-            op = 0.55 + 0.4 * math.sin(t * 15) if t < SNIP - 0.4 else (0.95 if t < SNIP - 0.05 else (0.0 if t < SNIP + 0.25 else 0.8))
-        elif UICUT - 0.4 <= t < UICUT + 0.6:
-            sc_ = lerp(1.6, 2.8, ramp(t, UICUT - 0.4, 0.3)); op = 1.0 if t < UICUT + 0.05 else 0.0
-        elif RUSH <= t: sc_ = 2.2; op = 1.2
-        else: op = 0.5 + 0.35 * math.sin(t * 11)
-        if pose == "raise":
-            f2 = fwd if t >= VS else V((-1, 0.35, 0)).normalized(); sci_set(hp_, f2, V((0, 0, 1)), sc_, op)
-        else:
-            sci_set(hp_, (fwd + V((0, 0, 0.25))).normalized(), V((0, 0, 1)), sc_, op)
+    # ---- 人面犬
+    p, d, pose, tilt, twist, vis = kq_state(t); KQ_NOW[0] = p; sc_ = dog_scale(t)
+    face_dir(DOG, p, d); DOG.rotation_euler = (-tilt, 0, DOG.rotation_euler.z + twist); DOG.scale = (sc_, sc_, sc_)
+    for o in DOG.children_recursive:
+        if o.type == "MESH": o.hide_render = not vis
+    hy = math.pi * ramp(t, ANSWER - 0.2, 0.3) * (1 - ramp(t, MASK, 0.2)) if t < VS else 0.0          # 首だけ180°ふり向く
+    hp = 0.35 if pose == "bite" else (0.15 if pose == "beg" else 0.0)
+    dog_pose(pose, t, hy, hp)
+    if talking("jinmen", t):
+        m_ = mouth("jinmen", t)
+        if WA - 0.1 <= t < UPPER: e = "hearttalk" if m_ else "heart"
+        elif t < MASK: e = "talk" if m_ else "base"
+        else: e = "angrytalk" if m_ else "angry"
+    elif t < MASK: e = "blink" if blink(t, 2) else "base"
+    elif CANDY + 0.3 <= t < PUNCH: e = "heart"
+    elif t >= PUNCH or (POM_H[2] <= t < KIRAI) or (BARRAGE <= t < RUSH): e = "dizzy"
+    elif POM_H[0] <= t < POM_H[2] or RUSH <= t: e = "shock"
+    elif pose == "bite": e = "angrytalk"
+    else: e = "blink" if blink(t, 2) else "angry"
+    T.set_expr(JTX, "jinmen", e)
     # ---- レイ
     rp, rd, rpose, lean = rei_pos(t); REI_NOW[0] = rp
     for pn, (r_, tx_) in REI.items():
@@ -668,11 +650,11 @@ def place(t):
     for c in CANDY_O.children: c.hide_render = CANDY_O.hide_render
     cl_.energy = 0.0
     if not CANDY_O.hide_render:
-        CANDY_O.location = RM @ REI_HAND["candy"] + V((0, 0, 0.08)); CANDY_O.rotation_euler = (math.pi / 2, 0, rr_.rotation_euler.z)
+        CANDY_O.location = RM @ REI_HAND["candy"] + V((0, 0, 0.08)); CANDY_O.rotation_euler = (0, 0.35, rr_.rotation_euler.z)
         cl_.energy = 40 * ramp(t, CANDY + 0.15, 0.3); CL.location = CANDY_O.location + V((0, 0, 0.05))
     # 増える腕
     n_on = int(18 * ramp(t, BARRAGE - 0.4, 0.6)) if BARRAGE - 0.4 <= t < RUSH else 0
-    tgt = kq_head(t) + V((0, 0, -0.35))
+    tgt = kq_head(t) + V((0, 0, -0.15))
     for k, (a_, yaw, pit, ph, w, side) in enumerate(ARMS):
         on = k < n_on
         for c in a_.children: c.hide_render = not on
@@ -689,14 +671,14 @@ def place(t):
         if t < s or t > RETURN: o.hide_render = True; continue
         o.hide_render = False
         mouth_ = REIF + V((0, 0, 1.48)); big = 1.0 if k < 2 else 1.5
-        kp = kq_state(min(t, h))[0] + V((0, 0, 1.25))
+        kp = kq_head(min(t, h))
         if t < h:
             u = (t - s) / (h - s); p_ = mouth_.lerp(kp, u) + V((0, 0, 0.25 * math.sin(math.pi * u))); scl = lerp(0.15, big, ease(u * 1.5)); spin = 0.0
         elif k == 2 and t < CRASH_T + 0.1:
-            p_ = kq_state(t)[0] + V((0, 0, 1.15)) - BACKD * 0.15; scl = big; spin = 0.0
+            p_ = kq_head(t) - BACKD * 0.15; scl = big; spin = 0.0
         else:
             t0_ = h if k < 2 else CRASH_T + 0.1; u = min(t - t0_, 0.9)
-            st_ = (kq_state(h)[0] + V((0, 0, 1.25))) if k < 2 else (GCR + V((0, 0, 1.15)))
+            st_ = kq_head(h) if k < 2 else (GCR + V((0, 0, 0.8)))
             p_ = st_ + (V((0.6, 0.2, 0)) if k == 0 else V((-0.2, 0.6, 0)) if k == 1 else V((0.4, 0.3, 0))) * u + V((0, 0, 1.8 * u - 4.9 * u * u))
             p_.z = max(p_.z, 0.06 if u > 0.5 else -9); scl = big; spin = min(u, 0.6) * 9
         o.location = p_; o.scale = (scl,) * 3
