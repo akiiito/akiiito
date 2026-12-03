@@ -409,7 +409,7 @@ def cart_state(t):
         d0 = V((-math.sin(a), math.cos(a), 0)); return p0.lerp(LAUNCH, u), d0.lerp(V((0, -1, 0)), u).normalized(), 0.0, True
     if t < RETURN:                                                              # 発車：自動ドア → 駐車場 → 夜空
         u = t - PUNCH; y = LAUNCH.y - 28 * u - 6 * u * u; x = LAUNCH.x - 0.5 * min(u * 3, 1.0)
-        z = max(0.0, -y - 5.5) * 0.55; return V((x, y, z)), V((0, -1, 0.3 if z > 0 else 0)).normalized(), 0.8 * u, t < STAR + 0.4
+        z = max(0.0, -y - 5.5) * 0.08; return V((x, y, z)), V((0, -1, 0.3 if z > 0 else 0)).normalized(), 0.8 * u, t < STAR + 0.4
     if t < STOP:                                                                # 戻ってくる（ワックスでくるくる → ぴたっ）
         u = ease((t - RETURN) / (STOP - RETURN)) ** 0.7; p = V((1.5, -9.0, 0)).lerp(STOPP, u)
         return p, V((0, 1, 0)), 4 * math.pi * (1 - u), True
@@ -567,7 +567,7 @@ def CK(t):
     if t < PUNCH:
         u = ramp(t, UPPER, PUNCH - UPPER); return V((0.95, -2.6, 1.1)).lerp(V((1.0, -2.5, 1.05)), u), V((2.0, -0.95, 0.9)), 22
     if t < REPAIR:
-        tgt = tp + V((0, 0, 0.4)); tgt.y = max(tgt.y, -60); return V((2.4, 1.0, 1.45)), V((1.9, -2.0, 0.8)).lerp(tgt, ramp(t, PUNCH, 0.15)), lerp(20, 32, ramp(t, PUNCH + 0.4, 0.8))
+        tgt = cart_state(min(t, STAR + 0.3))[0] + V((0, 0, 0.6)); tgt.y = max(tgt.y, -60); return V((2.4, 1.0, 1.45)), V((1.9, -2.0, 0.8)).lerp(tgt, ramp(t, PUNCH, 0.15)), lerp(20, 32, ramp(t, PUNCH + 0.4, 0.8))
     if t < KEIHI:
         u = ramp(t, REPAIR, KEIHI - REPAIR); return V((3.15, -2.25, 1.5)).lerp(V((3.18, -2.15, 1.5)), u), sh, 30
     if t < RETURN:
