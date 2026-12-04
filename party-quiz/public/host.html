@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="row" style="justify-content:space-between">
+  <div class="topbar">
     <a href="/" class="logo" style="text-decoration:none;color:inherit"><span class="dots"><i class="dot c0"></i><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i></span> カンパイクイズ</a>
     <span class="muted small" id="saveState"></span>
   </div>
@@ -18,40 +18,41 @@
     <div class="card">
       <label for="title">大会名</label>
       <input id="title" type="text" maxlength="60">
-      <div class="row" style="margin-top:12px;align-items:flex-start">
+      <div class="hosthead">
         <img class="qr" id="qr" alt="参加用QRコード">
         <div class="grow">
-          <div>大会コード：<b id="code" style="font-size:22px;letter-spacing:.1em"></b></div>
-          <div class="row" style="margin-top:8px">
-            <a id="screenLink" target="_blank"><button class="primary">▶ スクリーンを開いて開始</button></a>
-            <a id="testLink" target="_blank"><button class="ghost">🤖 ボットでテストプレイ</button></a>
-          </div>
-          <div class="row" style="margin-top:8px">
-            <button class="ghost" id="copySubmit">問題提出リンクをコピー</button>
-            <button class="ghost" id="copyHost">この幹事ページのURLをコピー</button>
-          </div>
-          <p class="muted small">幹事ページのURLには幹事用キーが含まれます。他の人に送らないでください。</p>
+          <div class="muted small">大会コード</div>
+          <b id="code" class="bigcode"></b>
+          <div class="muted small">参加者はQRかコードで参加</div>
         </div>
       </div>
+      <div class="btngrid">
+        <a id="screenLink" target="_blank" class="btnlink primary wide">▶ スクリーンを開いて開始</a>
+        <a id="remoteLink" target="_blank" class="btnlink">📱 リモコン</a>
+        <a id="testLink" target="_blank" class="btnlink">🤖 ボットテスト</a>
+        <button class="ghost" id="copySubmit">🔗 提出リンク</button>
+        <button class="ghost" id="copyHost">🔑 幹事URL</button>
+      </div>
+      <p class="muted small" style="margin-bottom:0">幹事ページのURLには幹事用キーが含まれます。他の人に送らないでください。</p>
     </div>
 
     <div class="tabs" id="tabs">
-      <button data-tab="questions" class="on">問題リスト <span id="qCount"></span></button>
-      <button data-tab="subs">集まった候補 <span id="sCount"></span></button>
-      <button data-tab="prompt">ChatGPTで作る</button>
-      <button data-tab="settings">設定・バックアップ</button>
+      <button data-tab="questions" class="on">📝 問題 <span id="qCount"></span></button>
+      <button data-tab="subs">📥 候補 <span id="sCount"></span></button>
+      <button data-tab="prompt">✨ AIで作る</button>
+      <button data-tab="settings">⚙️ 設定</button>
     </div>
 
     <section data-pane="questions">
       <div id="qList"></div>
-      <div class="row"><button class="primary" id="addQ">＋ 問題を追加</button></div>
+      <button class="primary fab" id="addQ">＋ 問題を追加</button>
     </section>
 
     <section data-pane="subs" class="hidden">
       <div class="card">
         <h2>参加者から集まった候補</h2>
         <p class="muted small">参加者が「問題提出リンク」から送った問題です。「採用」すると問題リストに追加されます。</p>
-        <label class="row" style="color:var(--text)"><input type="checkbox" id="accept"> 問題の受付をする</label>
+        <label class="check"><input type="checkbox" id="accept"><span>問題の受付をする</span></label>
       </div>
       <div id="subList"></div>
     </section>
@@ -60,17 +61,17 @@
       <div class="card">
         <h2>① 参加者に「自分クイズ」を作ってもらう</h2>
         <p class="small">参加者に<b>問題提出リンク</b>を送るだけでOK。提出ページに下のプロンプトが表示され、各自が普段使っているChatGPT（メモリ機能）に貼ると、その人に関するクイズ候補が出てきます。本人が内容を確認・修正してから送信します。</p>
-        <div class="row"><button class="primary" id="copySubmit2">問題提出リンクをコピー</button><button class="ghost" id="copyInvite">案内文つきでコピー</button></div>
-        <pre class="prompt" id="promptSelf"></pre>
+        <div class="btngrid"><button class="primary" id="copyInvite">案内文つきでコピー</button><button class="ghost" id="copySubmit2">リンクだけコピー</button></div>
+        <details><summary class="small muted">プロンプトの中身を見る</summary><pre class="prompt" id="promptSelf"></pre></details>
       </div>
       <div class="card">
         <h2>② 幹事が一般問題をまとめて作る</h2>
         <p class="small">テーマを書き換えてChatGPTに貼り、返ってきた回答を下の欄に貼り付けてください。</p>
-        <div class="row"><button class="ghost" id="copyHostPrompt">プロンプトをコピー</button></div>
-        <pre class="prompt" id="promptHost"></pre>
+        <div class="btngrid"><button class="ghost" id="copyHostPrompt">プロンプトをコピー</button></div>
+        <details><summary class="small muted">プロンプトの中身を見る</summary><pre class="prompt" id="promptHost"></pre></details>
         <label for="paste">ChatGPTの回答を貼り付け</label>
-        <textarea id="paste" placeholder="```json&#10;{&quot;questions&quot;: [...]}&#10;```"></textarea>
-        <div class="row" style="margin-top:8px"><button class="primary" id="importPaste">問題リストに追加</button></div>
+        <textarea id="paste" placeholder="ここに回答をまるごと貼り付け"></textarea>
+        <div class="btngrid" style="margin-top:8px"><button class="primary" id="importPaste">問題リストに追加</button></div>
         <p class="err" id="pasteErr"></p>
       </div>
     </section>
@@ -78,13 +79,13 @@
     <section data-pane="settings" class="hidden">
       <div class="card">
         <h2>ゲーム設定</h2>
-        <label>標準の制限時間（秒）</label>
-        <input type="number" id="defaultTime" min="5" max="120">
-        <label>途中ランキングを出す間隔（◯問ごと、0で出さない）</label>
-        <input type="number" id="rankingEvery" min="0" max="50">
-        <label class="row" style="color:var(--text)"><input type="checkbox" id="shuffle"> 出題時に選択肢の並びをシャッフルする</label>
-        <label class="row" style="color:var(--text)"><input type="checkbox" id="speed"> 早く答えるほど高得点（OFFなら正解で一律1000点）</label>
-        <label class="row" style="color:var(--text)"><input type="checkbox" id="authorEx"> 出題者は自分の問題に答えられない（代わりに正解者の平均点をもらう）</label>
+        <div class="two">
+          <div><label>標準の制限時間（秒）</label><input type="number" inputmode="numeric" id="defaultTime" min="5" max="120"></div>
+          <div><label>途中ランキング（◯問ごと・0で無し）</label><input type="number" inputmode="numeric" id="rankingEvery" min="0" max="50"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="shuffle"><span>出題時に選択肢の並びをシャッフルする</span></label>
+        <label class="check"><input type="checkbox" id="speed"><span>早く答えるほど高得点<small class="muted">（OFFなら正解で一律1000点）</small></span></label>
+        <label class="check"><input type="checkbox" id="authorEx"><span>出題者は自分の問題に答えられない<small class="muted">（代わりに正解者の平均点をもらう）</small></span></label>
         <p class="muted small" style="margin:4px 0 0">参加者は参加時に「自分が提出した名前」を選びます。幹事が作った問題（出題者「幹事」）は全員が答えられます。幹事はプレイヤーとして参加しない想定です。</p>
       </div>
       <div class="card">
@@ -97,7 +98,7 @@
       </div>
       <div class="card">
         <h2>チーム戦</h2>
-        <label class="row" style="color:var(--text)"><input type="checkbox" id="teamMode"> チーム戦にする</label>
+        <label class="check"><input type="checkbox" id="teamMode"><span>チーム戦にする</span></label>
         <div id="teamBox">
           <label for="teams">チーム名（1行に1チーム、2〜8チーム）</label>
           <textarea id="teams" rows="4" style="min-height:90px" placeholder="Aチーム&#10;Bチーム"></textarea>
@@ -112,9 +113,9 @@
       <div class="card">
         <h2>バックアップ</h2>
         <p class="muted small">問題をJSONファイルで保存・読み込みできます（画像はサーバー上のURLとして保存されます）。</p>
-        <div class="row">
-          <button class="ghost" id="exportBtn">問題をダウンロード</button>
-          <label class="ghost" style="margin:0"><input type="file" id="importFile" accept="application/json" class="hidden"><span class="badge" style="padding:10px 16px;cursor:pointer">JSONを読み込む</span></label>
+        <div class="btngrid">
+          <button class="ghost" id="exportBtn">⬇ 問題をダウンロード</button>
+          <label class="filebtn"><input type="file" id="importFile" accept="application/json">⬆ JSONを読み込む</label>
         </div>
       </div>
     </section>
@@ -124,27 +125,27 @@
 <template id="qTpl">
   <div class="card q-card">
     <div class="qhead">
-      <span><span class="num"></span> <span class="badge author"></span></span>
-      <span class="row">
-        <label class="row small" style="margin:0;color:var(--text)"><input type="checkbox" class="enabled"> 出題</label>
-        <button class="ghost up" title="上へ">↑</button>
-        <button class="ghost down" title="下へ">↓</button>
-        <button class="danger del">削除</button>
-      </span>
+      <span class="num"></span>
+      <span class="badge author"></span>
+      <label class="check inline"><input type="checkbox" class="enabled"><span>出題する</span></label>
     </div>
     <label>問題文</label>
-    <textarea class="text" rows="2" maxlength="200" style="min-height:60px"></textarea>
-    <label>画像（任意）</label>
-    <div class="row">
-      <input type="file" accept="image/*" class="file">
+    <textarea class="text autogrow" rows="2" maxlength="200"></textarea>
+    <div class="imgrow">
+      <label class="filebtn"><input type="file" accept="image/*" class="file">📷 <span class="imglabel">画像を追加</span></label>
       <button class="ghost rmimg hidden">画像を外す</button>
     </div>
     <img class="thumb hidden">
-    <label>選択肢（正解に ◉ をつける）</label>
+    <label>選択肢（正解の ◉ をタップ）</label>
     <div class="choices"></div>
-    <div class="row">
-      <div class="grow"><label>正解発表のひとこと</label><input type="text" class="note" maxlength="200"></div>
-      <div style="width:110px"><label>制限時間(秒)</label><input type="number" class="time" min="5" max="120"></div>
+    <div class="two narrow-right">
+      <div><label>正解発表のひとこと</label><input type="text" class="note" maxlength="200"></div>
+      <div><label>制限時間(秒)</label><input type="number" inputmode="numeric" class="time" min="5" max="120"></div>
+    </div>
+    <div class="qactions">
+      <button class="ghost up" aria-label="上へ移動">↑ 上へ</button>
+      <button class="ghost down" aria-label="下へ移動">↓ 下へ</button>
+      <button class="danger del">🗑 削除</button>
     </div>
   </div>
 </template>

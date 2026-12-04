@@ -16,14 +16,14 @@
     <div class="card">
       <h2>1. 下のプロンプトをコピーして ChatGPT に貼る</h2>
       <p class="small muted">いつも使っている ChatGPT に貼ると、メモリ（記憶）をもとに「あなたに関するクイズ」の候補を作ってくれます。メモリ機能がオフでも、質問に答えればOKです。</p>
-      <div class="row"><button class="primary" id="copyPrompt">プロンプトをコピー</button><a href="https://chatgpt.com/" target="_blank" rel="noopener"><button class="ghost">ChatGPT を開く</button></a></div>
+      <div class="btngrid"><button class="primary" id="copyPrompt">① コピー</button><a href="https://chatgpt.com/" target="_blank" rel="noopener" class="btnlink">② ChatGPTへ</a></div>
       <details style="margin-top:10px"><summary class="small muted">プロンプトの中身を見る</summary><pre class="prompt" id="prompt"></pre></details>
     </div>
 
     <div class="card">
       <h2>2. ChatGPT の回答をまるごと貼り付ける</h2>
       <textarea id="paste" placeholder="ここに貼り付け"></textarea>
-      <div class="row" style="margin-top:8px"><button class="primary" id="parse">読み込む</button> <button class="ghost" id="manual">自分で1問書く</button></div>
+      <div class="btngrid" style="margin-top:8px"><button class="primary" id="parse">読み込む</button><button class="ghost" id="manual">自分で1問書く</button></div>
       <p class="err" id="parseErr"></p>
     </div>
 
@@ -35,9 +35,9 @@
         <input id="name" type="text" maxlength="30" placeholder="例：たかはし">
       </div>
       <div id="items"></div>
-      <div class="card">
-        <div class="row"><button class="primary" id="send">チェックした問題を送信</button></div>
+      <div class="sendbar">
         <p class="err" id="sendErr"></p>
+        <button class="primary" id="send" style="width:100%">✉ チェックした問題を送信</button>
       </div>
     </div>
 
@@ -51,14 +51,14 @@
 
 <template id="itemTpl">
   <div class="card">
-    <label class="row" style="color:var(--text);margin:0"><input type="checkbox" class="use" checked> <b>この問題を送る</b> <span class="badge warn check hidden">要確認：事実か確かめて</span></label>
+    <label class="check" style="margin-top:0"><input type="checkbox" class="use" checked><span><b>この問題を送る</b> <span class="badge warn needcheck hidden">要確認：事実か確かめて</span></span></label>
     <label>問題文</label>
-    <textarea class="text" rows="2" maxlength="200" style="min-height:60px"></textarea>
+    <textarea class="text autogrow" rows="2" maxlength="200"></textarea>
     <div class="choices"></div>
     <label>正解発表のひとこと</label>
     <input type="text" class="note" maxlength="200">
     <label>写真（任意）<span class="idea muted"></span></label>
-    <input type="file" accept="image/*" class="file">
+    <label class="filebtn"><input type="file" accept="image/*" class="file">📷 写真を選ぶ</label>
     <img class="thumb hidden">
   </div>
 </template>
@@ -75,7 +75,7 @@ function renderItems() {
     const el = $('#itemTpl').content.firstElementChild.cloneNode(true);
     $('.use', el).checked = q.use !== false;
     $('.use', el).onchange = (e) => { q.use = e.target.checked; el.style.opacity = q.use ? 1 : .5; };
-    if (q.needsCheck) $('.check', el).classList.remove('hidden');
+    if (q.needsCheck) $('.needcheck', el).classList.remove('hidden');
     $('.text', el).value = q.text;
     $('.text', el).oninput = (e) => (q.text = e.target.value);
     $('.note', el).value = q.note;
@@ -85,8 +85,8 @@ function renderItems() {
     q.choices.forEach((c, ci) => {
       const row = document.createElement('div');
       row.className = `choice-input c${ci}`;
-      row.innerHTML = `<input type="radio" name="${name}" ${q.answer === ci ? 'checked' : ''} aria-label="正解"><span class="sym">${SYMBOLS[ci]}</span><input type="text" maxlength="60" placeholder="選択肢">`;
-      const t = row.querySelector('input[type=text]');
+      row.innerHTML = `<input type="radio" name="${name}" ${q.answer === ci ? 'checked' : ''} aria-label="正解"><span class="sym">${SYMBOLS[ci]}</span><textarea class="autogrow" rows="1" maxlength="60" placeholder="選択肢"></textarea>`;
+      const t = row.querySelector('textarea');
       t.value = c;
       t.oninput = () => (q.choices[ci] = t.value);
       row.querySelector('input[type=radio]').onchange = () => (q.answer = ci);
@@ -108,6 +108,7 @@ function renderItems() {
     };
     box.appendChild(el);
   });
+  autoGrowAll(box);
   $('#step3').classList.remove('hidden');
 }
 

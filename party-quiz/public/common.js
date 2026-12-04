@@ -162,3 +162,14 @@ function parseQuestions(text) {
 // チームの色（回答の4色と混同しないように別系統の色を使う）
 const TEAM_COLORS = ['#b37bff', '#ff8a3d', '#22c7d6', '#ff6fb5', '#a6e05a', '#e9e9e9', '#7c95ff', '#d1a171'];
 const teamColor = (i) => TEAM_COLORS[i % TEAM_COLORS.length];
+
+// テキスト欄を中身に合わせて自動で伸ばす（スマホで長い選択肢が切れないように）
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 2 + 'px';
+}
+function autoGrowAll(root = document) {
+  requestAnimationFrame(() => $$('textarea.autogrow', root).forEach(autoGrow));
+}
+document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('textarea.autogrow')) autoGrow(e.target); });
+window.addEventListener('resize', () => autoGrowAll());

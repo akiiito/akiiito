@@ -73,3 +73,57 @@ pre.prompt { white-space: pre-wrap; background: #0e1430; border: 1px solid var(-
   .card { padding: 14px; }
   h1 { font-size: 22px; }
 }
+
+/* ================================================================ スマホで操作しやすく */
+button, .btnlink, .filebtn { min-height: 44px; }
+.btnlink { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; border-radius: 10px; padding: 10px 16px; font-weight: 700;
+  background: transparent; border: 1px solid var(--line); color: var(--text); }
+.btnlink.primary { background: var(--accent); color: #1a1400; border-color: var(--accent); }
+.btngrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.btngrid .wide { grid-column: 1 / -1; font-size: 17px; }
+.filebtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 10px 16px; border-radius: 10px; border: 1px dashed var(--line);
+  color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
+.filebtn input { display: none; }
+label.check { display: flex; align-items: flex-start; gap: 10px; color: var(--text); font-size: 15px; margin: 12px 0 0; cursor: pointer; line-height: 1.5; }
+label.check input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--accent); }
+label.check small { display: block; font-size: 12px; }
+label.check.inline { margin: 0 0 0 auto; align-items: center; font-size: 14px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two.narrow-right { grid-template-columns: 1fr 110px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.hosthead { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+.hosthead .qr { width: 110px; flex: none; }
+.bigcode { font-size: 30px; letter-spacing: .12em; color: var(--accent); }
+.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; margin: 6px 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tabs button { padding: 8px 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-card .qhead { justify-content: flex-start; gap: 10px; }
+.q-card .num { font-size: 20px; }
+.qactions { display: flex; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.qactions button { flex: 1; padding: 8px; }
+.imgrow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.choice-input textarea { min-height: 42px; resize: none; overflow: hidden; background: #0b1020cc; line-height: 1.4; padding: 9px 10px; }
+textarea.autogrow { min-height: 44px; resize: none; overflow: hidden; }
+.choice-input input[type=radio] { width: 26px; height: 26px; flex: none; }
+.slot { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 12px; }
+.slot .btngrid { margin-top: 6px; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+.fab { position: fixed; right: max(16px, calc(50vw - 424px)); bottom: calc(16px + env(safe-area-inset-bottom)); display: block; padding: 14px 22px; border-radius: 999px; box-shadow: 0 6px 20px #000a; z-index: 4; font-size: 16px; }
+.sendbar { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%); padding: 18px 0 12px; z-index: 4; }
+.sendbar .err { margin: 0 0 6px; }
+details summary { cursor: pointer; padding: 8px 0; }
+@media (max-width: 600px) {
+  .wrap { padding: 12px 12px 60px; }
+  .card { padding: 14px; margin: 10px 0; }
+  .tabs button { font-size: 13px; padding: 8px 2px; }
+  .hosthead .qr { width: 92px; }
+  .bigcode { font-size: 26px; }
+  .two { grid-template-columns: 1fr; gap: 0; }
+  .two.narrow-right { grid-template-columns: 1fr 96px; gap: 8px; }
+  .sub-item .row { flex-direction: column; align-items: stretch; }
+  .sub-item .add { width: 100%; }
+  input[type=text], input[type=number], textarea, select { font-size: 16px; } /* iPhoneで勝手にズームしないように */
+}
+@media (max-width: 600px) {
+  .btngrid button, .btngrid .btnlink, .btngrid .filebtn { font-size: 14px; padding: 10px 8px; }
+  .btngrid .wide { font-size: 17px; }
+}
+#qList { padding-bottom: 70px; }

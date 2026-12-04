@@ -41,6 +41,7 @@ function renderQuestions() {
     list.innerHTML = '<div class="card muted">まだ問題がありません。「＋ 問題を追加」か「ChatGPTで作る」から追加しましょう。</div>';
   }
   ev.questions.forEach((q, i) => list.appendChild(questionCard(q, i)));
+  autoGrowAll(list);
 }
 
 function questionCard(q, i) {
@@ -64,8 +65,8 @@ function questionCard(q, i) {
     const row = document.createElement('div');
     row.className = `choice-input c${ci}`;
     row.innerHTML = `<input type="radio" name="${name}" ${q.answer === ci ? 'checked' : ''} aria-label="${COLOR_NAMES[ci]}を正解にする">
-      <span class="sym">${SYMBOLS[ci]}</span><input type="text" maxlength="60" placeholder="${COLOR_NAMES[ci]}の選択肢">`;
-    const t = row.querySelector('input[type=text]');
+      <span class="sym">${SYMBOLS[ci]}</span><textarea class="autogrow" rows="1" maxlength="60" placeholder="${COLOR_NAMES[ci]}の選択肢"></textarea>`;
+    const t = row.querySelector('textarea');
     t.value = c;
     t.oninput = () => { q.choices[ci] = t.value; scheduleSave(); };
     row.querySelector('input[type=radio]').onchange = () => { q.answer = ci; scheduleSave(); };
@@ -76,6 +77,7 @@ function questionCard(q, i) {
   const showImg = () => {
     thumb.classList.toggle('hidden', !q.image);
     rm.classList.toggle('hidden', !q.image);
+    $('.imglabel', el).textContent = q.image ? '画像を変更' : '画像を追加';
     if (q.image) thumb.src = q.image;
   };
   showImg();
@@ -159,6 +161,8 @@ async function init() {
   $('#qr').src = `/api/events/${eventId}/qr.svg`;
   $('#screenLink').href = `/screen?e=${eventId}#k=${hostKey}`;
   $('#testLink').href = `/screen?e=${eventId}#k=${hostKey}&bots=8`;
+  $('#remoteLink').href = `/screen?e=${eventId}&mode=remote#k=${hostKey}`;
+  $('#remoteLink').onclick = () => toast('スクリーンはPCで開き、このスマホで進行を操作できます');
   $('#testLink').onclick = () => toast('ボット8人が参加したテスト画面を開きます。自分のスマホで参加して一緒に遊べます');
   $('#title').value = ev.title;
   $('#title').oninput = (e) => { ev.title = e.target.value; scheduleSave(); };
@@ -211,12 +215,14 @@ ${submitUrl()}`);
   const renderSlots = () => {
     Sound.setCustom(s.sounds);
     $('#soundSlots').innerHTML = Object.entries(SLOT_LABELS).map(([k, label]) => `
-      <div class="row" style="margin:10px 0;border-top:1px dashed var(--line);padding-top:10px">
-        <span class="grow"><b>${label}</b><br><span class="muted small">${s.sounds[k] ? '🎵 アップロードした音源' : '内蔵BGM（オリジナル）'}</span></span>
-        <button class="ghost" data-play="${k}">▶ 試聴</button>
-        <label class="ghost" style="margin:0"><input type="file" accept="audio/*" class="hidden" data-up="${k}"><span class="badge" style="padding:10px 12px;cursor:pointer">差し替え</span></label>
-        ${s.sounds[k] ? `<button class="danger" data-rm="${k}">内蔵に戻す</button>` : ''}
-      </div>`).join('') + `<div class="row" style="margin-top:8px"><button class="ghost" id="sfxTest">効果音を試す</button><button class="ghost" id="stopSound">■ 停止</button></div>`;
+      <div class="slot">
+        <div><b>${label}</b> <span class="muted small">${s.sounds[k] ? '🎵 アップロードした音源' : '内蔵BGM（オリジナル）'}</span></div>
+        <div class="btngrid">
+          <button class="ghost" data-play="${k}">▶ 試聴</button>
+          <label class="filebtn"><input type="file" accept="audio/*" data-up="${k}">差し替え</label>
+          ${s.sounds[k] ? `<button class="danger" data-rm="${k}">内蔵に戻す</button>` : ''}
+        </div>
+      </div>`).join('') + `<div class="btngrid" style="margin-top:12px"><button class="ghost" id="sfxTest">🔔 効果音を試す</button><button class="ghost" id="stopSound">■ 停止</button></div>`;
     $$('[data-play]').forEach((b) => b.onclick = () => { Sound.unlock(); Sound.preview(b.dataset.play, 8000); });
     $$('[data-rm]').forEach((b) => b.onclick = () => { s.sounds[b.dataset.rm] = ''; renderSlots(); scheduleSave(); });
     $$('[data-up]').forEach((inp) => inp.onchange = async () => {

@@ -298,7 +298,7 @@ app.get('/api/events/:id/qr.svg', requireEvent, wrap(async (req, res) => {
   res.type('image/svg+xml').send(svg);
 }));
 
-app.get('/healthz', (req, res) => res.send(`ok (${store.kind}) v4`));
+app.get('/healthz', (req, res) => res.send(`ok (${store.kind}) v5`));
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'サーバーエラーが発生しました' });
