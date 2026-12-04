@@ -443,7 +443,7 @@ def CK(t):
     if t < NARI:
         u = ramp(t, CRASH + 0.3, NARI - CRASH); return V((0.75, -1.15, 0.95)).lerp(V((0.72, -1.2, 0.95)), u), nh, 26
     if t < MODOTTA:
-        return V((2.2, 0.35, 1.6)), V((2.0, -2.35, 1.25)), 20
+        return V((1.1, 0.4, 1.75)), V((2.0, -2.35, 1.2)), 18          # レイの頭が真ん中をふさがないよう左寄りから
     if t < HOSHII:
         u = ramp(t, MODOTTA, HOSHII - MODOTTA); return V((1.5, -1.45, 1.5)).lerp(V((1.5, -1.52, 1.5)), u), sh, 30
     if t < UPPER:
