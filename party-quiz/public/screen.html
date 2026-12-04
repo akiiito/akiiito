@@ -93,9 +93,11 @@
   #soundGate div { background: var(--accent); color: #1a1400; font-weight: 900; font-size: 2.2vw; padding: 1em 2em; border-radius: 1em; box-shadow: 0 1vw 4vw #000; }
 
   /* controls */
-  #ctrl { position: fixed; right: 1vw; bottom: 1vh; display: flex; gap: 6px; opacity: .15; transition: opacity .2s; z-index: 10; flex-wrap: wrap; justify-content: flex-end; max-width: 70vw; }
+  #ctrl { position: fixed; right: 1vw; bottom: 1vh; display: flex; gap: 6px; opacity: .15; transition: opacity .2s; z-index: 10; flex-wrap: wrap; justify-content: flex-end; max-width: 55vw; }
   #ctrl:hover, #ctrl:focus-within { opacity: 1; }
   #ctrl button { font-size: 14px; padding: 8px 12px; }
+  .endmenu { position: fixed; left: 1.5vw; bottom: 1vh; z-index: 11; display: flex; gap: .8vw; animation: slidein .6s both; }
+  .endmenu button { font-size: 1.2vw; padding: .6em 1.2em; }
   #login { position: fixed; inset: 0; display: grid; place-items: center; }
 </style>
 </head>
@@ -108,6 +110,7 @@
   <button id="btnFinal">最終結果へ</button>
   <button id="btnReset" class="danger">最初から</button>
   <button id="btnFs">全画面</button>
+  <button id="btnHome">🏠 幹事ページ</button>
   <button id="btnBots">🤖 ボット追加</button>
   <button id="btnBotsRm" class="hidden">🤖 ボット削除</button>
   <button id="btnSound">🔊</button>
@@ -122,6 +125,7 @@
 const eventId = (qs.get('e') || '').toUpperCase();
 const hashParams = new URLSearchParams(location.hash.slice(1));
 const hostKey = hashParams.get('k') || '';
+const hostUrl = `/host?e=${eventId}#k=${hostKey}`;
 let autoBots = Number(hashParams.get('bots')) || 0; // 幹事ページの「ボットでテスト」から来たとき
 const stage = $('#stage');
 const socket = io();
@@ -352,7 +356,15 @@ function renderRanking() {
     <div class="rankwrap ${teams.length ? 'has-team' : ''}">${teamHtml}
     <ol>${list.map((p, i) => `<li class="top${p.rank}" style="animation-delay:${final ? (n - i) * .35 : i * .08}s">
       <span class="r">${p.rank}位</span><span>${s.teamMode && p.team != null ? `<i class="tdot" style="--tc:${teamColor(p.team)}"></i>` : ''}${esc(p.name)}</span><span class="d">${!final && p.delta ? '+' + p.delta : ''}</span><span>${p.score}点</span></li>`).join('')}</ol></div>
-    ${!n ? '<p class="muted">参加者がいません</p>' : ''}</div>`;
+    ${!n ? '<p class="muted">参加者がいません</p>' : ''}
+    ${final ? `<div class="endmenu" style="animation-delay:${teamDelay + (teams.length + 2) * .3}s">
+      <button class="ghost" data-end="again">🔁 もう一度遊ぶ</button>
+      <button class="primary" data-end="host">🏠 幹事ページへ戻る</button>
+      <button class="ghost" data-end="top">トップへ</button></div>` : ''}</div>`;
+  $$('[data-end]').forEach((b) => b.onclick = () => {
+    if (b.dataset.end === 'again') { if (confirm('スコアをリセットして、同じ問題でもう一度遊びますか？')) act('reset'); }
+    else location.href = b.dataset.end === 'host' ? hostUrl : '/';
+  });
   if (teams.length) setTimeout(() => $$('.tfill').forEach((f) => (f.style.width = f.dataset.w + '%')), (teamDelay + .4) * 1000);
 }
 
@@ -366,6 +378,7 @@ function updateNextLabel() {
 // ---------------------------------------------------------------- controls
 $('#next').onclick = () => act('advance');
 $('#btnRank').onclick = () => act('ranking');
+$('#btnHome').onclick = () => { if (!state || state.phase === 'lobby' || state.phase === 'final' || confirm('進行中のゲームから幹事ページに戻りますか？（ゲームはそのまま残ります）')) location.href = hostUrl; };
 $('#btnTeams').onclick = () => { if (confirm('全員のチームをランダムに振り分け直しますか？')) act('shuffleTeams'); };
 $('#btnFinal').onclick = () => { if (confirm('最終結果を表示しますか？（残りの問題はスキップされます）')) act('final'); };
 $('#btnReset').onclick = () => { if (confirm('スコアをリセットして最初からやり直しますか？')) act('reset'); };

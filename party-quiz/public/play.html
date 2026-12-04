@@ -216,8 +216,16 @@ function render() {
   if (s.phase === 'final') {
     const medal = ['', '🥇', '🥈', '🥉'][s.me.rank] || '🎉';
     const teamWin = team && team.rank === 1 ? `<div class="big" style="margin-top:8px">🏆 ${teamTag(team)} 優勝！</div>` : '';
-    main.innerHTML = `<div class="center"><div><div class="muted">最終結果</div><div style="font-size:60px">${medal}</div><div class="result">${s.me.rank}<span style="font-size:24px">位</span></div><div class="big">${s.me.score}点</div><p class="muted">${s.me.players}人中　おつかれさまでした！</p>${teamWin}${teamRank}</div></div>`;
+    main.innerHTML = `<div class="center"><div><div class="muted">最終結果</div><div style="font-size:60px">${medal}</div><div class="result">${s.me.rank}<span style="font-size:24px">位</span></div><div class="big">${s.me.score}点</div><p class="muted">${s.me.players}人中　おつかれさまでした！</p>${teamWin}${teamRank}
+      <button class="primary" id="goTop" style="margin-top:20px;padding:14px 28px;font-size:17px">🏠 トップへ戻る</button></div></div>`;
+    $('#goTop').onclick = leaveToTop;
   }
+}
+
+// 大会から抜けてトップページへ（同じ大会にはコード入力で入り直せる）
+function leaveToTop() {
+  socket.disconnect();
+  location.href = '/';
 }
 
 function answer(i, btn) {
