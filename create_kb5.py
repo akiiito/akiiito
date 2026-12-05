@@ -442,7 +442,7 @@ def CK(t):
     if t < LUNGE: return V((3.6, -0.55, 2.2)), V((0.4, -0.55, 2.1)), 12
     if t < HIT + 0.5: return V((0.05, 1.85, 1.75)), V((0.45, -0.9, 1.95)), 15
     if t < POINT: return CU(hh, Y_, 0.85, 0.12, -0.02, 26)
-    if t < KO: return CU(rh, rd, 1.15, -0.18, -0.12, 24)
+    if t < KO: c_ = CU(rh, rd, 1.35, 0.0, -0.2, 26); return c_[0], rh + V((0, 0, -0.26)), 26
     if t < KO + 0.8: return V((3.0, -2.5, 1.3)), V((0.4, -2.5, 0.9)), 12
     if t < KEIHI: return V((0.85, -3.25, 1.25)), hh, 22
     if t < OROSHITE: return CU(rh, rd, 0.95, -0.1, 0.02, 30)
