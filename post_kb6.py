@@ -65,7 +65,7 @@ def process(name):
         sh = int(10 * imp)
         if sh > 0:
             r = np.roll(a[..., 0], sh, 1); b = np.roll(a[..., 2], -sh, 1); a = np.stack([r, a[..., 1], b], -1)
-        a = a + imp * 0.25
+        a = a + imp * 0.08
     if VIG is None:
         yy, xx = np.mgrid[0:H, 0:W]; d2 = ((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.75)) ** 2
         VIG = (1 - 0.18 * np.clip(d2, 0, 1))[..., None].astype(np.float32)

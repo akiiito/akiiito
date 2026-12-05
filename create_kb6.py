@@ -555,7 +555,7 @@ def CK(t):
     if t < MACHIGAE: return V((2.05, -1.35, 1.2)), V((0.95, -1.55, 1.05)), 17, "reasm"
     if t < PUNCH:
         h = root_mat(t) @ V((0, 0, 1.6)); return h + V((0.1, 0.75, 0.02)), h, 28, "machigae"
-    if t < BAG: return V((2.1, -0.6, 1.25)), V((1.05, -0.55, 1.15)), 15, "punch"
+    if t < BAG: return V((3.55, -0.55, 1.35)), V((1.05, -0.6, 1.1)), 16, "punch"
     if t < FUKURO: return V((1.85, -0.35, 1.05)), RF + V((-0.1, -0.2, 0.9)), 20, "bag"
     if t < BOWL: c = CU(rei_head(t), flat(RF, JF), 1.05, 0.15, -0.12, 26); return c[0], c[1] + V((0, 0, -0.12)), c[2], "fukuro"
     if t < SCAN:
