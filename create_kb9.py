@@ -165,7 +165,7 @@ eyes(g_, 1.45, 0.108, (1.0, 0.85, 0.2), name="kyubi_eye"); SIL["kyubi"] = g_
 SCALE = {"boss": 1.3, "oni": 1.25, "tengu": 1.0, "kyubi": 1.0}
 for k, r_ in SIL.items():
     p = LR["SLOTS"][k]; r_.location = p; r_.scale = (SCALE[k],) * 3
-    r_.rotation_euler = (0, 0, {"oni": -0.35, "tengu": -0.15, "kyubi": 0.35, "boss": 0.0}[k])
+    r_.rotation_euler = (0, 0, math.pi + {"oni": -0.35, "tengu": -0.15, "kyubi": 0.35, "boss": 0.0}[k])
 
 # ================================================================ 小物
 # おでん鍋（カウンター）：上が氷でふさがっている
@@ -447,14 +447,14 @@ def place_steam(t, cp):
             s_ = (0.05 + 0.16 * ph * (1.6 if spread > 0.3 else 1)) * math.sin(math.pi * ph) ** 0.5; o.scale = (s_, s_, 1); o.hide_render = False; billboard(o, cp)
     for o in STEAMS[k:]: o.hide_render = True
 
-SKY6 = bpy.data.objects["sky"]
+SKY6 = bpy.data.objects["sky"]; SKY9 = bpy.data.objects["s_sky"]
 def place(t_in):
     t = remap(t_in); tc = twos(t)
     cp, look, lens, shot = CK(t)
     cp = cp + shake(t_in)
     aim(cam, cp, look, V((0, 1, 0)) if shot in TOPDOWN else None); cam.data.lens = lens
     w = where(t)
-    SKY6.hide_render = w != "store"
+    SKY6.hide_render = w != "store"; SKY9.hide_render = w != "snow"
     for o, p0, d in DOORS: o.location = p0 + V((0.85 * d * door_open(t), 0, 1.15))
     if STAGE == "light":
         for o in STORE_L: o.hide_render = w != "store"
@@ -564,7 +564,7 @@ for f in frames:
     if os.environ.get("RAYDBG"):
         from bpy_extras.object_utils import world_to_camera_view
         dg = bpy.context.evaluated_depsgraph_get(); fr = cam.data.view_frame(scene=sc); M = cam.matrix_world
-        for (u, v) in ((0.1, 0.5), (0.1, 0.8), (0.5, 0.5), (0.9, 0.5), (0.5, 0.9), (0.3, 0.3)):
+        for (u, v) in ((0.1, 0.1), (0.3, 0.15), (0.5, 0.1), (0.9, 0.5), (0.5, 0.9), (0.3, 0.3)):
             # frame corners: 0 tr,1 br,2 bl,3 tl
             a = fr[2].lerp(fr[1], u); b = fr[3].lerp(fr[0], u); q = M @ a.lerp(b, v)
             d = (q - M.translation).normalized()

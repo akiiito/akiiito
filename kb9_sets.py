@@ -51,11 +51,11 @@ def snow(A):
 
 def lair(A):
     R = {}; before = set(bpy.data.objects)
-    fl = ST.cmat("l_floor", (0.07, 0.05, 0.09), shade=(0.03, 0.02, 0.05), gloss=0.7, gpos=0.5, rim=0.0)
+    fl = ST.cmat("l_floor", (0.09, 0.05, 0.1), shade=(0.04, 0.02, 0.05), gloss=0.0, rim=0.0)
     ST.uvplane("l_floor", O3.x - 8, O3.x + 8, O3.y - 8, O3.y + 4, 0.0, fl, 1.0)
-    wl = ST.cmat("l_wall", (0.16, 0.08, 0.14), shade=(0.07, 0.03, 0.07), rim=0.0)
+    wl = ST.cmat("l_wall", (0.42, 0.14, 0.3), shade=(0.2, 0.06, 0.16), rim=0.0)
     ST.wplane("l_wall", (O3.x + 8, O3.y + 3.2), (O3.x - 8, O3.y + 3.2), 0.0, 6.0, wl)
-    for k in range(-3, 4):                                              # 柱
+    for k in (-3, -2, -1, 1, 2, 3):                                     # 柱（まん中は紋章）
         ST.bx("l_pillar", O3 + V((k * 1.6, 3.0, 3.0)), (0.35, 0.35, 6.0), ST.cmat("l_pil", (0.12, 0.06, 0.1), gloss=0.3))
     emb = ST.etex("l_emb", A("kb9_emblem.png"), 2.0)
     bpy.ops.mesh.primitive_plane_add(size=1, location=O3 + V((0, 3.1, 3.1)), rotation=(math.pi / 2, 0, 0)); o = bpy.context.object
