@@ -2,7 +2,7 @@
 make_reel_kb10.py ― 『深夜2時のコンビニ ―異形接客マニュアル―』第10話 出張編「飛んでいく肉まん」（四天王・天狗）
   1) --voice で声（kb10_voice.npy / kb10_lines.json）
   2) create_kb10.py → post_kb6.py --src frames_KB10 --dst frames_KB10_post（アニメ用の仕上げ：ブルーム＋輪郭のシャープ）で絵
-  3) 引数なしで 絵＋声＋効果音＋BGM＋格ゲーUI＋字幕 → kb_ep9.mp4（--ui なら音と字幕だけ）
+  3) 引数なしで 絵＋声＋効果音＋BGM＋格ゲーUI＋字幕 → kb_ep10.mp4（--ui なら音と字幕だけ）
   とんでも物理が起きるたびに「当店の物理法則」の札を出す（第9話は 其の六）
 """
 import os, sys, json, subprocess, wave, math
@@ -165,9 +165,9 @@ def build_ui(path):
     NOTE(360, 1200, "※新人、帰還", RAKKA + 0.8, ORG, 40)
     # ---- 組織図（絵は kb10_org.png を ffmpeg で重ねる）：天狗に撃破のハンコ
     st0 = ORG + 0.7
-    E(st0, LAIR - 0.3, "count", r"{\an5\pos(273,723)\fs66\c&H2828E6&\bord0\frz15\fscx260\fscy260\t(0,120,\fscx100\fscy100)\fad(0,200)}撃破", 16)
+    E(st0, LAIR - 0.3, "count", r"{\an5\pos(273,723)\fs66\c&HFFFFFF&\bord5\3c&H18104A&\frz15\fscx260\fscy260\t(0,120,\fscx100\fscy100)\fad(0,200)}撃破", 16)
     S(st0, LAIR - 0.3, "m 0 -62 b 34 -62 62 -34 62 0 b 62 34 34 62 0 62 b -34 62 -62 34 -62 0 b -62 -34 -34 -62 0 -62 m 0 -54 b -30 -54 -54 -30 -54 0 b -54 30 -30 54 0 54 b 30 54 54 30 54 0 b 54 -30 30 -54 0 -54",
-      "&H2828E6&", "&H00&", 16, r"\an7\pos(273,723)\fscx260\fscy260\t(0,120,\fscx100\fscy100)\fad(0,200)")
+      "&HFFFFFF&", "&H00&", 16, r"\an7\bord4\3c&H18104A&\pos(273,723)\fscx260\fscy260\t(0,120,\fscx100\fscy100)\fad(0,200)")
     NOTE(360, 1200, "※のこる四天王、あと2人", ORG + 1.2, LAIR - 0.15, 38)
     # ---- アジト
     SFXT(360, 420, 140, "&HFFFFFF&", "ピシッ", BOSS2 + 0.1, 0.5, -6)
@@ -362,7 +362,7 @@ def render_mp4():
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
     ass = os.path.join(HERE, "kb10_ui.ass"); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
-    mp4 = os.path.join(HERE, "kb_ep9.mp4")
+    mp4 = os.path.join(HERE, "kb_ep10.mp4")
     em = []
     for nm, ch in zip("abc", VOTE_EMOJI):
         pth = os.path.join(HERE, "kb10_%s.png" % nm); em.append(pth)
