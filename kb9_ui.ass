@@ -932,7 +932,7 @@ Dialogue: 13,0:00:18.40,0:00:19.55,count,,0,0,0,,{\an4\move(-300,375,30,375,0,12
 Dialogue: 12,0:00:21.40,0:00:22.95,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H40&\bord0\shad0\move(-560,0,0,0,0,120)\fad(0,150)}m 30 300 l 590 300 l 560 410 l 0 410{\p0}
 Dialogue: 13,0:00:21.40,0:00:22.95,count,,0,0,0,,{\an4\move(-300,325,30,325,0,120)\fs30\c&HFFFFFF&\3c&H000000&\bord3\i1\fad(0,150)}必殺
 Dialogue: 13,0:00:21.40,0:00:22.95,count,,0,0,0,,{\an4\move(-300,375,30,375,0,120)\fs60\c&H40A0FF&\3c&H000000&\bord6\i1\fad(0,150)}おでん、熱々です
-Dialogue: 18,0:00:16.35,0:00:17.15,count,,0,0,0,,{\an5\pos(360,640)\fs124\c&HFFFFFF&\3c&H603010&\bord8\frz-6\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(650,800,\alpha&HFF&)\i1}ビュオオオ
+Dialogue: 18,0:00:16.65,0:00:17.25,count,,0,0,0,,{\an5\pos(360,860)\fs124\c&HFFFFFF&\3c&H603010&\bord8\frz-6\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(450,600,\alpha&HFF&)\i1}ビュオオオ
 Dialogue: 18,0:00:16.90,0:00:17.70,count,,0,0,0,,{\an5\pos(380,600)\fs155\c&HFFF0C0&\3c&H804010&\bord8\frz8\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(650,800,\alpha&HFF&)\i1}カチーン
 Dialogue: 15,0:00:17.30,0:00:18.40,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 188 1166 l 532 1166 l 532 1234 l 188 1234{\p0}
 Dialogue: 16,0:00:17.30,0:00:18.40,count,,0,0,0,,{\an5\pos(360,1200)\fs40\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※新人が、凍った

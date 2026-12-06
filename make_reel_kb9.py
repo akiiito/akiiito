@@ -148,7 +148,7 @@ def build_ui(path):
     move(FUBUKI, FREEZE + 0.6, "異形の技", "ふぶき", "&HFFE0A0&", True)
     move(ATATAME, CHIN - 0.05, "技①", "温めますか？", "&H30D0FF&")
     move(HISSATSU, MELT - 0.05, "必殺", "おでん、熱々です", "&H40A0FF&")
-    SFXT(360, 640, 140, "&HFFFFFF&", "ビュオオオ", FUBUKI + 0.15, 0.8, -6, "&H603010&")
+    SFXT(360, 860, 140, "&HFFFFFF&", "ビュオオオ", FUBUKI + 0.45, 0.6, -6, "&H603010&")
     SFXT(380, 600, 170, "&HFFF0C0&", "カチーン", FREEZE, 0.8, 8, "&H804010&")
     NOTE(360, 1200, "※新人が、凍った", FREEZE + 0.4, ATATAME, 40)
     LAW("六", "温めますか、で何でも温まる", ATATAME + 0.3, HISSATSU - 0.05)
