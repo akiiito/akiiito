@@ -118,7 +118,6 @@ BUN_M = ST.cmat("bun13", (0.98, 0.96, 0.9), rim=0.3)
 BUN = usph("nikuman", (0, 0, 0), 0.075, (1.0, 1.0, 0.78), BUN_M, 16)
 ST.bx("clockbox", (1.35, 4.37, 2.5), (0.56, 0.1, 0.25), ST.cmat("clockbody", (0.08, 0.08, 0.09)), 0.01)
 CLOCK, CLOCK_TEX = decal_plane("clockface", A("kb13_clock_258.png"))
-CLOCK.matrix_world = Matrix.Translation(V((1.35, 4.315, 2.5))) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Rotation(math.pi, 4, "Y") @ Matrix.Diagonal((0.5, 0.195, 1, 1))
 CLOCK_IMG = {k: bpy.data.images.load(A("kb13_clock_%s.png" % k), check_existing=True) for k in ("258", "259", "300", "200")}
 
 # ================================================================ ライト
@@ -166,6 +165,7 @@ def lw(o):
     if n.startswith(("shelfitems", "bottles", "cigs", "gtag", "grail")): return 0.0025
     return 0.006
 AN.apply(STAGE, LINE_OBJS, by_name=lw)
+def set_img(o, img): face_node(o.data.materials[0]).image = img
 def face_node(m): return [n for n in m.node_tree.nodes if n.type == "TEX_IMAGE"][0]
 def set_face(m, path):
     try: face_node(m).image = bpy.data.images.load(path, check_existing=True)
@@ -215,8 +215,8 @@ def boss_state(t):
         u = (t - SHIN2 + 0.3); a = 0.9 * math.sin(3.4 * u); d = (Matrix.Rotation(a, 3, "Z") @ D_BOSS).normalized()
         p = p + V((0.25 * math.sin(2.0 * u), 0, 0.04 * abs(math.sin(14 * u))))
     if NIKUMAN - 0.1 <= t < ATATAME: d = flat(BOSS0, STEAM).lerp(D_BOSS, 0.4).normalized()
-    if t >= SHIKKOU + 0.3 and t < MATA:                                # 失効 → すわりこむ
-        k = ramp(t, SHIKKOU + 0.3, 0.35); lift = SIT * k; stoop = lerp(stoop, math.radians(4), k)
+    if t >= SHIKKOU + 1.15 and t < MATA:                                # 失効 → すわりこむ
+        k = ramp(t, SHIKKOU + 1.15, 0.35); lift = SIT * k; stoop = lerp(stoop, math.radians(4), k)
     if MATA <= t:                                                      # 立ちあがって、出ていく
         up = ramp(t, MATA, 0.5); lift = SIT * (1 - up)
         u = clamp((t - MATA - 0.6) / (CLOCK2 - MATA - 0.6))
@@ -244,7 +244,7 @@ def plane_at(o, p, n, w, h):
     M = Matrix(((x.x, up.x, n.x, p.x), (x.y, up.y, n.y, p.y), (x.z, up.z, n.z, p.z), (0, 0, 0, 1)))
     o.matrix_world = M @ Matrix.Diagonal((w, h, 1, 1))
 CW, CH = 0.2, 0.125                                               # カード（見やすいよう実物の2倍）
-CTR_CARD = V((1.62, 2.52, 0.995))                                 # カウンターに置いたカード
+CTR_CARD = V((1.62, 2.52, 1.022))                                 # カウンターに置いたカード
 
 # ================================================================ カメラ
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); bpy.context.collection.objects.link(cam); sc.camera = cam
@@ -256,41 +256,41 @@ CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 CLOCK_P = V((1.35, 4.31, 2.5))
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
-    if t < BOSS1: return V((1.05, 3.95, 1.2)), V((1.72, 1.8, 2.05)), 18, "hook"              # レイの肩ごし、見あげる
+    if t < BOSS1: return V((2.15, 3.55, 1.1)), V((1.72, 1.8, 2.15)), 17, "hook"              # レイの肩ごし、見あげる
     if t < SHIN1:
-        c = CU(boss_head(t), -D_BOSS, 1.25, 0.1, -0.55, 22); return c[0], c[1], c[2], "boss1"
+        c = CU(boss_head(t), D_BOSS, 1.25, 0.1, -0.55, 22); return c[0], c[1], c[2], "boss1"
     if t < KAU:
         c = CU(shin_head(t), flat(SHIN0, BOSS0), 0.9, -0.12, 0.0, 28); return c[0], c[1], c[2], "shin1"
-    if t < REI1: return V((-0.4, 0.1, 0.9)), V((1.6, 2.0, 1.9)), 16, "kau"                     # 下から：店に入りきらない
+    if t < REI1: return V((3.2, 2.05, 0.8)), V((1.72, 1.85, 2.2)), 16, "kau"                     # 下から：店に入りきらない
     if t < NANI:
         c = CU(rei_head(t), NY, 1.0, 0.12, -0.02, 28); return c[0], c[1] + V((0, 0, -0.08)), c[2], "rei1"
     if t < KAYOU:
-        c = CU(boss_head(t), -D_BOSS, 1.35, -0.15, -0.65, 20); return c[0], c[1], c[2], "nani"
+        c = CU(boss_head(t), D_BOSS, 1.35, -0.15, -0.65, 20); return c[0], c[1], c[2], "nani"
     if t < NAO:
-        c = CU(boss_head(t), -D_BOSS, 1.2, 0.15, -0.45, 24); return c[0], c[1], c[2], "kayou"
+        c = CU(boss_head(t), D_BOSS, 1.2, 0.15, -0.45, 24); return c[0], c[1], c[2], "kayou"
     if t < HONJITSU:                                                                            # カードを読むレイ（肩ごしにカード）
-        h = rei_head(t); return h + V((0.32, 0.25, 0.12)), h + V((-0.05, -0.32, -0.12)), 30, "nao"
+        return REI0 + V((0.02, 0.02, 1.52)), REI0 + V((0.0, -0.33, 1.38)), 32, "nao"
     if t < HONJITSU + 1.0: return CLOCK_P + V((0.05, -0.75, -0.08)), CLOCK_P, 30, "clock258"
     if t < KYOU:
         c = CU(rei_head(t), NY, 0.95, -0.1, -0.02, 30); return c[0], c[1], c[2], "honjitsu"
     if t < SHIN2:
-        c = CU(boss_head(t), -D_BOSS, 1.0, 0.05, -0.35, 26); return c[0], c[1], c[2], "kyou"
-    if t < NIKUMAN: return V((-0.9, 0.6, 1.5)), V((1.9, 2.6, 1.55)), 15, "panic"
+        c = CU(boss_head(t), D_BOSS, 1.0, 0.05, -0.35, 26); return c[0], c[1], c[2], "kyou"
+    if t < NIKUMAN: return V((-0.4, 2.3, 1.5)), V((1.9, 2.2, 1.7)), 15, "panic"
     if t < ATATAME: return V((3.6, 1.0, 1.6)), V((2.2, 2.1, 1.7)), 18, "point"
     if t < TANOMU:
         c = CU(rei_head(t), NY, 1.05, 0.1, -0.06, 26); return c[0], c[1] + V((0, 0, -0.12)), c[2], "atatame"
     if t < SHIKKOU:
-        c = CU(boss_head(t), -D_BOSS, 1.15, -0.1, -0.45, 24); return c[0], c[1], c[2], "tanomu"
-    if t < SHIKKOU + 0.9: return CLOCK_P + V((-0.05, -0.65, -0.06)), CLOCK_P, 30, "clock300"
-    if t < SHIKKOU + 1.8: return CTR_CARD + V((0.0, -0.32, 0.36)), CTR_CARD, 30, "shikkou"
-    if t < UMAI: return V((3.2, 0.2, 1.3)), V((1.7, 1.9, 0.9)), 17, "collapse"
-    if t < CARD2: return BOSS0 + V((0.9, -0.9, 0.85)), BOSS0 + V((0, 0, 1.25)), 22, "umai"
+        c = CU(boss_head(t), D_BOSS, 1.15, -0.1, -0.45, 24); return c[0], c[1], c[2], "tanomu"
+    if t < SHIKKOU + 0.6: return CLOCK_P + V((-0.05, -0.65, -0.06)), CLOCK_P, 30, "clock300"
+    if t < SHIKKOU + 1.3: return CTR_CARD + V((0.0, -0.3, 0.32)), CTR_CARD, 30, "shikkou"
+    if t < UMAI: return V((3.2, 0.2, 1.3)), V((1.7, 1.9, 1.2)), 17, "collapse"
+    if t < CARD2: return V((2.1, 3.0, 1.95)), BOSS0 + V((0, 0, 1.6)), 24, "umai"
     if t < MATA:
         c = CU(rei_head(t), NY, 1.05, 0.12, 0.05, 24); return c[0], c[1] + V((0, 0, -0.2)), c[2], "card2"
-    if t < CLOCK2: return V((2.4, 3.6, 1.7)), V((1.5, -3.0, 1.3)), 18, "mata"
+    if t < CLOCK2: return V((1.0, 3.6, 1.8)), V((1.5, -3.0, 1.3)), 18, "mata"
     if t < TAG:                                                                                   # ゆっくり寄る：時計が戻る
         u = ramp(t, CLOCK2, TAG - CLOCK2)
-        return V((1.45, 1.3, 1.25)).lerp(V((1.45, 1.75, 1.3)), u), V((1.45, 4.3, 1.95)), 22, "clock2"
+        return V((1.45, 1.4, 1.25)).lerp(V((1.45, 1.8, 1.3)), u), V((1.45, 4.3, 1.95)), 26, "clock2"
     u = ramp(t, TAG, END - TAG)
     return V((1.5, 1.95, 1.3)).lerp(V((1.52, 2.15, 1.32)), u), V((1.48, 4.3, 1.92)), 24, "tagline"
 
@@ -322,11 +322,11 @@ def place(t_in):
     cp = cp + shake(t_in)
     aim(cam, cp, look); cam.data.lens = lens
     for o, p0, d in DOORS: o.location = p0 + V((0.85 * d * door_open(t), 0, 1.15))
-    CLOCK_TEX.image = CLOCK_IMG[clock_img(t)]
+    plane_at(CLOCK, V((1.35, 4.315, 2.5)), NY, 0.5, 0.195); set_img(CLOCK, CLOCK_IMG[clock_img(t)])
     # レイ
     rm, rpose, rvis = rei_state(tc)
     for pn, r_ in REI.items():
-        on = pn == rpose and rvis; show(r_, on)
+        on = pn == rpose and rvis and shot != "nao"; show(r_, on)
         if on: r_.matrix_world = rm
     if talking("rei", t): e = "coldtalk" if mouth("rei", t) else "cold"
     elif CARD2 + 1.3 <= t < MATA + 0.8: e = "smile"                   # 新しいカードを渡して、ほんの少しだけ
@@ -359,17 +359,17 @@ def place(t_in):
     # ポイントカード
     card_on = True
     if t < REI1 - 0.1:                                                 # 首領の手（レイへ向けて）
-        p = bm @ V((-0.11, 0.5, 1.36)); plane_at(CARD, p, -D_BOSS, CW, CH); CARD_TEX.image = CARD_IMG["front"]
+        p = bm @ V((-0.11, 0.5, 1.12)); plane_at(CARD, p, D_BOSS, CW, CH); set_img(CARD, CARD_IMG["front"])
     elif t < NAO or HONJITSU + 0.6 <= t < NIKUMAN:                     # レイが首領へ見せる
-        p = rm @ V((-0.09, 0.46, 1.28)); plane_at(CARD, p, NY, CW, CH); CARD_TEX.image = CARD_IMG["front"]
+        p = rm @ V((-0.09, 0.46, 1.28)); plane_at(CARD, p, NY, CW, CH); set_img(CARD, CARD_IMG["front"])
     elif t < HONJITSU + 0.6:                                           # レイが読む（裏の小さな字）
-        p = rm @ V((0.0, 0.33, 1.38)); plane_at(CARD, p, PY.lerp(V((0, 0, 1)), 0.2), CW, CH); CARD_TEX.image = CARD_IMG["front"]
+        p = rm @ V((0.0, 0.33, 1.38)); plane_at(CARD, p, PY.lerp(V((0, 0, 1)), 0.2), CW, CH); set_img(CARD, CARD_IMG["front"])
     elif t < CARD2 - 0.2:                                              # カウンターの上（失効スタンプ）
-        plane_at(CARD, CTR_CARD, V((0, -0.35, 1)), CW, CH); CARD_TEX.image = CARD_IMG["shikkou" if t >= SHIKKOU + 0.35 else "front"]
+        plane_at(CARD, CTR_CARD, V((0, -0.35, 1)), CW, CH); set_img(CARD, CARD_IMG["shikkou" if t >= SHIKKOU + 0.65 else "front"])
     elif t < MATA + 0.3:                                               # 新しいカード：レイが両手で
-        p = rm @ V((0.0, 0.5, 1.18)); plane_at(CARD, p, NY, CW, CH); CARD_TEX.image = CARD_IMG["new"]
+        p = rm @ V((0.0, 0.5, 1.18)); plane_at(CARD, p, NY, CW, CH); set_img(CARD, CARD_IMG["new"])
     elif bvis:                                                         # 首領が持って帰る
-        p = bm @ V((-0.08, 0.4, 1.12)); plane_at(CARD, p, -flat(V((0, 0, 0)), V((bm[0][1], bm[1][1], 0))), CW * 0.8, CH * 0.8); CARD_TEX.image = CARD_IMG["new"]
+        p = bm @ V((-0.08, 0.4, 1.12)); plane_at(CARD, p, -flat(V((0, 0, 0)), V((bm[0][1], bm[1][1], 0))), CW * 0.8, CH * 0.8); set_img(CARD, CARD_IMG["new"])
     else: card_on = False
     CARD.hide_render = not card_on
     # 肉まん
