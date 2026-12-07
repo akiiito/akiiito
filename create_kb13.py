@@ -93,7 +93,7 @@ for pn, arms in SHIN_POSES.items():
 BS = 1.65
 BOC = {"hair": (0.93, 0.93, 0.96), "skin": (0.36, 0.3, 0.42), "blazer": (0.07, 0.06, 0.08), "shirt": (0.55, 0.06, 0.08), "pants": (0.1, 0.09, 0.12), "shoe": (0.05, 0.05, 0.06)}
 BOSS_POSES = {"idle": None,
-              "thrust": {"R": ((-0.22, 0.22, 1.3), (-0.12, 0.46, 1.32))},                                   # カードを突きだす
+              "thrust": {"R": ((-0.22, 0.24, 1.24), (-0.12, 0.47, 1.16))},                                   # カードを突きだす
               "point": {"L": ((0.24, 0.2, 1.32), (0.38, 0.44, 1.38))},                                      # 肉まんを指さす
               "take": {"R": ((-0.2, 0.2, 1.15), (-0.08, 0.4, 1.12)), "L": ((0.2, 0.2, 1.15), (0.08, 0.4, 1.12))},
               "eat": {"R": ((-0.2, 0.15, 1.2), (-0.06, 0.17, 1.46))}}
@@ -256,7 +256,7 @@ CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 CLOCK_P = V((1.35, 4.31, 2.5))
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
-    if t < BOSS1: return V((2.15, 3.55, 1.1)), V((1.72, 1.8, 2.15)), 17, "hook"              # レイの肩ごし、見あげる
+    if t < BOSS1: return V((1.22, 3.5, 1.2)), V((1.78, 1.8, 2.05)), 17, "hook"              # レイの肩ごし、見あげる
     if t < SHIN1:
         c = CU(boss_head(t), D_BOSS, 1.25, 0.1, -0.55, 22); return c[0], c[1], c[2], "boss1"
     if t < KAU:
@@ -359,7 +359,7 @@ def place(t_in):
     # ポイントカード
     card_on = True
     if t < REI1 - 0.1:                                                 # 首領の手（レイへ向けて）
-        p = bm @ V((-0.11, 0.5, 1.12)); plane_at(CARD, p, D_BOSS, CW, CH); set_img(CARD, CARD_IMG["front"])
+        p = bm @ V((-0.12, 0.53, 1.12)); plane_at(CARD, p, D_BOSS, CW, CH); set_img(CARD, CARD_IMG["front"])
     elif t < NAO or HONJITSU + 0.6 <= t < NIKUMAN:                     # レイが首領へ見せる
         p = rm @ V((-0.09, 0.46, 1.28)); plane_at(CARD, p, NY, CW, CH); set_img(CARD, CARD_IMG["front"])
     elif t < HONJITSU + 0.6:                                           # レイが読む（裏の小さな字）
