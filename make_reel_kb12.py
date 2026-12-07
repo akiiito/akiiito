@@ -14,6 +14,7 @@ import s_hit as K
 import make_reel_kb11 as K11                     # 効果音の部品（bigthud・ko_bell など）を借りる
 from kb_lines import KB12 as LINES0
 from kb12_timing import *
+import kb_brand
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS, SR = 24, R.SR
@@ -252,6 +253,8 @@ def render_mp4():
     a, b = R.n_(rl[0]), R.n_(rl[1]); seg = voice[a:b].copy(); o = R.n_(sh[0])
     voice[o:o + len(seg)] += seg * 1.1
     R.MIX = np.zeros_like(voice); build_sfx()
+    tg = kb_brand.find(R.LINES)
+    if tg: R.MIX = kb_brand.tagline(R.MIX, SR, tg[0], tg[1])   # 決め台詞の音の型（シリーズ共通）
     R.MIX = voice + X.duck(R.MIX, voice)
     out = R.MIX[: R.n_(DUR + TAIL)].copy()
     out[-R.n_(0.04):] *= np.linspace(1, 0, R.n_(0.04))[:, None]
