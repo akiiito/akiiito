@@ -160,6 +160,7 @@ def build_ui(path, after=-1.0):
     for st_, en, text, _, _, who in R.LINES:
         nxt = min([s2 for s2 in starts if s2 > st_] + [END])
         y_ = 1060 if not (ORG1 <= st_ < ONI1) else 1290 - 120
+        if st_ >= YOKUARU - 0.01: y_ = 960
         E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 9)
     head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
     open(path, "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
