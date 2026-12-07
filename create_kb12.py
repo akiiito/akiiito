@@ -16,7 +16,7 @@ from kb12_timing import *
 HERE = os.path.dirname(os.path.abspath(__file__))
 arg = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 STAGE = arg("--stage", "light"); SAMPLES = int(arg("--samples", "8")); RS = float(arg("--res", "1.0"))
-FPS = 24; N = int(round(END * FPS))
+FPS = 24; N = int(round(RENDER_END * FPS))
 TEST = [int(x) for x in arg("--test", "").split(",") if x]
 OUT = os.path.join(HERE, "frames_KB12" + (("_test_" + STAGE) if TEST else ("" if STAGE == "light" else "_" + STAGE)))
 os.makedirs(OUT, exist_ok=True)

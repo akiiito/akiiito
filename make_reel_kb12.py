@@ -23,8 +23,9 @@ R.VV_CAST.update({
     "rei": (888753763, 888753763, -0.03, 1.05, 0.7),        # レイ：低めで淡々
     "shin": (2051283137, 2051283137, 0.0, 1.3, 1.4),        # 新人くん：あわてる
     "oni": (1368642337, 1368642337, -0.12, 0.9, 1.1),       # 鬼（M2 怒り）：ひくく、ぶっきらぼう
+    "boss": (1310138979, 1310138979, -0.08, 0.85, 1.0),     # 首領（阿井田 茂 Heavy）：ひくく、おもい
 })
-R.VOICE.update({"rei": (0, 0, 1.1, 0.03), "shin": (0, 0, 1.1, 0.03), "oni": (0, 0, 1.25, 0.12)})
+R.VOICE.update({"rei": (0, 0, 1.1, 0.03), "shin": (0, 0, 1.1, 0.03), "oni": (0, 0, 1.25, 0.12), "boss": (0, 0, 1.2, 0.35)})
 R.SPK_REF_TEXT[:] = ["いらっしゃいませ", "温めますか", "レシートはご利用ですか", "またお越しくださいませ", "袋はご入用ですか"]
 R.LINES = list(LINES0)
 R.RETAKE_MIN, R.RETAKES = 0.66, 24
@@ -37,6 +38,7 @@ STY = (
     "Style: rei,{f},70,&H00FFFFFF,&H00FFFFFF,&H00205020,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1\n"
     "Style: shin,{f},70,&H00A0F0FF,&H00A0F0FF,&H00103050,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1\n"
     "Style: oni,{f},80,&H0040C0FF,&H0040C0FF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,9,0,5,16,16,0,1\n"
+    "Style: boss,{f},76,&H004848FF,&H004848FF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,9,0,5,16,16,0,1\n"
     "Style: count,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1\n")
 
 def hp_oni(t):
@@ -45,10 +47,10 @@ def hp_oni(t):
     if t >= ONIWA + 0.3: h = max(0.0, 80 - 80 * (t - ONIWA - 0.3) / (KO - ONIWA - 0.3))
     return h
 
-def build_ui(path):
+def build_ui(path, after=-1.0):
     ev = []
     def E(t0, t1, style, text, layer=5):
-        if t1 > t0: ev.append("Dialogue: %d,%s,%s,%s,,0,0,0,,%s" % (layer, R.ts(t0), R.ts(t1), style, text))
+        if t1 > t0 and t0 >= after - 1e-6: ev.append("Dialogue: %d,%s,%s,%s,,0,0,0,,%s" % (layer, R.ts(t0), R.ts(t1), style, text))
     def S(t0, t1, draw, col, alpha="&H00&", layer=4, extra=""):
         E(t0, t1, "shape", r"{\an7\pos(0,0)\p1\1c%s\1a%s\bord0\shad0%s}%s{\p0}" % (col, alpha, extra, draw), layer)
     def rect(x0, y0, x1, y1): return "m %d %d l %d %d l %d %d l %d %d" % (x0, y0, x1, y0, x1, y1, x0, y1)
@@ -122,10 +124,18 @@ def build_ui(path):
     NOTE(360, 1200, "※福は、ついで", BOKU + 0.4, KAESHITE - 0.1, 40)
     NOTE(360, 1200, "※金棒は、お忘れ物として、お預かり中", KAESHITE + 0.3, MATANO - 0.05, 36)
     # ---- おわり：四天王、全員撃破
-    S(OWARI, END, rect(0, 0, 720, 1280), "&H000000&", "&H70&", 10, r"\fad(200,0)")
-    T(360, 520, 76, "&H30D0FF&", "四天王、全員撃破", OWARI + 0.1, END, 12, big + r"\i1", 7, "&H000060&")
-    T(360, 640, 44, "&HFFFFFF&", "つぎは、首領が来店…？", OWARI + 0.5, END, 12, r"\fad(200,0)", 4)
-    T(360, 760, 26, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", OWARI + 0.8, END, 12, r"\fad(200,0)", 3)
+    # 組織図（絵は kb12_org.png を ffmpeg で重ねる）：鬼に撃破のハンコ → 四天王、全員撃破
+    E(STAMP, TEASER - 0.2, "count", r"{\an5\pos(100,723)\fs66\c&H2828E6&\bord3\3c&HFFFFFF&\frz15\fscx260\fscy260\t(0,120,\fscx100\fscy100)\fad(0,200)}撃破", 16)
+    E(STAMP, TEASER - 0.2, "shape", r"{\an7\pos(100,723)\p1\1c&H2828E6&\1a&H00&\bord0\shad0\fscx300\fscy300\t(0,120,\fscx125\fscy125)\fad(0,200)}"
+      "m 0 -62 b 34 -62 62 -34 62 0 b 62 34 34 62 0 62 b -34 62 -62 34 -62 0 b -62 -34 -34 -62 0 -62 m 0 -54 b -30 -54 -54 -30 -54 0 b -54 30 -30 54 0 54 b 30 54 54 30 54 0 b 54 -30 30 -54 0 -54{\\p0}", 16)
+    T(360, 1120, 64, "&H30D0FF&", "四天王、全員撃破", ZENIN, TEASER - 0.1, 17, big + r"\i1\fad(0,150)", 7, "&H000060&")
+    T(360, 1200, 34, "&HFFFFFF&", "のこるは、首領だけ", ZENIN + 0.5, TEASER - 0.1, 17, r"\fad(150,150)", 3)
+    # 次回予告
+    T(360, 90, 40, "&HC0C0C0&", "次回予告", TEASER + 0.1, END, 14, r"\fad(200,0)", 3)
+    T(360, 160, 84, "&H3030FF&", "首領、来店", JIKAI, END, 15, big + r"\i1", 8, "&HFFFFFF&")
+    T(360, 240, 40, "&HFFFFFF&", "（ポイントを、使いに）", JIKAI + 0.4, END, 15, r"\fad(150,0)", 4)
+    T(360, 1180, 110, "&H3030FF&", "つづく", TSUZUKU, END, 16, big + r"\i1", 8, "&HFFFFFF&")
+    T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TSUZUKU + 0.3, END, 16, r"\fad(200,0)", 2)
     # ---- 字幕
     starts = sorted(l[0] for l in R.LINES)
     for st_, en, text, _, _, who in R.LINES:
@@ -177,8 +187,16 @@ def bgm():
     # そのあと：ゆるい
     for k, n in enumerate(["C5", "E5", "G5", "E5", "D5", "C5"]): add(B.chip(B.nf(n), 0.25, 0.3), FUKU + 0.2 + 0.45 * k, 0.05)
     for k, n in enumerate(["A4", "G4", "F4", "E4"]): add(B.piano(B.nf(n), 1.4, 0.6), KAESHITE + 0.2 + 0.55 * k, 0.05)
-    add(X.braam(2.0, 41.2), OWARI, 0.4)
-    for k, n in enumerate(["E4", "A4", "B4", "E5"]): add(B.piano(B.nf(n), 1.6, 0.6), OWARI + 0.2 + 0.3 * k, 0.06)
+    # 組織図 → 次回予告：不穏
+    add(X.braam(2.4, 36.7), OWARI, 0.5)
+    beat = 60 / 76; t = OWARI; k = 0
+    while t < END - 0.05:
+        if k % 4 == 0: add(B.pad([B.nf(n) for n in (("A1", "E2", "A#2") if t >= TEASER else ("A2", "E3", "A#3"))], beat * 4.2, 500), t, 0.12)
+        if k % 2 == 0: add(R.lp(R.kick(60, 34, 0.6, 0.2), 500), t, 0.35)
+        if k % 2 == 1 and t >= TEASER: add(R.lp(R.kick(60, 34, 0.4, 0.15), 500), t - beat * 0.35, 0.2)
+        t += beat; k += 1
+    for k, n in enumerate(["A3", "A#3", "E4", "A4"]): add(B.piano(B.nf(n), 1.6, 0.6), TEASER + 0.1 + 0.5 * k, 0.05)
+    add(X.braam(2.0, 32.7), JIKAI, 0.5)
 
 def build_sfx():
     bgm()
@@ -200,7 +218,9 @@ def build_sfx():
     add(K.hit(2.2), KO, 0.9); add(ko_bell(), KO, 0.5); add(slide(0.5), KO + 0.6, 0.25)
     add(K.whoosh(0.2), FUKU + 0.1, 0.3); add(knock(), FUKU + 0.45, 0.7)
     for k in range(2): add(knock(), KAESHITE - 0.45 + 0.2 * k, 0.4)
-    add(K.hit(1.8), OWARI + 0.1, 0.8)
+    add(K.hit(2.2), STAMP, 0.9); add(K.hit(1.6), ZENIN, 0.6)
+    add(K.whoosh(0.5), TEASER - 0.3, 0.4); add(X.tinnitus(1.0, 6000), TEASER + 0.6, 0.04)
+    add(K.hit(1.8), JIKAI, 0.8); add(K.hit(2.0), TSUZUKU, 0.8)
 
 def render_mp4():
     R.LINES = [tuple(l) for l in json.load(open(LINES_JSON, encoding="utf-8"))]
@@ -214,12 +234,23 @@ def render_mp4():
     wav = os.path.join(HERE, "kb12_audio.wav")
     with wave.open(wav, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
-    ass = os.path.join(HERE, "kb12_ui.ass"); build_ui(ass)
+    # 絵：描画したコマ（RENDER_END まで）。コマを消したあとは --base で前の完成動画（字幕入り）を OWARI まで使う
+    base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None
+    ass = os.path.join(HERE, "kb12_ui.ass"); build_ui(ass, OWARI if base else -1.0)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
     mp4 = os.path.join(HERE, "kb_ep12.mp4")
-    src = os.path.join(HERE, "frames_KB12_post" if os.path.isdir(os.path.join(HERE, "frames_KB12_post")) else "frames_KB12", "%04d.png")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
-                    "-vf", "ass=kb12_ui.ass", "-map", "0:v", "-map", "1:a",
+    if base: vin = ["-t", "%.3f" % OWARI, "-i", base]; hold = END - OWARI + 0.5
+    else:
+        src = os.path.join(HERE, "frames_KB12_post" if os.path.isdir(os.path.join(HERE, "frames_KB12_post")) else "frames_KB12", "%04d.png")
+        vin = ["-framerate", str(FPS), "-i", src]; hold = END - RENDER_END + 0.5
+    fc = ("[0:v]tpad=stop_mode=clone:stop_duration=%.2f[b];"
+          "[2:v]format=rgba,fade=in:st=%.2f:d=0.25:alpha=1[o];[3:v]format=rgba,fade=in:st=%.2f:d=0.3:alpha=1[k];"
+          "[b][o]overlay=x=0:y=0:enable='between(t,%.2f,%.2f)'[c];[c][k]overlay=x=0:y=0:enable='gte(t,%.2f)'[d];[d]ass=kb12_ui.ass[v]"
+          % (hold, OWARI, TEASER, OWARI, TEASER, TEASER))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + vin + ["-i", wav,
+                    "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb12_org.png"),
+                    "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb12_boss.png"),
+                    "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "slow", "-maxrate", "16M", "-bufsize", "32M",
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=192000,alimiter=limit=0.75:level=false,aresample=48000",
                     "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-t", "%.3f" % (DUR + TAIL),
@@ -227,6 +258,15 @@ def render_mp4():
     print("wrote", mp4)
 
 def main():
+    if "--voice-add" in sys.argv:                                  # 追加の台詞だけ作って、今の声に足す（ほかの声は作り直さない）
+        old = [tuple(l) for l in json.load(open(LINES_JSON, encoding="utf-8"))]
+        new = [l for l in LINES0 if l[0] > max(o[0] for o in old)]
+        R.LINES = list(new); R.MIX = np.zeros((R.n_(DUR) + SR, 2)); R.build_voice()
+        v = np.load(VOICE_NPY); n = max(len(v), len(R.MIX)); out = np.zeros((n, 2))
+        out[:len(v)] += v; out[:len(R.MIX)] += R.MIX
+        np.save(VOICE_NPY, out)
+        json.dump([list(l) for l in old] + [list(l) for l in R.LINES], open(LINES_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("added", R.LINES); return
     if "--voice" in sys.argv:
         R.build_voice()
         np.save(VOICE_NPY, R.MIX)
