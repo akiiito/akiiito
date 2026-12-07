@@ -8,7 +8,7 @@ import sys, importlib, csv, os, re
 import kb_lines
 
 TAG_RE = re.compile(r"よくあること")
-CANON = "深夜には、よくあること。"
+CANON = "深夜は、よくあること"
 SKIP = {"END", "RENDER_END", "DUR", "TAIL", "HOOK"}
 
 def eps():
