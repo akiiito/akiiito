@@ -110,7 +110,7 @@ def build_ui(path):
     move(TSUBUSU, GOENRYO, "異形の技", "金棒ドーン", "&H4060FF&", True)
     SFXT(360, 560, 150, "&HFFFFFF&", "ピタッ", SWING + 0.12, 0.8, 6)
     move(GOENRYO, HAI, "技①", "…金棒は、ご遠慮ください", "&H30D0FF&")
-    LAW("九", "店のルールは、鬼にも効く", GOENRYO + 1.2, SUDE)
+    LAW("九", "店のルールは、鬼にも効く", GOENRYO + 1.2, HAI + 0.35)
     NOTE(360, 1200, "※素直", HAI + 0.4, SUDE - 0.1, 44)
     SFXT(380, 520, 160, "&H4060FF&", "ムキッ", SUDE + 0.1, 0.8, -6, "&H000060&")
     SFXT(360, 860, 110, "&HFFFFFF&", "ゴゴゴゴ", SUDE + 0.3, 1.3, 4, "&H202020&")
@@ -125,7 +125,7 @@ def build_ui(path):
     S(OWARI, END, rect(0, 0, 720, 1280), "&H000000&", "&H70&", 10, r"\fad(200,0)")
     T(360, 520, 76, "&H30D0FF&", "四天王、全員撃破", OWARI + 0.1, END, 12, big + r"\i1", 7, "&H000060&")
     T(360, 640, 44, "&HFFFFFF&", "つぎは、首領が来店…？", OWARI + 0.5, END, 12, r"\fad(200,0)", 4)
-    T(360, 760, 34, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", OWARI + 0.8, END, 12, r"\fad(200,0)", 3)
+    T(360, 760, 26, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", OWARI + 0.8, END, 12, r"\fad(200,0)", 3)
     # ---- 字幕
     starts = sorted(l[0] for l in R.LINES)
     for st_, en, text, _, _, who in R.LINES:
