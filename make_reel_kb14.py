@@ -81,10 +81,10 @@ def build_ui(path, after=-1.0):
     T(360, 200, 56, "&HFFFFFF&", "お酒を、買いに来た", 0.0, ORG1, 11, "", 5)
     SFXT(520, 760, 150, "&HFFFFFF&", "トン", SAKE, 0.6, -6, "&H202020&")
     # ---- 組織図（kb13_org.png を重ねる）：前回までのあらすじ → 今夜の客
-    S(ORG1, BUTTON, para(0, 14, 330, 62, 16), "&H2020D0&", "&H00&", 16, r"\move(-330,0,0,0,0,150)")
-    T(150, 38, 34, "&HFFFFFF&", "前回までの、百鬼夜行", ORG1, BUTTON, 17, r"\move(-180,38,150,38,0,150)", 0)
+    S(ORG1, BUTTON, para(0, 14, 370, 62, 16), "&H2020D0&", "&H00&", 16, r"\move(-330,0,0,0,0,150)")
+    T(178, 38, 30, "&HFFFFFF&", "前回までの、百鬼夜行", ORG1, BUTTON, 17, r"\move(-180,38,178,38,0,150)", 0)
     S(ORG_REI + 0.2, BUTTON, frame(52, 925, 252, 980, 5), "&H20E0FF&", "&H00&", 16, blinkfx)
-    NOTE(360, 1190, "※今夜の客は、この人", ORG_REI + 0.4, BUTTON, 40)
+    NOTE(360, 1240, "※今夜の客は、この人", ORG_REI + 0.4, BUTTON, 40)
     # ---- 年齢確認ボタン（レジの画面）
     S(BUTTON + 0.4, MITEMO, rect(150, 360, 570, 560), "&H303030&", "&H10&", 12, pop)
     T(360, 410, 40, "&HFFFFFF&", "20歳以上ですか？", BUTTON + 0.4, MITEMO, 13, pop, 0)
@@ -200,7 +200,7 @@ def render_mp4():
           "[c2]ass=kb14_ui.ass[v]"
           % (ORG1, BUTTON - 0.15, ORG2, TAG - 0.2, ORG1, BUTTON, ORG2, TAG))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
-                    "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb13_org.png"),
+                    "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb14_org_open.png"),
                     "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb14_org.png"),
                     "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "slow", "-maxrate", "16M", "-bufsize", "32M",

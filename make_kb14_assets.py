@@ -82,3 +82,7 @@ for mouth_src, nm in (("coldtalk", "closedtalk"), ("cold", "closed")):
     up = Image.open(os.path.join(A, "face_toki_blink.png")).convert("RGBA"); lo = Image.open(os.path.join(A, "face_toki_%s.png" % mouth_src)).convert("RGBA")
     up.paste(lo.crop((0, 530, 1024, 768)), (0, 530)); up.save(os.path.join(A, "face_toki_%s.png" % nm))
 print("ok2")
+
+# ---- 冒頭用：第13話のあとの組織図から「次は、だれが来る？」を消したもの（字幕と重ねない）
+im = Image.open(os.path.join(HERE, "kb13_org.png")).convert("RGB"); ImageDraw.Draw(im).rectangle((0, 1560, 1080, 1920), fill=(10, 8, 14))
+im.save(os.path.join(HERE, "kb14_org_open.png")); print("ok3")
