@@ -3,7 +3,7 @@ make_reel_kb14.py ― 『深夜2時のコンビニ ―異形接客マニュア�
   1) --voice で声（kb14_voice.npy / kb14_lines.json）
   2) create_kb14.py → post_kb6.py --src frames_KB14 --dst frames_KB14_post で絵
   3) 引数なしで 絵＋組織図＋声＋効果音＋BGM＋UI＋字幕 → kb_ep14.mp4（--ui なら音と字幕だけ）
-  型：E 禁止事項（マニュアル其の四）。冒頭に第13話のあとの組織図、最後に更新した組織図＋次の客の投票。制作シートは kb_eps/ep14.md
+  型：E 禁止事項（マニュアル其の四）。冒頭に第13話のあとの組織図→新たな組織「株式会社 丑三ツ」、最後に丑三ツの組織図（社長の正体は？）。制作シートは kb_eps/ep14.md
 """
 import os, sys, json, subprocess, wave, math
 import numpy as np
@@ -33,7 +33,7 @@ R.VV_READ += [("酒ヲ", "さけを"), ("四天王", "してんのう"), ("全�
              ("6人", "ろくにん"), ("年齢確認", "ねんれいかくにん"), ("見レバ", "みれば"), ("ワカルダロウ", "わかるだろう"), ("見ても", "みても"),
              ("拝見", "はいけん"), ("コレデ", "これで"), ("18歳", "じゅうはっさい"), ("お売り", "おうり"), ("ナラバ", "ならば"), ("オマエノ顔ヲ", "おまえのかおを"),
              ("其の四", "そのよん"), ("お見せ", "おみせ"), ("当店", "とうてん"), ("新人", "しんじん"), ("返品", "へんぴん"), ("承ります", "うけたまわります"),
-             ("イイ、顔", "いい、かお"), ("次は", "つぎは"), ("来る", "くる"), ("深夜", "しんや"), ("顔", "かお")]
+             ("イイ、顔", "いい、かお"), ("次は", "つぎは"), ("来る", "くる"), ("深夜", "しんや"), ("顔", "かお"), ("百鬼夜行", "ひゃっきやこう"), ("会社", "かいしゃ"), ("部長", "ぶちょう"), ("全滅", "ぜんめつ")]
 VOICE_NPY = os.path.join(HERE, "kb14_voice.npy"); LINES_JSON = os.path.join(HERE, "kb14_lines.json")
 
 STY = (
@@ -81,10 +81,11 @@ def build_ui(path, after=-1.0):
     T(360, 200, 56, "&HFFFFFF&", "お酒を、買いに来た", 0.0, ORG1, 11, "", 5)
     SFXT(520, 760, 150, "&HFFFFFF&", "トン", SAKE, 0.6, -6, "&H202020&")
     # ---- 組織図（kb13_org.png を重ねる）：前回までのあらすじ → 今夜の客
-    S(ORG1, BUTTON, para(0, 14, 370, 62, 16), "&H2020D0&", "&H00&", 16, r"\move(-330,0,0,0,0,150)")
-    T(178, 38, 30, "&HFFFFFF&", "前回までの、百鬼夜行", ORG1, BUTTON, 17, r"\move(-180,38,178,38,0,150)", 0)
-    S(ORG_REI + 0.2, BUTTON, frame(52, 925, 252, 980, 5), "&H20E0FF&", "&H00&", 16, blinkfx)
-    NOTE(360, 1240, "※今夜の客は、この人", ORG_REI + 0.4, BUTTON, 40)
+    S(ORG1, ORG_SW, para(0, 14, 370, 62, 16), "&H2020D0&", "&H00&", 16, r"\move(-330,0,0,0,0,150)")
+    T(178, 38, 30, "&HFFFFFF&", "前回までの、百鬼夜行", ORG1, ORG_SW, 17, r"\move(-180,38,178,38,0,150)", 0)
+    SFXT(360, 600, 170, "&H2020F0&", "壊滅", ORG1 + 0.5, ORG_SW - ORG1 - 0.5, -10, "&HFFFFFF&")
+    S(ORG_REI + 0.3, BUTTON, frame(22, 862, 218, 1085, 6), "&H20E0FF&", "&H00&", 16, blinkfx)
+    NOTE(470, 1010, "※今夜の客は、ここの営業", ORG_REI + 0.5, BUTTON, 36)
     # ---- 年齢確認ボタン（レジの画面）
     S(BUTTON + 0.4, MITEMO, rect(150, 360, 570, 560), "&H303030&", "&H10&", 12, pop)
     T(360, 410, 40, "&HFFFFFF&", "20歳以上ですか？", BUTTON + 0.4, MITEMO, 13, pop, 0)
@@ -118,17 +119,17 @@ def build_ui(path, after=-1.0):
     NOTE(360, 1200, "※顔は、新人に戻りました", KO + 0.4, MASK, 38)
     NOTE(360, 1200, "※自分で、描きました", IIKAO, ORG2, 40)
     # ---- 組織図の更新（kb14_org.png）
-    S(ORG2 + 0.2, TAG, frame(52, 925, 252, 980, 5), "&H2020F0&", "&H00&", 16, blinkfx)
     # ---- 字幕
     starts = sorted(l[0] for l in R.LINES)
     for st_, en, text, _, _, who in R.LINES:
         nxt = min([s2 for s2 in starts if s2 > st_] + [END])
         y_ = 1060
-        if ORG1 - 0.01 <= st_ < BUTTON - 0.01: y_ = 1110
-        if ORG2 - 0.01 <= st_ < TAG - 0.01: y_ = 640
+        if ORG1 - 0.01 <= st_ < ORG_SW: y_ = 1110
+        if ORG_SW <= st_ < BUTTON - 0.01: y_ = 1180
+        if ORG2 - 0.01 <= st_ < TAG - 0.01: y_ = 560
         if st_ >= TAG - 0.01: y_ = 1000
         E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 9)
-    T(360, 1165, 30, "&H30E0FF&", "次の客は、コメントで　A・B・C", TAG + 0.3, END, 16, r"\fad(200,0)", 3)
+    T(360, 1165, 30, "&H30E0FF&", "社長の正体、予想はコメントで", TAG + 0.3, END, 16, r"\fad(200,0)", 3)
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, END, 16, r"\fad(200,0)", 2)
     head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
     open(path, "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
@@ -194,14 +195,17 @@ def render_mp4():
     mp4 = os.path.join(HERE, "kb_ep13.mp4")
     src = os.path.join(HERE, "frames_KB14_post" if os.path.isdir(os.path.join(HERE, "frames_KB14_post")) else "frames_KB14", "%04d.png")
     fc = ("[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];"
-          "[2:v]format=rgba,fade=in:st=%.2f:d=0.15:alpha=1,fade=out:st=%.2f:d=0.15:alpha=1[o1];"
-          "[3:v]format=rgba,fade=in:st=%.2f:d=0.2:alpha=1,fade=out:st=%.2f:d=0.2:alpha=1[o2];"
-          "[b][o1]overlay=x=0:y=0:enable='between(t,%.2f,%.2f)'[c1];[c1][o2]overlay=x=0:y=0:enable='between(t,%.2f,%.2f)'[c2];"
+          "[2:v]format=rgba,fade=in:st=%.2f:d=0.15:alpha=1[o1];"
+          "[3:v]format=rgba,fade=out:st=%.2f:d=0.15:alpha=1[o3];"
+          "[4:v]format=rgba,fade=in:st=%.2f:d=0.2:alpha=1,fade=out:st=%.2f:d=0.2:alpha=1[o2];"
+          "[b][o1]overlay=x=0:y=0:enable='between(t,%.2f,%.2f)'[c1];[c1][o3]overlay=x=0:y=0:enable='between(t,%.2f,%.2f)'[c0];"
+          "[c0][o2]overlay=x=0:y=0:enable='between(t,%.2f,%.2f)'[c2];"
           "[c2]ass=kb14_ui.ass[v]"
-          % (ORG1, BUTTON - 0.15, ORG2, TAG - 0.2, ORG1, BUTTON, ORG2, TAG))
+          % (ORG1, BUTTON - 0.15, ORG2, TAG - 0.2, ORG1, ORG_SW, ORG_SW, BUTTON, ORG2, TAG))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
                     "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb14_org_open.png"),
-                    "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb14_org.png"),
+                    "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb14_corp_open.png"),
+                    "-loop", "1", "-framerate", str(FPS), "-i", os.path.join(HERE, "kb14_corp_end.png"),
                     "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "slow", "-maxrate", "16M", "-bufsize", "32M",
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=192000,alimiter=limit=0.68:level=false,aresample=48000",
