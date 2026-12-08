@@ -26,7 +26,7 @@ def person(d, cx, top, h, col, eye=None, tie=None, hat=None, horns=None, egg=Fal
         for s in (-1, 1): d.line((cx + s * r * 0.75, top + r * 0.25, cx + s * r * 0.95, top + r * 0.7), fill=(20, 20, 24, 255), width=6)
         d.chord((cx - r, top - r * 0.15, cx + r, top + r * 1.0), 180, 360, fill=(20, 20, 24, 255))   # 七三の黒髪
 
-def chart(end):
+def chart(end, stage=14):
     im = Image.new("RGBA", (1080, 1920), (8, 10, 16, 255)); d = ImageDraw.Draw(im)
     g = Image.new("RGBA", im.size, (0, 0, 0, 0)); dg = ImageDraw.Draw(g)
     dg.ellipse((240, 300, 840, 900), fill=(40, 120, 200, 150)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
@@ -60,12 +60,23 @@ def chart(end):
         ds.rounded_rectangle((6, 6, 294, 114), 16, outline=(240, 40, 50, 255), width=10); ctext(ds, (150, 60), "返品済", 66, (240, 40, 50, 255))
         st = st.rotate(-12, expand=True, resample=Image.BICUBIC); im.alpha_composite(st, (180 - st.width // 2, 1440 - st.height // 2))
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle((25, 905, 335, 1255), 20, outline=(255, 220, 60, 255), width=8)
-        ctext(d, (180, 1280), "次に来店", 36, (255, 220, 60, 255), 4, (0, 0, 0, 255))
+        if stage == 14:
+            d.rounded_rectangle((25, 905, 335, 1255), 20, outline=(255, 220, 60, 255), width=8)
+            ctext(d, (180, 1280), "次に来店", 36, (255, 220, 60, 255), 4, (0, 0, 0, 255))
+        else:                                                         # 第15話のあと：営業部長は深夜バイトに転職、次は経理部長
+            st = Image.new("RGBA", (300, 120), (0, 0, 0, 0)); ds = ImageDraw.Draw(st)
+            ds.rounded_rectangle((6, 6, 294, 114), 16, outline=(255, 210, 40, 255), width=10); ctext(ds, (150, 60), "転職済", 66, (255, 210, 40, 255))
+            st = st.rotate(10, expand=True, resample=Image.BICUBIC); im.alpha_composite(st, (180 - st.width // 2, 1060 - st.height // 2))
+            d = ImageDraw.Draw(im)
+            d.rectangle((30, 1180, 330, 1240), fill=(12, 14, 24, 255)); ctext(d, (180, 1210), "営業部長　宵闇", 36, (255, 255, 255, 255))
+            ctext(d, (180, 1280), "→ 深夜バイトに", 32, (255, 210, 40, 255), 4, (0, 0, 0, 255))
+            d.rounded_rectangle((385, 905, 695, 1255), 20, outline=(255, 220, 60, 255), width=8)
+            ctext(d, (540, 1280), "次に来店", 36, (255, 220, 60, 255), 4, (0, 0, 0, 255))
         d.rounded_rectangle((380, 1460, 1050, 1880), 28, fill=(30, 20, 30, 255), outline=(255, 220, 60, 255), width=6)
         ctext(d, (715, 1530), "社長の正体は？", 58, (255, 220, 60, 255))
         ctext(d, (715, 1615), "ヒント：顔は、まだ見せない", 34, (230, 230, 230, 255))
         ctext(d, (715, 1700), "予想を、コメントで", 48, (255, 255, 255, 255))
         ctext(d, (715, 1790), "答えは、本社編で", 34, (200, 200, 210, 255))
     return im.convert("RGB")
-chart(False).save(os.path.join(HERE, "kb14_corp_open.png")); chart(True).save(os.path.join(HERE, "kb14_corp_end.png")); print("ok")
+chart(False).save(os.path.join(HERE, "kb14_corp_open.png")); chart(True).save(os.path.join(HERE, "kb14_corp_end.png"))
+chart(True, 15).save(os.path.join(HERE, "kb15_corp_end.png")); print("ok")
