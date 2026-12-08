@@ -80,7 +80,7 @@ def build_ui(path, after=-1.0):
     S(MENSETSU + 0.5, SHIN1 + 1.1, rect(150, 1160, 570, 1250), "&H401040&", "&H10&", 14, pop)
     T(360, 1185, 26, "&HF0A0FF&", "株式会社 丑三ツ　人事部長", MENSETSU + 0.5, SHIN1 + 1.1, 15, pop, 0)
     T(360, 1225, 38, "&HFFFFFF&", "百目鬼（どうめき）", MENSETSU + 0.5, SHIN1 + 1.1, 15, pop, 3)
-    NOTE(360, 1200, "※前回の経理部長、まだ数えています", SAIYO + 0.4, CHOSHO - 0.05, 32)
+    NOTE(360, 1200, "※前回の経理部長、まだ数えています", SAIYO + 1.45, CHOSHO - 0.05, 32)
     # ---- 面接：人事部長のHP
     t = CHOSHO; step = 1 / 24; END_HP = SHIKATA + 1.2
     y0, y1 = 70, 102

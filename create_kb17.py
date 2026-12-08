@@ -282,7 +282,9 @@ def CK(t):
         u = ramp(t, 0.0, SHIN1); c = CU(jj_head(t), flat(JJ0, REI0), lerp(0.8, 0.6, u), 0.06, -0.03, 28); return c[0], c[1], c[2], "hook"
     if t < SAIYO:
         c = CU(shin_head(t), flat(SHIN0, JJ0), 0.9, -0.12, -0.03, 28); return c[0], c[1], c[2], "shin1"
-    if t < CHOSHO: return V((1.2, 0.55, 1.45)), V((2.25, 2.9, 1.0)), 20, "saiyo"                       # 客の側から：指名・店員たち・床で数える鬼
+    if t < SAIYO + 1.4: return V((1.2, 3.6, 1.72)), jj_head(t) + V((0, 0, -0.18)), 28, "saiyo"            # レイの肩ごし：人事部長がこちらを指名
+    if t < CHOSHO:                                                                                          # 床で数えつづける経理部長（ちょい役）
+        kh = KE_M @ V((0, 0, 1.57)); return KE_SIT + V((0.05, -0.85, 0.85)), kh + V((0, 0, -0.1)), 28, "keiri_cameo"
     if t < CHOSHO_A:
         c = CU(jj_head(t), flat(JJ0, REI0), 0.85, -0.12, -0.04, 27); return c[0], c[1], c[2], "chosho"
     if t < TANSHO:
@@ -292,14 +294,14 @@ def CK(t):
     if t < MITEIRU:                                                                                        # レイ＋うしろの時計（2:00）
         c = CU(rei_head(t), NY, 1.0, -0.12, -0.05, 26); return c[0], c[1] + V((0, 0, 0.12)), c[2], "tansho_a"
     if t < OKOTOBA:                                                                                        # 下からあおる：全部の目
-        c = CU(jj_head(t), flat(JJ0, REI0), 0.72, 0.0, -0.3, 22); return c[0], c[1] + V((0, 0, 0.1)), c[2], "miteiru"
+        c = CU(jj_head(t), flat(JJ0, REI0), 0.58, 0.0, -0.24, 24); return c[0], c[1] + V((0, 0, 0.1)), c[2], "miteiru"
     if t < KINSHI:
         c = CU(rei_head(t), NY, 1.0, -0.1, -0.03, 28); return c[0], c[1], c[2], "okotoba"
     if t < SHIKATA:                                                                                        # 人事部長の肩ごしに：掲示カード
         cp = rei_state(twos(t))[0] @ V((0, 0.47, 1.3)); return V((1.78, 2.25, 1.55)), cp + V((0, 0, 0.04)), 30, "kinshi"
     if t < HONSHA + 1.0:
         c = CU(jj_head(t), flat(JJ0, REI0), 0.85, 0.1, -0.05, 27); return c[0], c[1], c[2], "shikata"
-    if t < SHACHO: return V((1.5, 2.2, 1.4)), ENV_P + V((0, 0.03, 0)), 30, "honsha"                      # 招待状のアップ
+    if t < SHACHO: return V((1.5, 2.25, 1.38)), ENV_P + V((0, 0.02, 0)), 40, "honsha"                      # 招待状のアップ
     if t < TAG:
         c = CU(shin_head(t), flat(SHIN0, JJ0), 0.95, -0.15, -0.03, 26); return c[0], c[1], c[2], "shacho"
     u = ramp(t, TAG, END - TAG)
