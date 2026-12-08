@@ -192,7 +192,7 @@ def render_mp4():
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
     ass = os.path.join(HERE, "kb14_ui.ass"); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
-    mp4 = os.path.join(HERE, "kb_ep13.mp4")
+    mp4 = os.path.join(HERE, "kb_ep14.mp4")
     src = os.path.join(HERE, "frames_KB14_post" if os.path.isdir(os.path.join(HERE, "frames_KB14_post")) else "frames_KB14", "%04d.png")
     fc = ("[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];"
           "[2:v]format=rgba,fade=in:st=%.2f:d=0.15:alpha=1[o1];"
