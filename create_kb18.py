@@ -45,7 +45,7 @@ BG = wd.node_tree.nodes["Background"]
 X0, X1, Y0, Y1, ZC = -2.2, 2.2, -2.2, 2.4, 2.5
 bx, cmat, emat = ST.bx, ST.cmat, ST.emat
 ST.uvplane("of_floor", X0, X1, Y0, Y1, 0.0, ST.tmat("of_floor_m", A("kb6_floor.png"), base=(0.6, 0.62, 0.6), rim=0.0, t1=0.1), 1.0)
-bx("of_ceil", (0, 0.1, ZC + 0.02), (X1 - X0, Y1 - Y0, 0.04), cmat("of_ceil_m", (0.85, 0.85, 0.84), rim=0.0))
+bx("of_ceil", (0, 0.1, ZC + 0.02), (X1 - X0, Y1 - Y0, 0.04), emat("of_ceil_m", (0.78, 0.79, 0.8), 0.55))
 WALL = cmat("of_wall_m", (0.78, 0.8, 0.74), rim=0.0); BASE = cmat("of_base_m", (0.32, 0.34, 0.36), rim=0.0)
 bx("of_wallB", (0, Y1, ZC / 2), (X1 - X0, 0.06, ZC), WALL)
 bx("of_wallL", (X0, 0.1, ZC / 2), (0.06, Y1 - Y0, ZC), WALL)
@@ -279,7 +279,7 @@ NY, PY = V((0, -1, 0)), V((0, 1, 0))
 def flat(a, b): d = b - a; d.z = 0; return d.normalized()
 REI0 = V((0.32, -0.25, 0))                                   # 事務所に入ったところ
 SHIN0 = V((-0.42, -0.5, 0))
-BU_P = V((-1.55, 1.05, 0))                                   # 宵闇：シフト表の前（深夜バイト）
+BU_P = V((-1.4, 1.62, 0))                                   # 宵闇：シフト表の前（深夜バイト）
 JJ_P = V((1.45, 1.05, 0))                                    # 百目鬼：モニターの前（背中をこちらに）
 BSC = Matrix.Diagonal((1.08, 1.08, 1.12, 1))
 KSC = Matrix.Diagonal((1.16, 1.12, 1.06, 1))
@@ -293,14 +293,15 @@ def tc_state(t):
     if t >= TAG - 0.2: pn = "sleep"
     m = Matrix.Translation(CH_P + V((0, 0, -SEAT_DROP))) @ Matrix.Rotation(chair_rot(t) + math.pi, 4, "Z")
     lean = 0.0
-    if JIBUN - 0.1 <= t < HITODE: lean = 0.18 * ramp(t, JIBUN - 0.1, 0.4)              # がっくり
-    if t >= TAG - 0.2: lean = 0.5 * ramp(t, TAG - 0.2, 0.8)                              # 机につっぷす
+    if JIBUN - 0.1 <= t < HITODE: lean = -0.18 * ramp(t, JIBUN - 0.1, 0.4)              # がっくり
+    if t >= TAG - 0.2: lean = -0.55 * ramp(t, TAG - 0.2, 0.8)                              # 机につっぷす
     m = m @ Matrix.Translation(V((0, 0, 0.9))) @ Matrix.Rotation(lean, 4, "X") @ Matrix.Translation(V((0, 0, -0.9)))
     return m, pn, True
 def rei_state(t):
     pn = "card" if OKOTOBA + 0.4 <= t < JIBUN + 0.4 else "idle"
     look = flat(REI0, CH_P)
     if HITODE <= t < HITODE + 1.6: look = flat(REI0, V((-1.0, 0.6, 0)))                  # 幹部たちのほうを見る
+    if t >= TAG - 0.3: look = look.lerp(flat(REI0, V((0.95, -1.45, 0))), ramp(t, TAG - 0.3, 0.4)).normalized()            # 決め台詞はこちらを向く
     return Matrix.Translation(REI0) @ rot_to(look), pn, True
 def shin_state(t):
     if HONSHA <= t < HONSHA + 1.8 or NAZE <= t < NAZE + 1.8: pn = "flail"
@@ -322,7 +323,7 @@ CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
     if t < HONSHA:                                                                                         # いすの背中＋「本社」の貼り紙（ゆっくり寄る）
-        u = ramp(t, 0.0, HONSHA); return V((0.18, lerp(-0.6, -0.2, u), 1.42)), V((0.0, 1.9, 1.3)), 28, "hook"
+        u = ramp(t, 0.0, HONSHA); return V((0.08, lerp(0.15, 0.45, u), 1.36)), V((0.0, 1.95, 1.32)), 28, "hook"
     if t < TURN:
         c = CU(shin_head(t), flat(SHIN0, CH_P), 0.9, 0.12, -0.03, 28); return c[0], c[1], c[2], "honsha"
     if t < TENCHO:                                                                                         # いすが回る
@@ -342,17 +343,17 @@ def CK(t):
     if t < KINSHI:
         c = CU(rei_head(t), flat(REI0, CH_P), 0.95, 0.1, -0.03, 28); return c[0], c[1], c[2], "okotoba"
     if t < JIBUN:                                                                                          # 店長の肩ごしに：掲示カード
-        cp = rei_state(twos(t))[0] @ V((0, 0.47, 1.3)); return cp + V((0.12, 0.95, 0.14)), cp + V((0, 0, 0.05)), 30, "kinshi"
+        cp = rei_state(twos(t))[0] @ V((0, 0.47, 1.3)); return cp + V((0.12, 0.9, 0.1)), cp + V((0, 0, 0.05)), 30, "kinshi"
     if t < HITODE:
         c = CU(tc_head(t), NY, 0.85, 0.12, 0.02, 28); return c[0], c[1], c[2], "jibun"
     if t < NETE:                                                                                           # 事務所の全景：元幹部3人が働いている
-        u = ramp(t, HITODE, NETE - HITODE); return V((0.15, lerp(-1.95, -1.85, u), 2.05)), V((0.0, 0.75, 0.85)), 19, "hitode"
+        u = ramp(t, HITODE, NETE - HITODE); return V((1.55, lerp(-1.95, -1.85, u), 2.15)), V((0.12, 0.6, 0.85)), 17, "hitode"
     if t < REISAN:
         c = CU(rei_head(t), flat(REI0, CH_P), 0.9, -0.08, -0.03, 28); return c[0], c[1], c[2], "nete"
     if t < TAG:
         c = CU(tc_head(t), NY, 0.8, 0.08, 0.02, 28); return c[0], c[1], c[2], "reisan"
     u = ramp(t, TAG, END - TAG)                                                                             # 寝ている店長の向こうにレイと新人
-    return V((0.55, 2.2, 1.45)).lerp(V((0.5, 2.15, 1.42)), u), V((0.0, -0.4, 1.15)), 24, "tagline"
+    return V((0.95, -1.45, 1.45)).lerp(V((0.92, -1.3, 1.42)), u), V((0.1, 0.9, 1.1)), 24, "tagline"
 
 def aim(o, p, look):
     o.location = p; o.rotation_euler = (look - p).to_track_quat("-Z", "Y").to_euler()
@@ -403,7 +404,7 @@ def place(t_in):
     tk = mouth("rei", t)
     if TENCHO <= t < BARE: e = ("talk" if tk else "base") if talking("rei", t) else "shock"
     elif NETE <= t < TAG: e = ("smiletalk" if tk else "smile")                                  # めずらしく、やさしく笑う
-    elif TAG <= t: e = ("talk" if tk else "base") if talking("rei", t) else "smile"
+    elif TAG <= t: e = ("coldtalk" if tk else "cold") if talking("rei", t) else "cold"
     elif talking("rei", t): e = "coldtalk" if tk else "cold"
     elif blink(t, 3): e = "blink"
     else: e = "cold"
@@ -434,7 +435,7 @@ def place(t_in):
     # 掲示カード
     if rpose == "card":
         u = ramp(t, OKOTOBA + 0.4, 0.3)
-        plane_at(CARD, rm @ V((0, 0.47, lerp(1.12, 1.3, u))), (rm.to_3x3() @ PY).normalized(), 0.3, 0.21); CARD.hide_render = False
+        plane_at(CARD, rm @ V((0, 0.47, lerp(1.08, 1.22, u))), (rm.to_3x3() @ PY).normalized(), 0.3, 0.21); CARD.hide_render = False
     else: CARD.hide_render = True
     # 丸影
     rp = rm.to_translation(); BLOB_REI.location = (rp.x, rp.y, 0.003)
