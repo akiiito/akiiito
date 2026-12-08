@@ -452,6 +452,8 @@ def place(t_in):
         RIM.rotation_euler = (look - RIM.location).to_track_quat("-Z", "Y").to_euler()
         RIM.data.color = (0.75, 0.35, 1.0) if eerie else ((1.0, 0.78, 0.5) if warm else (0.7, 0.85, 1.0))
         RIM.data.energy = 260 if eerie else 110
+        # 終盤（寝てください〜決め台詞）は、顔の下半分がトゥーンの影（ピンク）にならないよう、キーライトを低く・正面寄りに
+        KEY.rotation_euler = (math.radians(68), 0, math.radians(27)) if t >= NETE else (math.radians(35), 0, math.radians(20))
     return shot
 
 IMPS = [(TURN + 0.5, 0.5), (KINSHI + 0.6, 0.7), (NAZE, 0.3)]
