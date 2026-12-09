@@ -1,0 +1,65 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: hero,IPAPGothic,66,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,1,0,1,7,3,5,30,30,0,1
+Style: narr,IPAPGothic,62,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,2,0,1,7,3,5,30,30,0,1
+Style: shout,IPAPGothic,78,&H0040E6FF,&H0040E6FF,&H00200818,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: resolve,IPAPGothic,80,&H00FFFFFF,&H00FFFFFF,&H003C14DC,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: shape,IPAPGothic,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: rei,IPAPGothic,70,&H00FFFFFF,&H00FFFFFF,&H00205020,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: shin,IPAPGothic,70,&H00A0F0FF,&H00A0F0FF,&H00103050,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1
+Style: mary,IPAPGothic,72,&H00FFD0E8,&H00FFD0E8,&H00602040,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,16,16,0,1
+Style: count,IPAPGothic,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 10,0:00:00.00,0:00:05.30,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H30&\bord0\shad0}m 0 60 l 720 60 l 720 250 l 0 250{\p0}
+Dialogue: 11,0:00:00.00,0:00:05.30,count,,0,0,0,,{\an5\pos(360,118)\fs56\c&HFFFFFF&\3c&H000000&\bord5}深夜2時、
+Dialogue: 11,0:00:00.00,0:00:05.30,count,,0,0,0,,{\an5\pos(360,200)\fs58\c&HF080FF&\3c&H400040&\bord6}店の電話が鳴った
+Dialogue: 18,0:00:00.00,0:00:00.50,count,,0,0,0,,{\an5\pos(560,420)\fs90\c&H30E0FF&\3c&H000000&\bord8\frz8\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(350,500,\alpha&HFF&)\i1}プルルル
+Dialogue: 15,0:00:00.90,0:00:03.30,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 82 1169 l 638 1169 l 638 1231 l 82 1231{\p0}
+Dialogue: 16,0:00:00.90,0:00:03.30,count,,0,0,0,,{\an5\pos(360,1200)\fs34\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※メリーさんまで：約2km（駅）
+Dialogue: 15,0:00:05.50,0:00:07.95,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 82 1169 l 638 1169 l 638 1231 l 82 1231{\p0}
+Dialogue: 16,0:00:05.50,0:00:07.95,count,,0,0,0,,{\an5\pos(360,1200)\fs34\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※深夜の電話も、マニュアルどおり
+Dialogue: 18,0:00:07.40,0:00:07.90,count,,0,0,0,,{\an5\pos(560,420)\fs90\c&H30E0FF&\3c&H000000&\bord8\frz8\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(350,500,\alpha&HFF&)\i1}プルルル
+Dialogue: 15,0:00:08.50,0:00:10.15,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 66 1169 l 654 1169 l 654 1231 l 66 1231{\p0}
+Dialogue: 16,0:00:08.50,0:00:10.15,count,,0,0,0,,{\an5\pos(360,1200)\fs34\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※メリーさんまで：30m（店の前）
+Dialogue: 18,0:00:10.20,0:00:11.00,count,,0,0,0,,{\an5\pos(360,600)\fs120\c&HFFFFFF&\3c&H000000&\bord8\frz-6\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(650,800,\alpha&HFF&)\i1}ウィーン
+Dialogue: 15,0:00:10.80,0:00:11.55,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 178 1167 l 542 1167 l 542 1233 l 178 1233{\p0}
+Dialogue: 16,0:00:10.80,0:00:11.55,count,,0,0,0,,{\an5\pos(360,1200)\fs38\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※だれも、いません
+Dialogue: 18,0:00:11.65,0:00:12.35,count,,0,0,0,,{\an5\pos(360,330)\fs150\c&H3030FF&\3c&H000000&\bord8\frz-8\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(550,700,\alpha&HFF&)\i1}ゾクッ
+Dialogue: 15,0:00:12.20,0:00:14.35,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 142 1167 l 578 1167 l 578 1233 l 142 1233{\p0}
+Dialogue: 16,0:00:12.20,0:00:14.35,count,,0,0,0,,{\an5\pos(360,1200)\fs38\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※メリーさんまで：0m
+Dialogue: 12,0:00:15.60,0:00:18.80,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H40&\bord0\shad0\move(-620,0,0,0,0,120)\fad(0,150)}m 30 300 l 650 300 l 620 410 l 0 410{\p0}
+Dialogue: 13,0:00:15.60,0:00:18.80,count,,0,0,0,,{\an4\move(-300,325,30,325,0,120)\fs30\c&HFFFFFF&\3c&H000000&\bord3\i1\fad(0,150)}接客技
+Dialogue: 13,0:00:15.60,0:00:18.80,count,,0,0,0,,{\an4\move(-300,375,30,375,0,120)\fs42\c&HFFC060&\3c&H000000&\bord6\i1\fad(0,150)}店内での通話は、ご遠慮ください
+Dialogue: 15,0:00:19.10,0:00:21.55,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 196 1167 l 524 1167 l 524 1233 l 196 1233{\p0}
+Dialogue: 16,0:00:19.10,0:00:21.55,count,,0,0,0,,{\an5\pos(360,1200)\fs38\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※電池、残り1%
+Dialogue: 15,0:00:22.10,0:00:24.75,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 152 1168 l 568 1168 l 568 1232 l 152 1232{\p0}
+Dialogue: 16,0:00:22.10,0:00:24.75,count,,0,0,0,,{\an5\pos(360,1200)\fs36\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※当店で販売中（税込）
+Dialogue: 15,0:00:25.20,0:00:26.55,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 118 1168 l 602 1168 l 602 1232 l 118 1232{\p0}
+Dialogue: 16,0:00:25.20,0:00:26.55,count,,0,0,0,,{\an5\pos(360,1200)\fs36\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※電話番号、登録されました
+Dialogue: 14,0:00:29.40,0:00:31.00,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H202020&\1a&H10&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)}m 110 250 l 610 250 l 610 410 l 110 410{\p0}
+Dialogue: 15,0:00:29.40,0:00:31.00,count,,0,0,0,,{\an5\pos(360,290)\fs30\c&HC0C0C0&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)}着信
+Dialogue: 15,0:00:29.40,0:00:31.00,count,,0,0,0,,{\an5\pos(360,355)\fs62\c&H6060FF&\3c&H000000&\bord3\fscx135\fscy135\t(0,140,\fscx100\fscy100)}きさらぎ駅
+Dialogue: 18,0:00:29.40,0:00:29.90,count,,0,0,0,,{\an5\pos(560,470)\fs80\c&H30E0FF&\3c&H000000&\bord8\frz8\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(350,500,\alpha&HFF&)\i1}プルルル
+Dialogue: 9,0:00:00.30,0:00:03.35,mary,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}わたし、メリーさん。\N今、駅にいるの
+Dialogue: 9,0:00:03.35,0:00:05.00,shin,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}メ、メリーさん…！？
+Dialogue: 9,0:00:05.10,0:00:07.55,rei,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}…お電話、\Nありがとうございます
+Dialogue: 9,0:00:08.00,0:00:10.27,mary,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}今、お店の\N前にいるの
+Dialogue: 9,0:00:11.60,0:00:14.25,mary,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}今…あなたの、\N後ろにいるの
+Dialogue: 9,0:00:14.40,0:00:15.58,rei,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}…お客様
+Dialogue: 9,0:00:15.60,0:00:18.44,rei,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}店内での通話は、\Nご遠慮ください
+Dialogue: 9,0:00:18.60,0:00:21.59,mary,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}…ごめんなさい。\N充電、切れそうなの
+Dialogue: 9,0:00:21.60,0:00:24.80,rei,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}モバイルバッテリー、\N1980円です
+Dialogue: 9,0:00:24.80,0:00:26.60,mary,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}…また、\N電話するね
+Dialogue: 9,0:00:26.60,0:00:27.85,shin,,0,0,0,,{\an5\pos(360,1060)\fad(40,100)}しなくていいです！
+Dialogue: 9,0:00:28.30,0:00:30.48,rei,,0,0,0,,{\an5\pos(360,1000)\fad(40,100)}深夜は、\Nよくあること
+Dialogue: 16,0:00:29.70,0:00:31.00,count,,0,0,0,,{\an5\pos(360,1165)\fs32\c&H30E0FF&\3c&H000000&\bord3\fad(200,0)}次の電話は、きさらぎ駅から
+Dialogue: 16,0:00:28.90,0:00:31.00,count,,0,0,0,,{\an5\pos(360,1250)\fs24\c&HC0C0C0&\3c&H000000&\bord2\fad(200,0)}深夜2時のコンビニ ―異形接客マニュアル―
