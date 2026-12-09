@@ -131,6 +131,8 @@ def build_ui(path):
     # ---- 字幕
     starts = sorted(l[0] for l in R.LINES)
     for st_, en, text, _, _, who in R.LINES:
+        if abs(st_ - SHUDEN) < 0.01:
+            continue   # 接客技①の帯が同じ台詞を出す。下の字幕は「24時間営業」カードの文字を隠すので出さない
         nxt = min([s2 for s2 in starts if s2 > st_] + [END])
         y_ = 1000 if st_ >= TAG - 0.01 else 1060
         E(st_, min(en, nxt, NEXT if st_ >= TAG - 0.01 else END), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 9)
