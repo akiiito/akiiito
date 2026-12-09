@@ -42,9 +42,27 @@ STY = (
     "Style: mary,{f},72,&H00FFD0E8,&H00FFD0E8,&H00602040,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,16,16,0,1\n"
     "Style: count,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1\n")
 
-def build_ui(path, after=-1.0):
-    ev = []
+# ---- 接客バトル：メリーさん（HP＝スマホの電池）× レイ
+KO = BATT + 2.4                                              # お買い上げで K.O.
+FIGHT = DENWA + 0.25                                         # ROUND 1 / FIGHT
+HUD_END = TAG - 0.6                                          # 決め台詞の前に、戦いの画面を下げる
+def hp_mary(t):
+    h = 100.0
+    if t >= TSUWA + 0.6: h = 100 - 60 * min(1.0, (t - TSUWA - 0.6) / 0.5)          # 接客技①：店内での通話は〜
+    if t >= JUDEN + 0.4: h = 40 - 39 * min(1.0, (t - JUDEN - 0.4) / 0.6)           # 正体は電池：残り1%
+    if t >= KO - 0.3: h = 1 - 1 * min(1.0, (t - KO + 0.3) / 0.3)                   # 接客技②：お買い上げ
+    if t >= MATA + 0.2: h = 12 * min(1.0, (t - MATA - 0.2) / 1.2)                  # 充電中（スマホの12%）
+    return h
+def hp_rei(t):
+    h = 100.0
+    if t >= MAE + 0.5: h = 100 - 15 * min(1.0, (t - MAE - 0.5) / 0.3)              # 敵の技：接近
+    if t >= USHIRO + 0.3: h = 85 - 50 * min(1.0, (t - USHIRO - 0.3) / 0.4)         # 敵の必殺技：背後
+    return h
+
+def build_ui(path, after=-1.0, battle_only=False):
+    ev = []; B_ = [False]
     def E(t0, t1, style, text, layer=5):
+        if battle_only and not B_[0]: return
         if t1 > t0 and t0 >= after - 1e-6: ev.append("Dialogue: %d,%s,%s,%s,,0,0,0,,%s" % (layer, R.ts(t0), R.ts(t1), style, text))
     def S(t0, t1, draw, col, alpha="&H00&", layer=4, extra=""):
         E(t0, t1, "shape", r"{\an7\pos(0,0)\p1\1c%s\1a%s\bord0\shad0%s}%s{\p0}" % (col, alpha, extra, draw), layer)
@@ -77,10 +95,54 @@ def build_ui(path, after=-1.0):
     NOTE(360, 1200, "※だれも、いません", DOOR + 0.6, USHIRO - 0.05, 38)
     SFXT(360, 330, 150, "&H3030FF&", "ゾクッ", USHIRO + 0.05, 0.7, -8)
     NOTE(360, 1200, "※メリーさんまで：0m", USHIRO + 0.6, OKYAKU - 0.05, 38)
-    move(TSUWA, JUDEN + 0.2, "接客技", "店内での通話は、ご遠慮ください", "&HFFC060&")
+    move(TSUWA, JUDEN + 0.2, "接客技①", "店内での通話は、ご遠慮ください", "&HFFC060&")
     NOTE(360, 1200, "※電池、残り1%", JUDEN + 0.5, BATT - 0.05, 38)
     NOTE(360, 1200, "※当店で販売中（税込）", BATT + 0.5, MATA - 0.05, 36)
     NOTE(360, 1200, "※電話番号、登録されました", MATA + 0.4, SHINAI - 0.05, 36)
+    # ---- 接客バトル（ここから下の battle 区間は、戦いの画面）
+    B_[0] = True
+    def bar(name, x0, x1, y0, y1, hpf, t0, t1, col, right=False):
+        t = t0; step = 1 / 24
+        while t < t1:
+            u = t + step; hk = max(0.0, hpf(t)); low = hk <= 30
+            S(t, u, para(x0 - 4, y0 - 4, x1 + 4, y1 + 4), "&H101010&", "&H20&", 11)
+            w = (x1 - x0) * hk / 100
+            S(t, u, para(x1 - w, y0, x1, y1) if right else para(x0, y0, x0 + w, y1), ("&H3030F0&" if low and int(t * 6) % 2 else "&H2020C0&") if low else col, "&H00&", 12)
+            t = u
+    bar("", 210, 700, 70, 102, hp_mary, FIGHT, HUD_END, "&H30E070&")
+    T(112, 86, 26, "&HFFD0F0&", "メリーさん", FIGHT, HUD_END, 13, "", 3)
+    T(585, 125, 22, "&HFFFFFF&", "HP＝スマホの電池", FIGHT, HUD_END, 13, "", 2)
+    bar("", 210, 560, 150, 172, hp_rei, FIGHT, HUD_END, "&HF0C040&")
+    T(112, 161, 24, "&HFFFFFF&", "レイ", FIGHT, HUD_END, 13, "", 3)
+    # ROUND 1 → FIGHT
+    T(360, 560, 64, "&HFFFFFF&", "ROUND 1", FIGHT, FIGHT + 0.6, 17, pop + r"\i1", 6)
+    T(360, 570, 150, "&H30C0FF&", "FIGHT!", FIGHT + 0.6, FIGHT + 1.4, 17, r"\i1\frz6\fscx220\fscy220\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 9, "&H000060&")
+    # 敵の技（右から出る・ピンク）
+    def emove(t0, t1, small, name):
+        S(t0, t1, para(100, 470, 720, 580, 30), "&H300030&", "&H30&", 12, r"\move(620,0,0,0,0,120)\fad(0,150)")
+        E(t0, t1, "count", r"{\an6\move(1020,495,690,495,0,120)\fs30\c&HFFFFFF&\3c&H000000&\bord3\i1\fad(0,150)}%s" % small, 13)
+        E(t0, t1, "count", r"{\an6\move(1020,545,690,545,0,120)\fs%d\c&HF080FF&\3c&H000000&\bord6\i1\fad(0,150)}%s" % (min(50, int(560 / max(1, len(name)))), name), 13)
+    def flash(t0, col="&HFFFFFF&"):
+        S(t0, t0 + 0.25, rect(0, 0, 720, 1280), col, "&H60&", 19, r"\fad(0,220)")
+    def dmg(x, y, txt, t0, col="&H3030FF&"):
+        T(x, y, 54, col, txt, t0, t0 + 0.8, 18, r"\move(%d,%d,%d,%d,0,800)\t(500,800,\alpha&HFF&)" % (x, y, x, y - 60), 5)
+    emove(MAE + 0.3, DOOR - 0.1, "メリーさんの技", "接近：店の前にいるの")
+    flash(MAE + 0.5); dmg(600, 200, "-15", MAE + 0.5)
+    emove(USHIRO + 0.1, OKYAKU - 0.1, "メリーさんの必殺技", "背後：あなたの後ろにいるの")
+    flash(USHIRO + 0.3, "&H4040FF&"); dmg(600, 200, "-50", USHIRO + 0.3)
+    T(360, 700, 96, "&H30E0FF&", "COUNTER", OKYAKU + 0.1, OKYAKU + 0.9, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 8, "&H003060&")
+    flash(TSUWA + 0.6); dmg(560, 130, "-60", TSUWA + 0.6, "&H30E0FF&")
+    T(600, 260, 44, "&H30E0FF&", "1 HIT", TSUWA + 0.6, JUDEN, 17, pop + r"\i1", 5)
+    T(600, 260, 44, "&H30E0FF&", "2 HIT", JUDEN + 0.4, BATT, 17, pop + r"\i1", 5)
+    dmg(560, 130, "-39", JUDEN + 0.4, "&H30E0FF&")
+    move(BATT + 0.2, KO - 0.05, "接客技②", "モバイルバッテリー、1980円", "&HFFC060&")
+    T(600, 260, 44, "&H30E0FF&", "3 HIT", KO - 0.3, KO + 1.0, 17, pop + r"\i1", 5)
+    flash(KO - 0.3)
+    T(360, 640, 190, "&H2020F0&", "K.O.", KO, KO + 1.0, 18, r"\fscx135\fscy135\t(0,140,\fscx100\fscy100)\i1\frz8\fad(0,200)", 10, "&HFFFFFF&")
+    T(360, 790, 48, "&HFFFFFF&", "お買い上げ、ありがとうございます", KO + 0.15, KO + 1.0, 18, r"\fad(80,200)", 5)
+    T(560, 125 + 85, 40, "&H60FF60&", "充電中…", MATA + 0.2, SHINAI, 17, r"\fad(100,100)", 4)
+    T(360, 700, 72, "&HF080FF&", "CONTINUE?", MATA + 1.0, SHINAI, 17, pop + r"\i1", 6, "&H400040&")
+    B_[0] = False
     # ---- 最後の着信（次回の引き）
     S(RING2, END, rect(110, 250, 610, 410), "&H202020&", "&H10&", 14, pop)
     T(360, 290, 30, "&HC0C0C0&", "着信", RING2, END, 15, pop, 0)
@@ -171,6 +233,19 @@ def build_sfx():
     add(K11.plop(500), JUDEN + 0.4, 0.3)
     add(K11.beep(), BATT + 0.3, 0.3)
     add(K11.plop(700), MATA + 0.3, 0.3)
+    # 接客バトルの音
+    add(K.hit(1.2), FIGHT + 0.6, 0.45); add(K.whoosh(0.3), FIGHT + 0.5, 0.3)
+    add(K.whoosh(0.3), MAE + 0.3, 0.3); add(K.hit(1.0), MAE + 0.5, 0.4)
+    add(K.hit(1.6), USHIRO + 0.3, 0.45)
+    add(K.whoosh(0.25), OKYAKU + 0.05, 0.35); add(K.hit(1.0), OKYAKU + 0.15, 0.35)
+    add(K.hit(1.2), JUDEN + 0.4, 0.4)
+    add(K.whoosh(0.3), BATT + 0.2, 0.35)
+    add(K.hit(2.0), KO - 0.3, 0.55); add(bigthud(), KO, 0.5); add(K11.ko_bell(), KO, 0.35)
+    for k in range(4): add(K11.plop(500 + 120 * k), MATA + 0.25 + 0.3 * k, 0.25)
+    t = TSUWA + 0.6
+    while t < KO - 0.3:                                                # 戦いのドラム（電子音の下に）
+        add(R.lp(R.kick(110, 45, 0.25, 0.07), 1200), t, 0.22)
+        t += 60 / 104 / 2 if t > BATT else 60 / 104
 
 def telephone(voice):
     """TEL_END までのメリーさんの声を、電話ごしの音（帯域をしぼって少しひずませる）にする"""
@@ -200,13 +275,14 @@ def render_mp4():
     with wave.open(wav, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
     ass = os.path.join(HERE, "kb19_ui.ass"); build_ui(ass)
+    build_ui(os.path.join(HERE, "kb19_battle.ass"), battle_only=True)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
     mp4 = os.path.join(HERE, "kb_ep19.mp4")
     src = os.path.join(HERE, "frames_KB19_post" if os.path.isdir(os.path.join(HERE, "frames_KB19_post")) else "frames_KB19", "%04d.png")
     fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb19_ui.ass[v]"
     if os.environ.get("UI_RANGE"):   # その区間だけ描き直した（ほかは字幕入りの絵）
         a_, b_ = os.environ["UI_RANGE"].split("-")
-        fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]split[x][y];[y]ass=kb19_ui.ass[z];[x][z]overlay=enable='between(t,%s,%s)'[v]" % (a_, b_)
+        fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]split[x][y];[x]ass=kb19_battle.ass[q];[y]ass=kb19_ui.ass[z];[q][z]overlay=enable='between(t,%s,%s)'[v]" % (a_, b_)
     elif os.environ.get("UI_FROM"):    # 前半が字幕入りの絵（作り直した後半だけに字幕をのせる）
         fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]split[x][y];[y]ass=kb19_ui.ass[z];[x][z]overlay=enable='gte(t,%s)'[v]" % os.environ["UI_FROM"]
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
