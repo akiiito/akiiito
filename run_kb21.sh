@@ -2,7 +2,7 @@
 # 第21話の本番描画：EEVEE がときどき落ちるので、全コマそろうまで何度でも再開する
 cd "$(dirname "$0")"
 mkdir -p frames_KB21
-while [ "$(ls frames_KB21 | grep -c '^[0-9]*\.png$')" -lt 670 ]; do
+while [ "$(ls frames_KB21 | grep -c '^[0-9]*\.png$')" -lt 778 ]; do
   python3 -c "
 import os
 for f in os.listdir('frames_KB21'):

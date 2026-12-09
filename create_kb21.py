@@ -2,7 +2,7 @@
 create_kb21.py ― 『深夜2時のコンビニ ―異形接客マニュアル―』第21話「温めますか？」（ターボババア）
   python create_kb21.py [--stage light] [--samples 8] [--res 1.0] [--test 24,100,...] [--cam x,y,z,lx,ly,lz,lens]
   型C 接客一本。ターボババアが自動ドアをぶちぬいて来店「のり弁！ 急いでんだよ！」→ レイ「温めますか？」→「30秒も待てない！」
-  → 画面が止まる（§19 C2：A 温める／B 温めない）→ レイ「温めます」「店内を3周してください」→ 時速100kmで3周 → あつあつ
+  → メタ：シン「てか、公開まで短すぎるでしょ」レイ「次は、ちゃんと待ちます」→ 画面が止まる（§19 C2：A 温める／B 温めない）→ レイ「温めます」「店内を3周してください」→ 時速100kmで3周 → あつあつ
   → レイ「…あつっ」（§19 F4：レイは猫舌）→ ババア「また来るよ！」→ 決め台詞。
 """
 import os, sys, math, json, shutil
@@ -186,12 +186,14 @@ def rei_state(t):
     elif NEKO - 0.15 <= t < NEKO + 0.7: pn = "touch"
     elif NEKO + 0.7 <= t < HANNO + 0.2 or t >= TAG - 0.2: pn = "fan"
     look = NY.lerp(flat(REI0, BABA0), 0.6).normalized()
+    if META - 0.05 <= t < DOU - 0.1: look = NY                                     # カメラ（視聴者）を見る
     if t >= TAG: look = NY.lerp(flat(REI0, TAG_CAM), 0.5).normalized()
     return Matrix.Translation(REI0) @ rot_to(look), pn, True
 def shin_state(t):
     pn = "flail" if (DOU <= t < FREEZE_END or LAP - 0.2 <= t < LAP_END + 0.2 or HANNO <= t < HANNO + 1.4 or t < 1.0) else "idle"
     hop = 0.07 * abs(math.sin(10 * t)) if pn == "flail" and not (FREEZE <= t < FREEZE_END) else 0.0
     look = flat(SHIN0, BABA0)
+    if META - 0.05 <= t < DOU - 0.1: look = NY                                     # カメラ（視聴者）を見る
     if LAP <= t < LAP_END: look = flat(SHIN0, lap_pos(t)[0])
     if t >= TAG: look = flat(SHIN0, REI0).lerp(NY, 0.5).normalized()
     return Matrix.Translation(SHIN0 + V((0, 0, hop))) @ rot_to(look), pn, True
@@ -242,8 +244,12 @@ def CK(t):
         c = CU(baba_head(t), flat(BABA0, REI0), 0.85, 0.1, -0.02, 28); return c[0], c[1], c[2], "bento"
     if t < MATENAI - 0.1:
         c = CU(rei_head(t), flat(REI0, BABA0), 0.8, 0.05, -0.04, 30); return c[0], c[1], c[2], "atame"
-    if t < DOU - 0.1:
+    if t < META - 0.05:
         c = CU(baba_head(t), flat(BABA0, REI0), 0.75, -0.1, -0.02, 27); return c[0], c[1], c[2], "matenai"
+    if t < META2 - 0.1:                                                            # メタ：シンがカメラを見て、つっこむ
+        u = ramp(t, META, META2 - META); c = CU(shin_head(t), NY, lerp(0.75, 0.62, u), 0.0, -0.02, 30); return c[0], c[1], c[2], "meta"
+    if t < DOU - 0.1:                                                              # メタ：レイがカメラを見て、こたえる
+        c = CU(rei_head(t), NY, 0.72, 0.0, -0.03, 30); return c[0], c[1], c[2], "meta2"
     if t < FREEZE - 0.4:
         c = CU(shin_head(t), flat(SHIN0, BABA0), 0.9, -0.12, -0.03, 28); return c[0], c[1], c[2], "dou"
     if t < ATATAME - 0.05:                                                        # ババアの肩ごしにレイ（ここで画面を止める）
@@ -315,7 +321,8 @@ def place(t_in):
     for pn, r_ in SHIN.items():
         on = pn == spose and svis; show(r_, on)
         if on: r_.matrix_world = sm
-    if spose == "flail": se = "shock" if mouth("shin", t) else "shockc"
+    if META - 0.05 <= t < DOU - 0.1: se = "coldtalk" if mouth("shin", t) else ("blink" if blink(t, 7) else "cold")   # メタ：しらけた半目
+    elif spose == "flail": se = "shock" if mouth("shin", t) else "shockc"
     elif talking("shin", t): se = "talk" if mouth("shin", t) else "base"
     else: se = "blink" if blink(t, 7) else "base"
     set_face(SHIN_FACE[spose], A("face_yota_%s.png" % se))

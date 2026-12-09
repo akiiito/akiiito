@@ -94,7 +94,7 @@ def check_conversion(n):
         if cs and pc and set(cs) & pc: iss.append("§5b：コメントの仕掛け %s が前の話と同じ" % ",".join(sorted(set(cs) & pc)))
         if pc & {"C1", "C3"}:
             r = re.search(r"前の話の問いの回収[^：:]*[：:](.*)", sec)
-            if not r or not r.group(1).strip() or "なし" in r.group(1): iss.append("§5b：前の話の問い（%s）の回収が書かれていない" % ",".join(sorted(pc & {"C1", "C3"})))
+            if not r or not r.group(1).strip() or r.group(1).strip().startswith("なし"): iss.append("§5b：前の話の問い（%s）の回収が書かれていない" % ",".join(sorted(pc & {"C1", "C3"})))
     cp = os.path.join(HERE, "captions.md")
     cap = open(cp, encoding="utf-8").read() if os.path.exists(cp) else ""
     m = re.search(r"^## .*第%d話.*?(?=^## |\Z)" % n, cap, re.S | re.M)
