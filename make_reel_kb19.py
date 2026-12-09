@@ -204,7 +204,10 @@ def render_mp4():
     mp4 = os.path.join(HERE, "kb_ep19.mp4")
     src = os.path.join(HERE, "frames_KB19_post" if os.path.isdir(os.path.join(HERE, "frames_KB19_post")) else "frames_KB19", "%04d.png")
     fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb19_ui.ass[v]"
-    if os.environ.get("UI_FROM"):    # 前半が字幕入りの絵（作り直した後半だけに字幕をのせる）
+    if os.environ.get("UI_RANGE"):   # その区間だけ描き直した（ほかは字幕入りの絵）
+        a_, b_ = os.environ["UI_RANGE"].split("-")
+        fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]split[x][y];[y]ass=kb19_ui.ass[z];[x][z]overlay=enable='between(t,%s,%s)'[v]" % (a_, b_)
+    elif os.environ.get("UI_FROM"):    # 前半が字幕入りの絵（作り直した後半だけに字幕をのせる）
         fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]split[x][y];[y]ass=kb19_ui.ass[z];[x][z]overlay=enable='gte(t,%s)'[v]" % os.environ["UI_FROM"]
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
                     "-filter_complex", fc, "-map", "[v]", "-map", "1:a",

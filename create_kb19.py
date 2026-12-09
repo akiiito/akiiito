@@ -71,7 +71,8 @@ HOLD = {"R": ((-0.18, 0.24, 1.2), (-0.1, 0.44, 1.3)), "L": ((0.18, 0.24, 1.2), (
 REI_POSES = {
     "idle": None,
     "tel": {"R": ((-0.22, 0.1, 1.17), (-0.14, 0.06, 1.38))},                     # 受話器を耳に
-    "card": HOLD,                                                                # 掲示カード／モバイルバッテリーをかかげる
+    "card": HOLD,                                                                # モバイルバッテリーをかかげる
+    "sign": {"R": ((-0.2, 0.22, 1.08), (-0.15, 0.42, 1.1)), "L": ((0.2, 0.22, 1.08), (0.15, 0.42, 1.1))},   # 掲示カード：下の角を持つ（文字に手がかからない）
 }
 REI = {}
 for pn in REI_POSES:
@@ -191,7 +192,8 @@ MARY_SIDE = V((1.3, 3.34, 0))                                # 最後：レイ�
 FLOAT = 0.34                                                 # 宙に浮く高さ
 def rei_state(t):
     if t < OKYAKU + 0.5: pn = "tel"
-    elif TSUWA - 0.1 <= t < JUDEN + 0.2 or BATT - 0.1 <= t < MATA: pn = "card"
+    elif TSUWA - 0.1 <= t < JUDEN + 0.2: pn = "sign"
+    elif BATT - 0.1 <= t < MATA: pn = "card"
     else: pn = "idle"
     look = NY
     if TSUWA - 0.35 <= t < SHINAI: look = NY.lerp(flat(REI0, MARY_FAR), ramp(t, TSUWA - 0.35, 0.3)).normalized()    # メリーさんへふり向く
@@ -365,10 +367,10 @@ def place(t_in):
     set_face(SHIN_FACE[spose], A("face_yota_%s.png" % se))
     # 掲示カード／モバイルバッテリー：レイの胸の前に（かかげる）
     CARD.hide_render = True; PKG.hide_render = True
-    if rpose == "card":
+    if rpose in ("card", "sign"):
         u = ramp(t, (TSUWA if t < JUDEN + 0.5 else BATT) - 0.1, 0.3)
         n = (rm.to_3x3() @ PY).normalized()
-        if t < JUDEN + 0.5: plane_at(CARD, rm @ V((0, 0.4, lerp(1.08, 1.22, u))), n, 0.3, 0.21); CARD.hide_render = False
+        if t < JUDEN + 0.5: plane_at(CARD, rm @ V((0, 0.45, lerp(1.1, 1.22, u))), n, 0.3, 0.21); CARD.hide_render = False
         else: plane_at(PKG, rm @ V((0, 0.4, lerp(1.06, 1.2, u))), n, 0.17, 0.227); PKG.hide_render = False
     # 丸影
     rp = rm.to_translation(); BLOB_REI.location = (rp.x, rp.y, 0.003)
