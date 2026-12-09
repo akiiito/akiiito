@@ -3,7 +3,8 @@
          python3 kb_check.py all     … 全話＋実績（kb_metrics.csv）と並べる
 見るところ（kb_production_rules.md の「数値ルール」と対応）:
   最初の声/文字が出る時刻、3〜10秒の空白、5秒を超える空白、字幕1行の長さ、
-  決め台詞の有無・直前の間・決め台詞後の長さ。"""
+  決め台詞の有無・直前の間・決め台詞後の長さ。
+  第20話から：制作シートの §5b（コメント・フォローの仕掛け）と captions.md の固定コメント案（rules §19）。"""
 import sys, importlib, csv, os, re
 import kb_lines
 
@@ -60,6 +61,44 @@ def check(name):
             issues.append("決め台詞の表記が統一形「%s」と違う：%s" % (CANON, t[2].replace("\\\\N", "")))
     return info, issues
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+CONV_FROM = 20                                   # §19 を必須にした最初の話
+
+def section(md, head):
+    m = re.search(r"^## %s.*?$(.*?)(?=^## |\Z)" % re.escape(head), md, re.S | re.M)
+    return m.group(1) if m else None
+
+def check_conversion(n):
+    """rules §19：コメント・フォローの仕掛けが制作シートと captions.md にあるか"""
+    iss = []
+    p = os.path.join(HERE, "kb_eps", "ep%d.md" % n)
+    if not os.path.exists(p): return ["制作シート kb_eps/ep%d.md がない" % n]
+    md = open(p, encoding="utf-8").read()
+    sec = section(md, "5b")
+    if sec is None: return ["制作シートに §5b（コメント・フォローの仕掛け）がない"]
+    cs = sorted(set(re.findall(r"\bC[1-6]\b", sec))); fs = sorted(set(re.findall(r"\bF[1-5]\b", sec)))
+    if not cs: iss.append("§5b：コメントの仕掛け（C1〜C6）が選ばれていない")
+    if not fs: iss.append("§5b：フォローの仕掛け（F1〜F5）が選ばれていない")
+    m = re.search(r"書きそうなコメント[^：:]*[：:](.*)", sec)
+    if not m or len([x for x in re.split(r"[／/、「」\n]", m.group(1)) if x.strip()]) < 3:
+        iss.append("§5b：視聴者が書きそうなコメントが3つない")
+    pp = os.path.join(HERE, "kb_eps", "ep%d.md" % (n - 1))
+    if os.path.exists(pp):
+        prev = section(open(pp, encoding="utf-8").read(), "5b") or ""
+        pc = set(re.findall(r"\bC[1-6]\b", prev.split("フォローの仕掛け")[0]))
+        if cs and pc and set(cs) & pc: iss.append("§5b：コメントの仕掛け %s が前の話と同じ" % ",".join(sorted(set(cs) & pc)))
+        if pc & {"C1", "C3"}:
+            r = re.search(r"前の話の問いの回収[^：:]*[：:](.*)", sec)
+            if not r or not r.group(1).strip() or "なし" in r.group(1): iss.append("§5b：前の話の問い（%s）の回収が書かれていない" % ",".join(sorted(pc & {"C1", "C3"})))
+    cp = os.path.join(HERE, "captions.md")
+    cap = open(cp, encoding="utf-8").read() if os.path.exists(cp) else ""
+    m = re.search(r"^## .*第%d話.*?(?=^## |\Z)" % n, cap, re.S | re.M)
+    if not m: iss.append("captions.md に第%d話がない" % n)
+    else:
+        if "固定コメント" not in m.group(0): iss.append("captions.md 第%d話：固定コメント案がない" % n)
+        if "返信" not in m.group(0): iss.append("captions.md 第%d話：レイの返信案がない" % n)
+    return iss
+
 def metrics():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_metrics.csv")
     if not os.path.exists(p): return {}
@@ -71,6 +110,8 @@ if __name__ == "__main__":
     M = metrics(); bad = 0
     for n in sorted(names, key=lambda s: (int(re.sub(r"\D", "", s)), s)):
         info, iss = check(n)
+        num = int(re.sub(r"\D", "", n))
+        if num >= CONV_FROM: iss += check_conversion(num)
         m = M.get(n[2:], {})
         mtxt = ("  実績: %s回 視聴%s/%s秒 (%.0f%%) スキップ%s%%" % (m["views"], m["avg_watch_s"], m["dur_s"],
                 100 * float(m["avg_watch_s"]) / float(m["dur_s"]), m["skip_rate"])) if m else ""
