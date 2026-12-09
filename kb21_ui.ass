@@ -26,6 +26,10 @@ Dialogue: 19,0:00:00.55,0:00:00.80,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&HFFFFFF&\1
 Dialogue: 18,0:00:00.55,0:00:01.35,count,,0,0,0,,{\an5\pos(380,560)\fs130\c&H30E0FF&\3c&H000000&\bord8\frz-8\fscx230\fscy230\t(0,90,\fscx100\fscy100)\t(650,800,\alpha&HFF&)\i1}ドガァン
 Dialogue: 15,0:00:00.90,0:00:04.35,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 118 1168 l 602 1168 l 602 1232 l 118 1232{\p0}
 Dialogue: 16,0:00:00.90,0:00:04.35,count,,0,0,0,,{\an5\pos(360,1200)\fs36\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※前回の答え：ターボババア
+Dialogue: 10,0:00:02.90,0:00:06.40,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H30&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 40 70 l 680 70 l 680 250 l 40 250{\p0}
+Dialogue: 11,0:00:02.90,0:00:06.40,count,,0,0,0,,{\an5\pos(360,125)\fs50\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}当てた人：なし
+Dialogue: 11,0:00:03.20,0:00:06.40,count,,0,0,0,,{\an5\pos(360,190)\fs30\c&H30E0FF&\3c&H000000&\bord3\fad(120,120)}※次の話の公開までに当てた人は、
+Dialogue: 11,0:00:03.20,0:00:06.40,count,,0,0,0,,{\an5\pos(360,230)\fs30\c&H30E0FF&\3c&H000000&\bord3\fad(120,120)}動画の中で表彰します
 Dialogue: 10,0:00:09.45,0:00:11.05,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H70&\bord0\shad0\fad(80,0)}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
 Dialogue: 11,0:00:09.45,0:00:11.05,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H20&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)}m 40 250 l 680 250 l 680 360 l 40 360{\p0}
 Dialogue: 12,0:00:09.45,0:00:11.05,count,,0,0,0,,{\an5\pos(360,305)\fs60\c&HFFFFFF&\3c&H000000&\bord5\fscx135\fscy135\t(0,140,\fscx100\fscy100)}レイは、どうする？
