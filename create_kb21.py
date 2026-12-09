@@ -329,8 +329,8 @@ def place(t_in):
     # のり弁
     BOX.hide_render = False
     if t < 0.5: BOX.hide_render = True
-    elif rpose == "give": BOX.matrix_world = rm @ Matrix.Translation(V((0, 0.42, 1.2))) @ Matrix.Rotation(math.radians(-50), 4, "X")
-    elif bpose == "hold" and bvis: BOX.matrix_world = bm @ Matrix.Translation(V((0, 0.33, 1.13)))
+    elif rpose == "give": BOX.matrix_world = rm @ Matrix.Translation(V((0, 0.42, 1.2))) @ Matrix.Rotation(math.radians(-50), 4, "X") @ Matrix.Rotation(math.pi, 4, "Z")   # ふたの文字を客（カメラ）側に向ける（第21話：上下逆だった）
+    elif bpose == "hold" and bvis: BOX.matrix_world = bm @ Matrix.Translation(V((0, 0.33, 1.13))) @ Matrix.Rotation(math.pi, 4, "Z")   # ふたの文字をカメラ側へ
     elif bpose == "run" and LAP <= t < LAP_END: BOX.matrix_world = bm @ Matrix.Translation(V((-0.15, 0.38, 1.2)))
     elif bvis or t >= EXIT: BOX.matrix_world = Matrix.Translation(BENTO_C) @ Matrix.Rotation(math.radians(90 + 20), 4, "Z")
     else: BOX.hide_render = True

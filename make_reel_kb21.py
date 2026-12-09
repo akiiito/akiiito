@@ -41,6 +41,18 @@ STY = (
     "Style: count,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1\n")
 
 LAPS = [LAP + k * (LAP_END - LAP) / 3 for k in range(3)]
+LAPD = (LAP_END - LAP) / 3
+
+# ---- 接客バトル：ターボババア × レイ（絶対事項：毎話バトル。ユーザー指示 2026-12-09）
+FIGHT = ATAME + 0.6; HUD0 = ATAME; HUD_END = TAG - 0.6; KO = ATSU + 0.3
+def ramp(t, t0, d): return min(1.0, max(0.0, (t - t0) / d))
+def hp_baba(t):
+    h = 100.0
+    for k, t0 in enumerate(LAPS): h -= 30 * ramp(t, t0 + LAPD * 0.6, 0.3)           # 接客技③：1周ごとに1 HIT
+    return h - 10 * ramp(t, KO - 0.25, 0.25)                                          # K.O.（あつあつ）
+def hp_rei(t):
+    return (100 - 30 * ramp(t, MATENAI + 0.5, 0.3) - 35 * ramp(t, DOU + 0.5, 0.3)      # 急かし／足踏み（ピンチ）
+            - 5 * ramp(t, NEKO + 0.1, 0.2))                                            # 猫舌（自爆）
 
 def build_ui(path):
     ev = []
@@ -72,12 +84,49 @@ def build_ui(path):
     flash(0.55); SFXT(380, 560, 130, "&H30E0FF&", "ドガァン", 0.55, 0.8, -8)
     NOTE(360, 1200, "※前回の答え：ターボババア", 0.9, MATENAI - 0.05, 36)
     # 当てた人（ユーザー確認 2026-12-09：なし）→ 次からは公開までに当てた人を表彰する
-    S(ATAME, DOU - 0.05, rect(40, 70, 680, 250), "&H000000&", "&H30&", 10, pop + r"\fad(60,120)")
-    T(360, 125, 50, "&HFFFFFF&", "当てた人：なし", ATAME, DOU - 0.05, 11, pop + r"\fad(60,120)", 5)
-    T(360, 190, 30, "&H30E0FF&", "※次の話の公開までに当てた人は、", ATAME + 0.3, DOU - 0.05, 11, r"\fad(120,120)", 3)
-    T(360, 230, 30, "&H30E0FF&", "動画の中で表彰します", ATAME + 0.3, DOU - 0.05, 11, r"\fad(120,120)", 3)
+    BY = 770   # 上はバトルのHPバーなので、帯は胸の高さ（字幕・注釈とも重ならない）
+    S(ATAME, DOU - 0.05, rect(40, BY, 680, BY + 170), "&H000000&", "&H30&", 10, pop + r"\fad(60,120)")
+    T(360, BY + 45, 48, "&HFFFFFF&", "当てた人：なし", ATAME, DOU - 0.05, 11, pop + r"\fad(60,120)", 5)
+    T(360, BY + 103, 30, "&H30E0FF&", "※次の話の公開までに当てた人は、", ATAME + 0.3, DOU - 0.05, 11, r"\fad(120,120)", 3)
+    T(360, BY + 142, 30, "&H30E0FF&", "動画の中で表彰します", ATAME + 0.3, DOU - 0.05, 11, r"\fad(120,120)", 3)
     NOTE(360, 1200, "※メタ発言です", META + 0.4, META2 - 0.05, 36)
     NOTE(360, 1200, "※1日2〜4本、投稿しています", META2 + 0.1, DOU - 0.05, 36)   # ユーザー指示：公開までが短い理由（フォローのきっかけにも）
+    # ---- 接客バトル（HUD：2択で画面が止まる間は消す）
+    def emove(t0, t1, small, name):
+        S(t0, t1, para(100, 470, 720, 580, 30), "&H302000&", "&H30&", 12, r"\move(620,0,0,0,0,120)\fad(0,150)")
+        E(t0, t1, "count", r"{\an6\move(1020,495,690,495,0,120)\fs30\c&HFFFFFF&\3c&H000000&\bord3\i1\fad(0,150)}%s" % small, 13)
+        E(t0, t1, "count", r"{\an6\move(1020,545,690,545,0,120)\fs%d\c&HF080FF&\3c&H000000&\bord6\i1\fad(0,150)}%s" % (min(50, int(560 / max(1, len(name)))), name), 13)
+    def dmg(x, y, txt, t0, col="&H3030FF&"):
+        T(x, y, 54, col, txt, t0, t0 + 0.8, 18, r"\move(%d,%d,%d,%d,0,800)\t(500,800,\alpha&HFF&)" % (x, y, x, y - 60), 5)
+    def bar(x0, x1, y0, y1, hpf, t0, t1, col):
+        t = t0; step = 1 / 24
+        while t < t1 - 1e-6:
+            u = min(t1, t + step); hk = max(0.0, hpf(t)); low = hk <= 40
+            S(t, u, para(x0 - 4, y0 - 4, x1 + 4, y1 + 4), "&H101010&", "&H20&", 11)
+            if hk > 0: S(t, u, para(x0, y0, x0 + (x1 - x0) * hk / 100, y1), ("&H3030F0&" if int(t * 6) % 2 else "&H2020C0&") if low else col, "&H00&", 12)
+            t = u
+    for a, b in ((HUD0, FREEZE), (FREEZE_END, HUD_END)):
+        bar(210, 700, 70, 102, hp_baba, a, b, "&HF070D0&")
+        T(112, 86, 24, "&HF0B0FF&", "ターボババア", a, b, 13, "", 3)
+        T(585, 125, 22, "&HFFFFFF&", "時速100km", a, b, 13, "", 2)
+        bar(210, 560, 150, 172, hp_rei, a, b, "&HF0C040&")
+        T(112, 161, 24, "&HFFFFFF&", "レイ", a, b, 13, "", 3)
+    T(360, 560, 64, "&HFFFFFF&", "ROUND 1", FIGHT - 0.6, FIGHT, 17, pop + r"\i1", 6)
+    T(360, 570, 150, "&H30C0FF&", "FIGHT!", FIGHT, FIGHT + 0.8, 17, r"\i1\frz6\fscx220\fscy220\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 9, "&H000060&")
+    emove(MATENAI + 0.1, META - 0.05, "ババアの技", "急かし：30秒も待てない")
+    flash(MATENAI + 0.5); dmg(600, 200, "-30", MATENAI + 0.5)
+    emove(DOU + 0.1, FREEZE - 0.05, "ババアの技", "足踏み：時速100km")
+    flash(DOU + 0.5, "&H4040FF&"); dmg(600, 200, "-35", DOU + 0.5)
+    T(360, 660, 90, "&H3030FF&", "PINCH", DOU + 0.9, FREEZE - 0.05, 17, pop + r"\i1\frz-5", 7, "&HFFFFFF&")
+    T(360, 700, 96, "&H30E0FF&", "COUNTER", ATATAME + 0.15, ATATAME + 0.95, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 8, "&H003060&")
+    for k, t0 in enumerate(LAPS):
+        th = t0 + LAPD * 0.6
+        flash(th); dmg(560, 130, "-30", th, "&H30E0FF&")
+        T(600, 260, 44, "&H30E0FF&", "%d HIT" % (k + 1), th, (LAPS[k + 1] + LAPD * 0.6) if k < 2 else KO + 1.0, 17, pop + r"\i1", 5)
+    flash(KO - 0.25)
+    T(360, 640, 190, "&H2020F0&", "K.O.", KO, KO + 1.0, 18, r"\fscx135\fscy135\t(0,140,\fscx100\fscy100)\i1\frz8\fad(0,200)", 10, "&HFFFFFF&")
+    dmg(560, 200, "-5", NEKO + 0.1)
+    T(560, 260, 34, "&H3030FF&", "自爆", NEKO + 0.2, NEKO + 1.0, 18, pop + r"\i1", 4, "&HFFFFFF&")
     # ---- §19 C2：2択の分かれ道（画面が止まる）
     F0, F1 = FREEZE, FREEZE_END
     S(F0, F1, rect(0, 0, 720, 1280), "&H000000&", "&H70&", 10, r"\fad(80,0)")
@@ -100,7 +149,7 @@ def build_ui(path):
           r"\fscx160\fscy160\t(0,100,\fscx100\fscy100)\i1\frz-6", 10, "&H002060&")
     SFXT(360, 330, 110, "&HFFFFFF&", "ビュン", LAP + 0.1, 0.6, 6)
     NOTE(360, 1200, "※時速100km × 3周", LAP + 0.2, LAP_END, 38)
-    SFXT(520, 520, 150, "&H30E0FF&", "チン", LAP_END + 0.1, 0.9, 8)
+    SFXT(520, 420, 150, "&H30E0FF&", "チン", LAP_END + 0.1, 0.75, 8)
     NOTE(360, 1200, "※空気で、温まりました", ATSU + 0.3, NEKO - 0.05, 36)
     NOTE(360, 1200, "※レイは、猫舌です", NEKO + 0.5, MATA - 0.05, 40)
     SFXT(380, 520, 130, "&HFFFFFF&", "ビュン", EXIT, 0.6, -6)
@@ -158,6 +207,11 @@ def build_sfx():
     add(glass(), 0.05, 0.6); add(bigthud(), 0.55, 0.5); add(K.hit(1.6), 0.55, 0.45)
     add(sweep(1800, 500, 0.35) * 0.4, 0.4, 0.3)                       # キキーッ（急ブレーキ）
     add(K.whoosh(0.25), ATAME, 0.25)
+    add(K.hit(1.2), FIGHT, 0.45); add(K.whoosh(0.3), FIGHT - 0.1, 0.3)       # バトル
+    add(K.hit(1.0), MATENAI + 0.5, 0.4); add(K.hit(1.2), DOU + 0.5, 0.4)
+    add(K.whoosh(0.25), ATATAME + 0.1, 0.35); add(K.hit(1.0), ATATAME + 0.2, 0.35)
+    for t0 in LAPS: add(K.hit(1.4), t0 + LAPD * 0.6, 0.35)
+    add(K.hit(2.0), KO - 0.25, 0.45); add(bigthud(), KO, 0.4); add(K11.ko_bell(), KO, 0.3)
     add(K.whoosh(0.3), DOU, 0.3)
     add(K11.tape_stop(0.4), FREEZE - 0.05, 0.4); add(clock_ticks(FREEZE_END - FREEZE - 0.1), FREEZE + 0.1, 0.5)
     add(K11.pinpon(), ATATAME, 0.4)
