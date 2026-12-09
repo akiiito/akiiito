@@ -153,10 +153,11 @@ def bgm():
         t += 0.6 if t < MAE else 0.45; k += 1
     beat = 60 / 104; t = TSUWA + 0.6; k = 0                            # 用件は充電：とぼけた電子音
     lead = ["C5", "E5", "G5", "E5", "F5", "D5", "B4", "D5"]
-    while t < TAG - 0.4:
+    while t < TAG - 1.3:
         add(B.chip(B.nf(["C3", "A2", "F2", "G2"][(k // 4) % 4]), 0.2, 0.45), t, 0.06)
         if k % 2 == 1: add(B.chip(B.nf(lead[(k // 2) % 8]), 0.16, 0.22), t, 0.04)
         t += beat; k += 1
+    add(B.chip(B.nf("C3"), 0.6, 0.45), t, 0.06); add(B.chip(B.nf("C5"), 0.5, 0.22), t, 0.04)   # 曲をとちゅうで切らず、ドで終わる
 
 def build_sfx():
     bgm()
@@ -185,13 +186,15 @@ def telephone(voice):
 def render_mp4():
     R.LINES = [tuple(l) for l in json.load(open(LINES_JSON, encoding="utf-8"))]
     voice = telephone(np.load(VOICE_NPY))
+    last_end = max(l[1] for l in R.LINES)
+    assert len(voice) >= R.n_(last_end + 0.1), "声のファイルが短い（%.2f秒 < 最後の台詞 %.2f秒）：--voice で作り直す" % (len(voice) / SR, last_end)
     voice = np.concatenate([voice, np.zeros((max(0, R.n_(DUR + TAIL + 1) - len(voice)), 2))])
     R.MIX = np.zeros_like(voice); build_sfx()
     tg = kb_brand.find(R.LINES)
     if tg: R.MIX = kb_brand.tagline(R.MIX, SR, tg[0], tg[1])   # 決め台詞の音の型（シリーズ共通）
     R.MIX = voice + X.duck(R.MIX, voice)
     out = R.MIX[: R.n_(DUR + TAIL)].copy()
-    out[-R.n_(0.04):] *= np.linspace(1, 0, R.n_(0.04))[:, None]
+    out[-R.n_(0.8):] *= np.linspace(1, 0, R.n_(0.8))[:, None] ** 1.5           # 最後は0.8秒かけて小さくする（ブツ切りにしない）
     out = np.tanh(out * 1.1 / max(1e-9, np.percentile(np.abs(out), 99.9))) * 0.8
     wav = os.path.join(HERE, "kb19_audio.wav")
     with wave.open(wav, "wb") as w:
@@ -201,6 +204,8 @@ def render_mp4():
     mp4 = os.path.join(HERE, "kb_ep19.mp4")
     src = os.path.join(HERE, "frames_KB19_post" if os.path.isdir(os.path.join(HERE, "frames_KB19_post")) else "frames_KB19", "%04d.png")
     fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb19_ui.ass[v]"
+    if os.environ.get("UI_FROM"):    # 前半が字幕入りの絵（作り直した後半だけに字幕をのせる）
+        fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]split[x][y];[y]ass=kb19_ui.ass[z];[x][z]overlay=enable='gte(t,%s)'[v]" % os.environ["UI_FROM"]
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
                     "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "slow", "-maxrate", "16M", "-bufsize", "32M",
