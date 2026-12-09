@@ -171,7 +171,6 @@ def build_sfx():
     add(K11.plop(500), JUDEN + 0.4, 0.3)
     add(K11.beep(), BATT + 0.3, 0.3)
     add(K11.plop(700), MATA + 0.3, 0.3)
-    add(ring(1.2), RING2, 0.5)
 
 def telephone(voice):
     """TEL_END までのメリーさんの声を、電話ごしの音（帯域をしぼって少しひずませる）にする"""
@@ -192,6 +191,7 @@ def render_mp4():
     R.MIX = np.zeros_like(voice); build_sfx()
     tg = kb_brand.find(R.LINES)
     if tg: R.MIX = kb_brand.tagline(R.MIX, SR, tg[0], tg[1])   # 決め台詞の音の型（シリーズ共通）
+    add(ring(1.2), RING2, 0.5)                                 # 決め台詞のあとの着信（シリーズ共通の処理で消されないよう、後から足す）
     R.MIX = voice + X.duck(R.MIX, voice)
     out = R.MIX[: R.n_(DUR + TAIL)].copy()
     out[-R.n_(0.8):] *= np.linspace(1, 0, R.n_(0.8))[:, None] ** 1.5           # 最後は0.8秒かけて小さくする（ブツ切りにしない）
