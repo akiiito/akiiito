@@ -123,11 +123,15 @@ def build_ui(path):
     T(360, 640, 190, "&H2020F0&", "K.O.", KO, KO + 1.0, 18, r"\fscx135\fscy135\t(0,140,\fscx100\fscy100)\i1\frz8\fad(0,200)", 10, "&HFFFFFF&")
     NOTE(360, 1200, "※成仏しかけました", KO + 0.3, JOBU + 1.6, 40)
     NOTE(360, 1200, "※お会計：お茶 1本", MATA + 0.2, KONAI - 0.05, 38)
-    # ---- §19 C3：隠れ異常（答えは翌日の固定コメント）
-    S(HINT, END, rect(40, 220, 680, 470), "&H000000&", "&H30&", 14, pop)
-    T(360, 290, 54, "&HFFFFFF&", "この話に、1つだけ", HINT, END, 15, pop, 5)
-    T(360, 360, 54, "&HFFFFFF&", "おかしな所があります", HINT + 0.15, END, 15, pop, 5)
-    T(360, 432, 32, "&H30E0FF&", "答えは、明日の固定コメントで", HINT + 0.6, END, 15, r"\fad(150,0)", 3)
+    # ---- §19 C3：隠れ異常（答えは次の話＝F2）
+    S(HINT, YOKOKU, rect(40, 250, 680, 420), "&H000000&", "&H30&", 14, pop)
+    T(360, 310, 50, "&HFFFFFF&", "1つだけ、おかしな所がある", HINT, YOKOKU, 15, pop, 5)
+    T(360, 380, 32, "&H30E0FF&", "どこか、わかりますか？", HINT + 0.3, YOKOKU, 15, r"\fad(150,0)", 3)
+    # ---- §19 F1：次の客の予告（閉まったドアの外に、幽霊がずらり）
+    S(YOKOKU, END, rect(40, 220, 680, 470), "&H000000&", "&H30&", 14, pop)
+    T(360, 280, 44, "&HFFD0A0&", "次の夜――", YOKOKU, END, 15, pop, 4)
+    T(360, 350, 54, "&HFFFFFF&", "幽霊が、なかまを連れて来る", YOKOKU + 0.2, END, 15, pop, 5)
+    T(360, 432, 32, "&H30E0FF&", "おかしな所の答えも、次の話で", YOKOKU + 0.6, END, 15, r"\fad(150,0)", 3)
     # ---- 字幕
     starts = sorted(l[0] for l in R.LINES)
     for st_, en, text, _, _, who in R.LINES:
@@ -206,6 +210,7 @@ def render_mp4():
     if tg: R.MIX = kb_brand.tagline(R.MIX, SR, tg[0], tg[1])   # 決め台詞の音の型（シリーズ共通）
     # 決め台詞のあとの音は、共通の処理で消されないよう後から足す（第19話の反省）
     add(K11.tick() if hasattr(K11, "tick") else K.hit(0.3), HINT, 0.4)      # 最後：隠れ異常の問い
+    add(K11.pinpon() * 0.5, YOKOKU + 0.1, 0.3); add(ghost_whoosh(1.6), YOKOKU, 0.3)   # 予告：閉まったドアの前で、チャイム
     R.MIX = voice + X.duck(R.MIX, voice)
     out = R.MIX[: R.n_(DUR + TAIL)].copy()
     out[-R.n_(0.6):] *= np.linspace(1, 0, R.n_(0.6))[:, None] ** 1.5           # 最後は0.6秒かけて小さくする

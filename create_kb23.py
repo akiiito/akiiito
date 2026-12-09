@@ -119,7 +119,17 @@ def build_yurei(nm, arms):
     o.data.materials.append(KIMONO); o.parent = r_
     return r_
 YUREI = {pn: build_yurei("yurei_" + pn, arms) for pn, arms in YUREI_POSES.items()}
-MINI = build_yurei("mini_yurei", YUREI_POSES["idle"])               # §19 C3：隠れ異常（レジ奥のたなの上に、小さい幽霊がもう1人）
+MINI = build_yurei("mini_yurei", YUREI_POSES["idle"])
+def dup(root):
+    """幽霊のなかま：同じメッシュを使いまわした複製（§19 F1 の予告）"""
+    def cp(o, parent):
+        n = o.copy(); bpy.context.collection.objects.link(n); n.parent = parent
+        for c in o.children: cp(c, n)
+        return n
+    return cp(root, None)
+CROWD = [dup(YUREI["idle"]) for _ in range(9)]
+CROWD_P = [V((x, y, 0)) for x, y in ((0.55, -5.7), (2.45, -5.75), (-0.35, -6.2), (3.2, -6.25), (1.0, -6.6), (2.0, -6.7),
+                                     (-1.2, -6.9), (3.9, -7.0), (1.5, -7.4))]               # §19 C3：隠れ異常（レジ奥のたなの上に、小さい幽霊がもう1人）
 # ---- 小物：あったかいお茶（文字は入れない。緑の缶）
 def mat(name, col, **k): return ST.cmat(name, col, **k)
 def cyl(name, r, h, m, verts=32):
@@ -237,6 +247,7 @@ def yurei_pos(t):
     if t < MATA + 0.9: return YUREI_T.lerp(YUREI0, ramp(t, ATA - 0.2, 0.5))
     return YUREI0.lerp(Y_OUT, ramp(t, MATA + 0.9, 3.4))
 def yurei_state(t):
+    if t >= YOKOKU - 0.05: return Matrix.Translation(V((1.5, -5.4, fz(t)))) @ rot_to(PY), "hold", True     # 予告：先頭で、お茶を持って
     p = yurei_pos(t); up = fz(t) + 0.28 * ramp(t, KO, 0.8) * (1 - ramp(t, MATA, 0.8))            # 成仏しかけて、浮き上がる
     look = flat(p, REI0)
     if t < IRA - 0.1: look = PY
@@ -253,6 +264,7 @@ def yurei_face(t):
     if (MIE <= t < URA) or (KOWA <= t < TEIDEN) or (OTE + 0.6 <= t < ATTA - 0.1): return "shock"
     return "blink" if blink(t, 5) else "base"
 def tea_M(t, rm, ym):
+    if t >= YOKOKU - 0.05: return ym @ Matrix.Translation(V((0, 0.27, 1.02)))
     if t < ATA + 0.4 or t >= MATA + 0.9: return None
     if t < ATTA - 0.15: return rm @ Matrix.Translation(V((0, 0.46, 1.2)))
     return ym @ Matrix.Translation(V((0, 0.27, 1.02)))
@@ -273,6 +285,7 @@ OPEN_CAM = (V((1.45, -2.75, 1.6)), V((1.5, -5.0, 1.5)), 30)                   # 
 SIDE_CAM = (V((1.12, 3.6, 1.62)), V((1.66, 2.6, 1.5)), 26)                      # レイの肩ごし：のびてくる、つめたい手
 OUT_CAM = (V((2.2, 3.0, 1.9)), V((1.5, -1.0, 1.1)), 22)                     # レジの前から入口：ドアをすりぬけて帰る
 HINT_CAM = (V((1.15, 0.75, 2.05)), V((1.7, 3.6, 1.45)), 20)                     # 客の側・高め：店全体（隠れ異常をさがす）
+YOKOKU_CAM = (V((1.45, -3.3, 1.5)), V((1.5, -6.2, 1.45)), 24)                  # 入口の内側：閉まったドアの外に、幽霊がずらり
 def POV(t):
     """幽霊の目線（逆視点）：幽霊の目の高さから、レイを見る"""
     yh = yurei_head(t); rh = rei_head(t)
@@ -304,7 +317,8 @@ def CK(t):
     if t < HINT - 0.05:
         u = ramp(t, TAG, HINT - TAG); c = CU(rei_head(t), flat(REI0, YUREI0).lerp(NY, 0.4), lerp(1.15, 1.0, u), -0.1, -0.05, 28)
         return c[0], c[1] + V((0, 0, -0.06)), c[2], "tagline"
-    return HINT_CAM + ("hint",)
+    if t < YOKOKU - 0.05: return HINT_CAM + ("hint",)
+    return YOKOKU_CAM + ("yokoku",)
 
 def aim(o, p, look):
     o.location = p; o.rotation_euler = (look - p).to_track_quat("-Z", "Y").to_euler()
@@ -359,6 +373,9 @@ def place(t):
     set_face(YUREI_FACE[ypose], A("face_yurei_%s.png" % yurei_face(t)))
     for sl, h_, sd in POVH: sl.hide_render = h_.hide_render = not pov
     if pov: pov_hands(tc, cp, look, ypose)
+    for k, (r_, p) in enumerate(zip(CROWD, CROWD_P)):
+        on = t >= YOKOKU - 0.05; show(r_, on)
+        if on: r_.matrix_world = Matrix.Translation(p + V((0, 0, 0.22 + 0.04 * math.sin(t * 2.0 + k)))) @ rot_to(PY)
     MINI.matrix_world = Matrix.Translation(MINI_P + V((0, 0, 0.02 * math.sin(t * 2.6)))) @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Diagonal(V((0.17, 0.17, 0.17, 1)))
     set_face(MINI_FACE, A("face_yurei_%s.png" % ("blink" if blink(t, 11) else "base")))
     tm = tea_M(tc, rm, ym)

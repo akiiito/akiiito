@@ -141,6 +141,26 @@ def check_charm(n):
         if not m or len(m.group(1)) < 15: iss.append("§11b：L1・L2 の話なのに「見せたくなる理由」（だれが・だれに・どの場面を・なぜ）がない")
     return iss
 
+FOLLOW_FROM = 23                                 # §19 フォロー最優先（F1 毎話・評価17は5点・8項目の7は8点以上）
+def check_follow(n):
+    iss = []
+    p = os.path.join(HERE, "kb_eps", "ep%d.md" % n)
+    if not os.path.exists(p): return []
+    md = open(p, encoding="utf-8").read()
+    sec = section(md, "5b") or ""
+    fl = re.search(r"フォローの仕掛け[^：:\n]*[：:]([^\n]*)", sec)
+    fs = set(re.findall(r"\bF[1-5]\b", fl.group(1) if fl else ""))
+    if "F1" not in fs: iss.append("フォロー最優先：§5b に F1（次の客の具体的な予告）がない")
+    if not fs & {"F2", "F5"}: iss.append("フォロー最優先：§5b に F2 か F5 がない")
+    m = re.search(r"^\|\s*17\s*\|[^|]*\|\s*(\d+)\s*\|", section(md, "11.") or "", re.M)
+    if not m or int(m.group(1)) < 5: iss.append("フォロー最優先：制作前評価17（フォローする理由）が5点でない")
+    m = re.search(r"^\|\s*7\s*\|[^|]*\|\s*(\d+)\s*\|", section(md, "11b") or "", re.M)
+    if not m or int(m.group(1)) < 8: iss.append("フォロー最優先：§11b 項目7（再訪・フォロー誘発力）が8点未満")
+    src = os.path.join(HERE, "make_reel_kb%d.py" % n)
+    if os.path.exists(src) and "次の夜" not in open(src, encoding="utf-8").read() and "次の客" not in open(src, encoding="utf-8").read():
+        iss.append("フォロー最優先：make_reel_kb%d.py に次の客の予告（「次の夜」「次の客」）の文字がない" % n)
+    return iss
+
 def metrics():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_metrics.csv")
     if not os.path.exists(p): return {}
@@ -156,6 +176,7 @@ if __name__ == "__main__":
         if num >= CONV_FROM: iss += check_conversion(num)
         if num >= BATTLE_FROM: iss += check_battle(num)
         if num >= CHARM_FROM: iss += check_charm(num)
+        if num >= FOLLOW_FROM: iss += check_follow(num)
         m = M.get(n[2:], {})
         mtxt = ("  実績: %s回 視聴%s/%s秒 (%.0f%%) スキップ%s%%" % (m["views"], m["avg_watch_s"], m["dur_s"],
                 100 * float(m["avg_watch_s"]) / float(m["dur_s"]), m["skip_rate"])) if m else ""
