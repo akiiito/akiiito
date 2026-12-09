@@ -68,6 +68,11 @@ def section(md, head):
     m = re.search(r"^## %s.*?$(.*?)(?=^## |\Z)" % re.escape(head), md, re.S | re.M)
     return m.group(1) if m else None
 
+def chosen_c(sec):
+    """§5b の「コメントの仕掛け：」の行だけ（前の話の記号への言及は数えない）"""
+    m = re.search(r"コメントの仕掛け[^：:\n]*[：:]([^\n]*)", sec)
+    return re.sub(r"[（(][^）)]*[）)]", "", m.group(1)) if m else ""
+
 def check_conversion(n):
     """rules §19：コメント・フォローの仕掛けが制作シートと captions.md にあるか"""
     iss = []
@@ -76,7 +81,7 @@ def check_conversion(n):
     md = open(p, encoding="utf-8").read()
     sec = section(md, "5b")
     if sec is None: return ["制作シートに §5b（コメント・フォローの仕掛け）がない"]
-    cs = sorted(set(re.findall(r"\bC[1-6]\b", sec))); fs = sorted(set(re.findall(r"\bF[1-5]\b", sec)))
+    cs = sorted(set(re.findall(r"\bC[1-6]\b", chosen_c(sec)))); fs = sorted(set(re.findall(r"\bF[1-5]\b", sec)))
     if not cs: iss.append("§5b：コメントの仕掛け（C1〜C6）が選ばれていない")
     if not fs: iss.append("§5b：フォローの仕掛け（F1〜F5）が選ばれていない")
     m = re.search(r"書きそうなコメント[^：:]*[：:](.*)", sec)
@@ -85,7 +90,7 @@ def check_conversion(n):
     pp = os.path.join(HERE, "kb_eps", "ep%d.md" % (n - 1))
     if os.path.exists(pp):
         prev = section(open(pp, encoding="utf-8").read(), "5b") or ""
-        pc = set(re.findall(r"\bC[1-6]\b", prev.split("フォローの仕掛け")[0]))
+        pc = set(re.findall(r"\bC[1-6]\b", chosen_c(prev)))
         if cs and pc and set(cs) & pc: iss.append("§5b：コメントの仕掛け %s が前の話と同じ" % ",".join(sorted(set(cs) & pc)))
         if pc & {"C1", "C3"}:
             r = re.search(r"前の話の問いの回収[^：:]*[：:](.*)", sec)
