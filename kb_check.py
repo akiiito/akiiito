@@ -104,6 +104,16 @@ def check_conversion(n):
         if "返信" not in m.group(0): iss.append("captions.md 第%d話：レイの返信案がない" % n)
     return iss
 
+BATTLE_FROM = 21
+def check_battle(n):
+    """絶対事項：毎話バトル（格ゲーUI）を入れる。make_reel_kbNN.py に必須の要素があるか"""
+    p = os.path.join(HERE, "make_reel_kb%d.py" % n)
+    if not os.path.exists(p): return ["make_reel_kb%d.py がない（バトルUIを確認できない）" % n]
+    src = open(p, encoding="utf-8").read()
+    need = [("FIGHT", "ROUND／FIGHT（開始の合図）"), ("bar(", "両者のHPバー"), ("の技", "敵の技名"),
+            ("接客技", "レイの接客技（技名）"), ("HIT", "HIT数"), ("K.O.", "K.O.")]
+    return ["バトル（絶対事項）：%s がない" % lab for key, lab in need if key not in src]
+
 def metrics():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_metrics.csv")
     if not os.path.exists(p): return {}
@@ -117,6 +127,7 @@ if __name__ == "__main__":
         info, iss = check(n)
         num = int(re.sub(r"\D", "", n))
         if num >= CONV_FROM: iss += check_conversion(num)
+        if num >= BATTLE_FROM: iss += check_battle(num)
         m = M.get(n[2:], {})
         mtxt = ("  実績: %s回 視聴%s/%s秒 (%.0f%%) スキップ%s%%" % (m["views"], m["avg_watch_s"], m["dur_s"],
                 100 * float(m["avg_watch_s"]) / float(m["dur_s"]), m["skip_rate"])) if m else ""
