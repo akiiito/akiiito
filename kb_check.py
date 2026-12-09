@@ -114,6 +114,33 @@ def check_battle(n):
             ("接客技", "レイの接客技（技名）"), ("HIT", "HIT数"), ("K.O.", "K.O.")]
     return ["バトル（絶対事項）：%s がない" % lab for key, lab in need if key not in src]
 
+CHARM_FROM = 23                                  # §20（感情の柱・8項目の自己評価）を必須にした最初の話
+def pillar(n):
+    p = os.path.join(HERE, "kb_eps", "ep%d.md" % n)
+    if not os.path.exists(p): return None
+    sec = section(open(p, encoding="utf-8").read(), "1.") or ""
+    m = re.search(r"感情の柱[^：:\n]*[：:][^\n]*?\b(L[0-2])\b", sec)
+    return m.group(1) if m else None
+def check_charm(n):
+    """rules §20：感情の柱（§1）と、8項目×10点の自己評価（§11b）"""
+    iss = []
+    p = os.path.join(HERE, "kb_eps", "ep%d.md" % n)
+    if not os.path.exists(p): return []
+    md = open(p, encoding="utf-8").read()
+    pl = pillar(n)
+    if not pl: iss.append("§1：感情の柱（L0／L1／L2）が書かれていない（rules §20）")
+    elif pillar(n - 1) == pl and pillar(n - 2) == pl: iss.append("§1：感情の柱 %s が3話続いている" % pl)
+    sec = section(md, "11b")
+    if sec is None: return iss + ["制作シートに §11b（8項目×10点の自己評価）がない（rules §20）"]
+    rows = re.findall(r"^\|\s*([1-8])\s*\|[^|]*\|\s*(\d+)\s*\|([^\n]*)$", sec, re.M)
+    if len({r[0] for r in rows}) < 8: iss.append("§11b：8項目すべてに点がついていない")
+    for k, sc, rest in rows:
+        if int(sc) <= 6 and "理由" not in rest and "直" not in rest: iss.append("§11b：項目%sが%s点（6点以下は直すか、直せない理由を書く）" % (k, sc))
+    if pl in ("L1", "L2"):
+        m = re.search(r"見せたくなる理由[^：:\n]*[：:]\s*(\S[^\n]*)", sec)
+        if not m or len(m.group(1)) < 15: iss.append("§11b：L1・L2 の話なのに「見せたくなる理由」（だれが・だれに・どの場面を・なぜ）がない")
+    return iss
+
 def metrics():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_metrics.csv")
     if not os.path.exists(p): return {}
@@ -128,6 +155,7 @@ if __name__ == "__main__":
         num = int(re.sub(r"\D", "", n))
         if num >= CONV_FROM: iss += check_conversion(num)
         if num >= BATTLE_FROM: iss += check_battle(num)
+        if num >= CHARM_FROM: iss += check_charm(num)
         m = M.get(n[2:], {})
         mtxt = ("  実績: %s回 視聴%s/%s秒 (%.0f%%) スキップ%s%%" % (m["views"], m["avg_watch_s"], m["dur_s"],
                 100 * float(m["avg_watch_s"]) / float(m["dur_s"]), m["skip_rate"])) if m else ""

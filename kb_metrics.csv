@@ -1,4 +1,4 @@
-ep,posted_at,elapsed,theme,type,dur_s,hook,ending_type,hypothesis,views,reach,skip_rate,avg_watch_s,ret3,ret5,ret10,ret20,ret_end,likes,like_rate,comments,saves,shares,share_rate,reposts,follows,discover_pct,comment_notes,prod_hours,cost,note
+ep,posted_at,elapsed,theme,type,dur_s,hook,ending_type,hypothesis,views,reach,skip_rate,avg_watch_s,ret3,ret5,ret10,ret20,ret_end,likes,like_rate,comments,saves,shares,share_rate,reposts,follows,discover_pct,comment_notes,prod_hours,cost,note,pillar,love_comments,return_requests
 1,,>=24h(2026-12-07集計),客の顔を見るな,E禁止事項+A格闘,44,,,,2393,,27.7,26,,,,,,,1.3,,,,,,,約95(全体),,,,
 2,,>=24h(2026-12-07集計),人面犬,A格闘,48,,,,1462,,24.5,20,,,,,,,0.7,,,,,,,約95(全体),,,,
 3,,>=24h(2026-12-07集計),のっぺらぼう,A格闘,48,,,,1474,,30.7,25,,,,,,,0.7,,,,,,,約95(全体),,,,
