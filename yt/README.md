@@ -105,12 +105,12 @@
 |---|---|
 | `yt/README.md` | このファイル（企画書とルール） |
 | `yt/reference_notes.md` | 参考の漫画動画から読みとった盛り上がりの型（R1〜R10）と、毎話の見方 |
-| `yt/ep1.md` / `yt/ep2.md` / `yt/ep3.md` | 各話の企画5案・選んだ理由・参考から取り入れる型・脚本（実測の秒）・制作前評価・制作後QC |
+| `yt/ep1.md` 〜 `yt/ep4.md` | 各話の企画5案・選んだ理由・参考から取り入れる型・脚本（実測の秒）・制作前評価・制作後QC |
 | `yt/ep1_script.py` / `yt/ep1_shots.py` | 第1話の脚本データ／止め絵の中身 |
-| `yt/render_ep1.py` / `yt/render_ep2.py` / `yt/render_ep3.py` / `yt/run_stills.sh` | 止め絵を描く（Blender 5.3・EEVEE） |
+| `yt/render_ep1.py` 〜 `yt/render_ep4.py` / `yt/run_stills.sh` | 止め絵を描く（Blender 5.3・EEVEE） |
 | `yt/ep_voice.py` | 声（AivisSpeech。`EP=N`） |
 | `yt/make_ep.py`（`EP=N`）/ `yt/manga.py` | 組み立て（コマ割り・縦書きの吹き出し・擬音・効果・UI・音・書き出し） |
 | `yt/make_ep1_assets.py` / `yt/assets/` | 貧乏神の顔 |
-| `yt/make_thumb_epN.py`（N=1〜3） | サムネ |
+| `yt/make_thumb_epN.py`（N=1〜4） | サムネ |
 | `yt/fonts/` | M PLUS Rounded 1c・Dela Gothic One（SIL Open Font License） |
-| `yt/kb_yt_epN.mp4` / `yt/thumb_epN.png` / `yt/epN_publish.md`（N=1〜3） | 完成動画・サムネ・タイトル案と概要欄と固定コメント |
+| `yt/kb_yt_epN.mp4` / `yt/thumb_epN.png` / `yt/epN_publish.md`（N=1〜4） | 完成動画・サムネ・タイトル案と概要欄と固定コメント |
