@@ -248,6 +248,12 @@ def build_sfx():
 def render_mp4():
     R.LINES = [tuple(l) for l in json.load(open(LINES_JSON, encoding="utf-8"))]
     voice = np.load(VOICE_NPY)
+    # ババアの「のり弁！急いでんだよ！」は、新しく作ると「のり弁！」のあとに0.6秒の間があき、
+    # 声もおかしくなった（ユーザー指摘）。第21話と同じ台詞なので、第21話の声（0.25〜1.6秒）をそのまま使う
+    a, b = R.n_(0.25), R.n_(2.28)
+    voice[a:b] = 0
+    v21 = np.load(os.path.join(HERE, "kb21_voice.npy"))[R.n_(0.25):R.n_(1.6)]
+    voice[a:a + len(v21)] = v21
     last_end = max(l[1] for l in R.LINES)
     assert len(voice) >= R.n_(last_end + 0.1), "声のファイルが短い（%.2f秒 < 最後の台詞 %.2f秒）：--voice で作り直す" % (len(voice) / SR, last_end)
     voice = np.concatenate([voice, np.zeros((max(0, R.n_(DUR + TAIL + 1) - len(voice)), 2))])
