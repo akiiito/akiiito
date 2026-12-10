@@ -201,9 +201,9 @@ shot("s_binbo_floor_cu", ("cu", "binbo", (2.2, 0.6), 0.75, 0.1, 0.0, 40, -0.06),
 shot("s_bun_half", ("xyz", (1.95, 0.3, 1.2), (1.6, 1.35, 0.85), 32),
      binbo=binbo("shock", p=(1.3, 1.2), z=-0.45, bow=5, look=(1.9, 1.5)),
      tomei=tomei(p=(1.9, 1.5), look=(1.3, 1.2), hz=1.2, nod=15, gloves="give"), props={"bunhalf0": "tomei:give"})
-shot("s_binbo_surprised", ("cu", "binbo", (2.0, 0.7), 0.75, -0.1, 0.0, 40, -0.04),
-     binbo=binbo("shocktalk", p=(1.3, 1.2), z=-0.45, bow=5, look=(1.9, 1.5)), tomei=tomei(p=(1.9, 1.5), look=(1.3, 1.2), hz=1.2))
-shot("s_binbo_eat", ("cu", "binbo", (2.0, 0.7), 0.8, 0.1, 0.0, 40, -0.08),
+shot("s_binbo_surprised", ("cu", "binbo", (2.0, 1.75), 0.75, -0.1, 0.0, 40, -0.04),
+     binbo=binbo("shocktalk", p=(1.3, 1.2), z=-0.45, bow=5, look=(1.9, 1.5)))
+shot("s_binbo_eat", ("cu", "binbo", (2.0, 1.75), 0.8, 0.1, 0.0, 40, -0.08),
      binbo=binbo("eat", "hold", p=(1.3, 1.2), z=-0.45, bow=5, look=(1.9, 1.5)), props={"bunhalf0": "binbo:both"},
      tomei=tomei(p=(1.9, 1.5), look=(1.3, 1.2), hz=1.2))
 shot("s_rei_soft", ("cu", "rei", (1.3, 1.2), 0.95, 0.1, 0.05, 40, -0.12),

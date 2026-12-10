@@ -19,16 +19,20 @@ def crop_face(name, who, wpx, zoom=1.0):
 
 def main():
     out = Image.new("RGB", (W, H), (10, 8, 18))
-    left = crop_face("s_binbo_rage_out", "binbo", 700, 1.25)
+    left = crop_face("s_binbo_cu_talk", "binbo", 700, 1.05)
     tint = Image.new("RGB", left.size, (70, 20, 100)); left = Image.blend(left, tint, 0.28)
-    right = crop_face("s_rei_close_out", "rei", 640, 1.0)
+    right = crop_face("s_rei_cu_b", "rei", 640, 1.15)
     out.paste(left, (0, 0)); out.paste(right, (W - 640, 0))
     d = ImageDraw.Draw(out)
     d.polygon([(610, 0), (700, 0), (650, H), (560, H)], fill=(10, 10, 16))
     d.polygon([(630, 0), (680, 0), (630, H), (580, H)], fill=(255, 210, 60))
-    M.outlined(d, (330, 120), "お客様は\n神様だろ！", M.font(M.FONT_D, 96), (255, 235, 90), (70, 0, 40), 12, spacing=6)
-    M.outlined(d, (1010, 600), "…いいえ", M.font(M.FONT_D, 112), (255, 255, 255), (10, 60, 30), 12)
-    M.outlined(d, (180, 640), "K.O.", M.font(M.FONT_D, 90), (235, 40, 40), (255, 255, 255), 8)
+    import manga as G                                                # 文字は縦書き・大きく（漫画動画のサムネの形）
+    t1 = G.vtext("お客様は\n神様だろ！", M.font(M.FONT_D, 104), (255, 235, 90), (120, 0, 30), 12, pitch=0.98)
+    out.paste(t1, (12, 12), t1)
+    t2 = G.vtext("…いいえ", M.font(M.FONT_D, 120), (255, 255, 255), (10, 60, 30), 12, pitch=0.98)
+    out.paste(t2, (W - t2.width - 14, 40), t2)
+    am = G.anger_mark(120); out.paste(am, (470, 150), am)
+    M.outlined(d, (440, 640), "K.O.", M.font(M.FONT_D, 96), (235, 40, 40), (255, 255, 255), 8)
     out.save(os.path.join(HERE, "thumb_ep1.png"))
     print("wrote thumb_ep1.png")
 

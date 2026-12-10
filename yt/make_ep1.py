@@ -194,16 +194,18 @@ def card(kind):
                          fill=(40, 35, 35), anchor="mm", spacing=26, align="center")
         d.text((x1 - 40, y1 - 50), "― 其の一よりも、前のページ", font=font(FONT_M, 36), fill=(120, 110, 100), anchor="rm")
         return im
-    if kind == "end":
-        im, _ = still("s_endcard"); im = Image.blend(Image.new("RGB", (W, H), (8, 8, 18)), im, 0.55); d = ImageDraw.Draw(im)
-        outlined(d, (W / 2, 90), "深夜は、よくあること", font(FONT_B, 60), (255, 255, 255), (0, 0, 0), 5)
-        d.rounded_rectangle((70, 190, 980, 1000), 24, fill=(10, 12, 26), outline=(60, 170, 100), width=5)
-        d.text((525, 260), "今夜の 接客技", font=font(FONT_B, 54), fill=(150, 240, 180), anchor="mm")
+    if kind == "end":                                               # エンディング：チャンネル登録のお願い（長編は必ず入れる・2026-12-10 ユーザー指示）
+        im, _ = still("s_endcard"); im = Image.blend(Image.new("RGB", (W, H), (8, 8, 18)), im, 0.5); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((60, 60, 760, 1020), 24, fill=(10, 12, 26), outline=(60, 170, 100), width=5)
+        d.text((410, 130), "今夜の 接客技", font=font(FONT_B, 52), fill=(150, 240, 180), anchor="mm")
         moves = ["最後尾のご案内", "セルフお供え", "通常営業", "業務外のお断り", "口コミへの御礼", "奥義　順番のご案内"]
         for k, m in enumerate(moves):
-            d.text((150, 350 + k * 78), "%d. %s" % (k + 1, m), font=font(FONT_B, 48), fill=(255, 255, 255), anchor="lm")
-        d.text((525, 860), "毎晩の短い話は、", font=font(FONT_B, 44), fill=(220, 220, 240), anchor="mm")
-        d.text((525, 930), "ショート ／ Instagram リールで", font=font(FONT_B, 50), fill=(255, 225, 90), anchor="mm")
+            d.text((120, 230 + k * 74), "%d. %s" % (k + 1, m), font=font(FONT_B, 44), fill=(255, 255, 255), anchor="lm")
+        d.text((410, 760), "毎晩の短い話は", font=font(FONT_B, 40), fill=(220, 220, 240), anchor="mm")
+        d.text((410, 820), "ショート／Instagram で", font=font(FONT_B, 44), fill=(255, 225, 90), anchor="mm")
+        d.rounded_rectangle((800, 800, 1880, 1020), 30, fill=(200, 30, 40))
+        outlined(d, (1340, 910), "チャンネル登録、お願いします", font(FONT_D, 74), (255, 255, 255), (90, 0, 10), 6)
+        outlined(d, (1340, 90), "深夜は、よくあること", font(FONT_B, 52), (255, 255, 255), (0, 0, 0), 5)
         return im
     raise ValueError(kind)
 
@@ -377,81 +379,221 @@ def cam_rect(mode, u, tsec, focus):
     cx = min(max(c[0], hw), W - hw); cy = min(max(c[1], hh), H - hh)
     return z, cx, cy
 
+import manga as G
+LAYOUT = G.pages(PANELS)
+def page_top(ui_all, t): return 150 if (hud_at(ui_all, t + 0.01)[0] or hud_at(ui_all, t + 2.5)[0]) else 22   # コマの途中で HUD が出る時も上をあける
+
 class Panel:
-    def __init__(self, item, ui_all):
+    """台本の1コマ＝漫画の1コマ。rect は画面の中のコマの位置（ページのコマ割り）"""
+    def __init__(self, item, ui_all, rect):
         self.p = item["p"]; self.seg = item["seg"]; self.evs = item["evs"]; self.ui_all = ui_all
+        self.rect = rect; x0, y0, x1, y1 = rect; self.sw, self.sh = x1 - x0, y1 - y0
+        self.full = (self.sw, self.sh) == (W, H)
         sh = self.p["shot"]
         if self.p["card"] is not None: self.base = card(self.p["card"]["kind"]); self.meta = {"chars": {}}
         elif isinstance(sh, tuple): self.base = vs_card(*sh); self.meta = {"chars": {}}
         else: self.base, self.meta = still(sh)
         ls = self.seg["lines"]
-        sp = ls[0]["who"] if ls else None
-        ch = self.meta["chars"].get(sp) if sp else None
-        self.focus = (ch["x"] * W, ch["y"] * H) if ch and 0 < ch["x"] < 1 and 0 < ch["y"] < 1 else (W / 2, H * 0.45)
-        self.bubbles = []
-        hud, _ = hud_at(ui_all, self.seg["t0"] + 0.01)
+        chs = self.meta["chars"]
+        sp = next((l["who"] for l in ls if l["who"] in chs and 0 < chs[l["who"]]["x"] < 1 and 0 < chs[l["who"]]["y"] < 1), None)
+        if sp is None: sp = next((k for k, c in chs.items() if 0 < c["x"] < 1 and 0 < c["y"] < 1 and c["z"] > 0), None)
+        self.focus = (chs[sp]["x"] * W, chs[sp]["y"] * H) if sp else (W / 2, H * 0.45)
+        # コマに入れる切り抜き（顔をコマの 58% の高さに）
+        a = self.sw / self.sh
+        if self.full: self.ch0 = H; self.cw0 = W
+        else:
+            ch = H / 1.04; cw = ch * a
+            if cw > W: cw = W; ch = W / a
+            self.ch0, self.cw0 = ch, cw
+        self.seed = self.seg["i"]
+        self.fs = 40 if (self.full or self.sw > 1000) else 36
+        self._build_bubbles()
+        self.final = None
+    def crop(self, t):
+        """(中心x, 中心y, 幅, 高さ)：元の止め絵のどこを、このコマに映すか"""
+        p = self.p; t0 = self.seg["t0"]; dur = self.seg["t1"] - t0
+        u = min(1.0, max(0.0, (t - t0) / max(dur, 1e-3))); tsec = t - t0
+        if self.full:
+            z, cx, cy = cam_rect(p["cam"], u, tsec, self.focus)
+            return cx, cy, W / z, H / z
+        z, _, _ = cam_rect(p["cam"], u, tsec, (W / 2, H / 2))
+        cw, ch = self.cw0 / z, self.ch0 / z
+        fx, fy = self.focus
+        cx = fx; cy = fy - 0.02 * ch                                   # 頭の上が切れないよう、顔はコマの真ん中より少し下
+        mode = p["cam"]; e = u * u * (3 - 2 * u)
+        if mode == "pan_r": cx += (-0.08 + 0.16 * e) * cw
+        if mode == "pan_l": cx += (0.08 - 0.16 * e) * cw
+        if mode == "up": cy += (0.06 - 0.12 * e) * ch
+        if mode == "down": cy += (-0.06 + 0.12 * e) * ch
+        if mode in ("shake", "shake_in"):
+            amp = 14 * max(0.0, 1 - tsec / 0.45); cx += amp * math.sin(tsec * 91); cy += amp * math.cos(tsec * 77)
+        cx = min(max(cx, cw / 2), W - cw / 2); cy = min(max(cy, ch / 2), H - ch / 2)
+        return cx, cy, cw, ch
+    def to_slot(self, px, py, cr):
+        cx, cy, cw, ch = cr
+        return (px - (cx - cw / 2)) * self.sw / cw + self.rect[0], (py - (cy - ch / 2)) * self.sh / ch + self.rect[1]
+    def head(self, who, cr):
+        c = self.meta["chars"].get(who)
+        if not c or c["z"] <= 0: return None
+        x, y = self.to_slot(c["x"] * W, c["y"] * H, cr)
+        x0, y0, x1, y1 = self.rect
+        if x0 - 20 < x < x1 + 20 and y0 - 20 < y < y1 + 20: return (x, y)
+        return None
+    def _build_bubbles(self):
+        ls = self.seg["lines"]; self.bubbles = []; self.marks = []
+        x0, y0, x1, y1 = self.rect
+        top_lim = 150 if (hud_at(self.ui_all, self.seg["t0"] + 0.01)[0] or hud_at(self.ui_all, self.seg["t0"] + 2.5)[0]) else 8
+        cr = self.crop(self.seg["t0"])
+        card_kind = self.p["card"]["kind"] if self.p["card"] is not None else None
+        placed = []                                                       # 見えている吹き出しの箱
+        right = x1 - 14
+        fB = font(FONT_B, self.fs); fD = font(FONT_D, self.fs + 2)
         for k, l in enumerate(ls):
             if not l["voiced"] and not l["sub"].strip("…"): continue
-            t_end = ls[k + 1]["t0"] if k + 1 < len(ls) else self.seg["t1"]
-            if self.p["card"] is not None and self.p["card"]["kind"] in ("hook", "manual0", "end"):
-                img = bubble(l["sub"], "nare" if l["who"] == "nare" else l["who"], l["style"])
-                if self.p["card"]["kind"] == "hook": pos = ((W - img.width) // 2, 720)
-                elif self.p["card"]["kind"] == "end": pos = (1010 + (880 - img.width) // 2, 520)
-                else: pos = ((W - img.width) // 2, H - img.height - 6)
-                self.bubbles.append((l["t0"] - 0.05, t_end, img, pos)); continue
+            t_on = l["t0"] - 0.05; t_off = self.seg["t1"]
+            sub = l["sub"]
+            if card_kind in ("hook", "manual0", "end"):                  # カードの上の台詞
+                img = G.vnarr(sub, font(FONT_B, 42)) if l["who"] == "nare" else G.vbubble(sub, font(FONT_B, 42))[0]
+                if card_kind == "hook": pos = (W - img.width - 120, 160)
+                elif card_kind == "end": pos = (1180 - img.width // 2 + 140 * (len(ls) - 1 - k), 140)
+                else: pos = (W - img.width - 30, 80) if k == 0 else (40, 80)
+                self.bubbles.append((t_on, ls[k + 1]["t0"] if (k + 1 < len(ls) and card_kind == "manual0") else t_off, img, pos)); continue
             if l["who"] == "nare":
-                img = bubble(l["sub"], "nare", l["style"])
-                pos = (40, 170 if hud else 36)
-                self.bubbles.append((l["t0"] - 0.05, t_end, img, pos)); continue
-            ch = self.meta["chars"].get(l["who"])
-            z, cx, cy = cam_rect(self.p["cam"], 0.0, 0.0, self.focus)
-            head = None
-            if ch and -0.05 < ch["x"] < 1.05 and -0.05 < ch["y"] < 1.05 and ch["z"] > 0:
-                head = ((ch["x"] * W - cx) * z + W / 2, (ch["y"] * H - cy) * z + H / 2)
-            tmp = bubble(l["sub"], l["who"], l["style"])
-            pos = place_bubble(tmp, head, hud)
-            if head is not None:
-                bc = (pos[0] + tmp.width / 2, pos[1] + tmp.height / 2)
-                img = bubble(l["sub"], l["who"], l["style"], (head[0] - bc[0], head[1] - bc[1]))
+                img = G.vnarr(sub, fB)
+                pos = (int(right - img.width), int(max(top_lim, y0 + 10)))
+                right = pos[0] - 14
+                placed.append((pos[0], pos[1], pos[0] + img.width, pos[1] + img.height))
+                self.bubbles.append((t_on, t_off, img, pos)); continue
+            hd = self.head(l["who"], cr)
+            shout = l["style"] == "shout"; small = l["style"] == "small"
+            f = fD if (shout and l["who"] == "binbo") else fB
+            col = {"binbo": (70, 20, 60), "tomei": (40, 70, 120), "shin": (20, 40, 90)}.get(l["who"], (20, 20, 24))
+            fill = (232, 244, 255) if l["who"] == "tomei" else (255, 255, 255)
+            tmp, (bw, bh) = G.vbubble(sub, f, shout, small, fill=fill, col=col, dotted=l["who"] == "tomei")
+            # 置き場所：コマの上の端を右から左へ。顔にかからない所を選ぶ
+            cands = []
+            xx = right
+            while xx - bw > x0 - 40:
+                cands.append((xx - bw, max(top_lim, y0 - 24))); xx -= 60
+            if not cands: cands = [(x1 - bw - 10, max(top_lim, y0 - 24))]
+            def bad(c):
+                bx, by = c; box = (bx, by, bx + bw, by + bh); sc = 0
+                if hd and box[0] - 40 < hd[0] < box[2] + 40 and box[1] < hd[1] + 60 and box[3] > hd[1] - 150: sc += 10
+                for q in placed:
+                    if box[0] < q[2] and box[2] > q[0] and box[1] < q[3] and box[3] > q[1]: sc += 5
+                if box[0] < x0 - 30 or box[2] > x1 + 30: sc += 3
+                return sc
+            best = min(cands, key=lambda c: (bad(c), cands.index(c)))
+            if bad(best) >= 5 and placed:                                # 入りきらない：前の吹き出しを消して、右からやり直す
+                for b_ in self.bubbles:
+                    if b_[1] > t_on and b_[0] < t_on: self.bubbles[self.bubbles.index(b_)] = (b_[0], t_on, b_[2], b_[3])
+                placed = []; right = x1 - 14
+                cands = [(right - bw - i * 60, max(top_lim, y0 - 24)) for i in range(max(1, int((right - bw - x0 + 40) / 60)))]
+                best = min(cands, key=lambda c: (bad(c), cands.index(c)))
+            bx, by = best
+            if hd:
+                img, _ = G.vbubble(sub, f, shout, small, fill=fill, col=col, tail=(hd[0] - (bx + bw / 2), hd[1] - (by + bh / 2)), dotted=l["who"] == "tomei")
             else: img = tmp
-            self.bubbles.append((l["t0"] - 0.05, t_end, img, pos))
-        self.seed = self.seg["i"]
-    def render(self, t):
-        p = self.p; t0 = self.seg["t0"]; dur = self.seg["t1"] - t0
-        u = (t - t0) / max(dur, 1e-3); tsec = t - t0
-        z, cx, cy = cam_rect(p["cam"], u, tsec, self.focus)
-        # 当たったときの小さな揺れ
-        for e in self.evs:
+            pad = (img.width - bw) / 2
+            pos = (int(bx - pad), int(by - (img.height - bh) / 2))
+            placed.append((bx, by, bx + bw, by + bh)); right = bx - 10
+            self.bubbles.append((t_on, t_off, img, pos))
+            if hd and shout:                                             # 感情の記号
+                mk = G.anger_mark(96) if l["who"] == "binbo" else (G.sweat(80) if l["who"] == "shin" else G.exclaim(font(FONT_D, 80)))
+                self.marks.append((l["t0"], l["t1"] + 0.3, mk, (int(hd[0] + 80), int(hd[1] - 150))))
+            elif hd and ("？" in sub or "!?" in sub or "！？" in sub):
+                self.marks.append((l["t0"], l["t1"] + 0.3, G.exclaim(font(FONT_D, 70)), (int(hd[0] + 90), int(hd[1] - 170))))
+        # 擬音
+        self.onoma = []
+        rng = random.Random(self.seed * 7 + 1)
+        for name, a, off, gain in self.p["sfx"]:
+            word = G.ONOMA.get(name)
+            if not word: continue
+            t = (self.seg["t0"] + self.p["pre"] if a < 0 else ls[a]["t0"]) + off
+            img = G.onoma_img(word, font(FONT_D, 74 if self.full else 60), (255, 235, 120) if name in ("coins", "kira", "pi", "ding", "pinpon") else (255, 255, 255),
+                              rot=rng.choice((-12, -8, 8, 12)))
+            x = x0 + rng.uniform(0.04, 0.22) * self.sw; y = y1 - img.height - rng.uniform(20, 80)
+            self.onoma.append((t, img, (int(x), int(y))))
+    def render_slot(self, t, page):
+        p = self.p; t0 = self.seg["t0"]; dur = self.seg["t1"] - t0; tsec = t - t0
+        cr = self.crop(t); cx, cy, cw, ch = cr
+        for e in self.evs:                                              # 当たったときの小さな揺れ
             if e["kind"] in ("hit", "ko") and 0 <= t - e["t"] < 0.3:
-                a = (12 if e["kind"] == "hit" else 26) * (1 - (t - e["t"]) / 0.3); cx += a * math.sin(t * 97); cy += a * math.cos(t * 83)
-        fr = self.base.transform((W, H), Image.AFFINE, (1 / z, 0, cx - W / (2 * z), 0, 1 / z, cy - H / (2 * z)), resample=Image.BILINEAR).convert("RGBA")
+                a = (12 if e["kind"] == "hit" else 26) * (1 - (t - e["t"]) / 0.3) * cw / self.sw; cx += a * math.sin(t * 97); cy += a * math.cos(t * 83)
+        sx = cw / self.sw
+        fr = self.base.transform((self.sw, self.sh), Image.AFFINE, (sx, 0, cx - cw / 2, 0, sx, cy - ch / 2), resample=Image.BILINEAR).convert("RGBA")
         L = fx_layers(); boil = int(t * 12) % 3
+        def lay(im):
+            if im.size != (self.sw, self.sh): im = im.resize((self.sw, self.sh), Image.BILINEAR) if self.full else \
+                im.crop(((W - self.sw) // 2, (H - self.sh) // 2, (W - self.sw) // 2 + self.sw, (H - self.sh) // 2 + self.sh))
+            fr.alpha_composite(im)
         if "flicker" in p["fx"] and random.Random(int(t * 12)).random() < 0.35:
-            fr = Image.blend(fr, Image.new("RGBA", (W, H), (0, 0, 0, 255)), 0.45)
-        if "gloom" in p["fx"]: fr.alpha_composite(L["gloom"])
-        if "soft" in p["fx"]: fr.alpha_composite(L["soft"])
-        if "shuchu" in p["fx"] and tsec < max(1.6, dur * 0.6): fr.alpha_composite(L["shuchu"][boil])
-        if "speed" in p["fx"] and tsec < 1.2: fr.alpha_composite(L["speed"][boil])
+            fr = Image.blend(fr, Image.new("RGBA", fr.size, (0, 0, 0, 255)), 0.45)
+        if "gloom" in p["fx"]: lay(L["gloom"])
+        if "soft" in p["fx"]: lay(L["soft"])
+        if "shuchu" in p["fx"] and tsec < max(1.6, dur * 0.6): lay(L["shuchu"][boil])
+        if "speed" in p["fx"] and tsec < 1.2: lay(L["speed"][boil])
         if "sparkle" in p["fx"]:
             rng = random.Random(self.seed)
-            for k in range(14):
-                x, y, ph = rng.uniform(80, W - 80), rng.uniform(60, H - 60), rng.uniform(0, 6.28)
-                s = 0.4 + 0.6 * max(0.0, math.sin(t * 5 + ph))
-                if s > 0.45: paste_scaled(fr, L["star"], x, y, s)
-        # 差しこみのコマ（マニュアル・レジ）
-        for e in self.evs:
+            for k in range(10):
+                x, y, ph = rng.uniform(40, self.sw - 40), rng.uniform(40, self.sh - 40), rng.uniform(0, 6.28)
+                s_ = 0.4 + 0.6 * max(0.0, math.sin(t * 5 + ph))
+                if s_ > 0.45: paste_scaled(fr, L["star"], x, y, s_)
+        x0, y0, x1, y1 = self.rect
+        if not self.full:                                               # コマの枠
+            d = ImageDraw.Draw(fr); d.rectangle((0, 0, self.sw - 1, self.sh - 1), outline=(250, 250, 250, 255), width=5)
+        page.alpha_composite(fr, (x0, y0))
+        for tt, img, pos in self.onoma:
+            dt = t - tt
+            if 0 <= dt < 1.3: paste_scaled(page, img, pos[0] + img.width / 2, pos[1] + img.height / 2, pop_scale(dt, 1.3), min(1.0, (1.3 - dt) / 0.25))
+        for a, b, img, pos in self.marks:
+            if a <= t < b: paste_scaled(page, img, pos[0], pos[1], 1.0 + 0.08 * math.sin(t * 14))
+        for e in self.evs:                                              # 差しこみのコマ（マニュアル・レジ）
             if e["kind"] == "insert" and t >= e["t"]:
                 im = inset(e["name"]); v = min(1.0, (t - e["t"]) / 0.18)
-                paste_scaled(fr, im, W - im.width / 2 - 60 + (1 - v) * 500, H / 2 + 40, 1.0)
-        # 吹き出し
+                paste_scaled(page, im, min(W - im.width / 2 - 40, x0 + im.width / 2 + 30) + (1 - v) * 300, H * 0.62, 1.0)
         for a, b, img, pos in self.bubbles:
             if a <= t < b:
-                s = pop_scale(t - a, 1.12)
-                paste_scaled(fr, img, pos[0] + img.width / 2, pos[1] + img.height / 2, s)
-        # 格ゲーUI
+                paste_scaled(page, img, pos[0] + img.width / 2, pos[1] + img.height / 2, pop_scale(t - a, 1.1))
+        if p["card"] is not None and p["card"]["kind"] == "small":
+            d = ImageDraw.Draw(page); outlined(d, (W / 2, H / 2), p["card"]["text"], font(FONT_B, 72), (230, 230, 240), (0, 0, 0), 2)
+
+class Renderer:
+    def __init__(self, tl):
+        self.plan, self.ui_all = build_plan(tl)
+        self.starts = [it["seg"]["t0"] for it in self.plan]
+        self.cache = {}; self.finals = {}
+    def panel(self, i):
+        if i not in self.cache:
+            pid, idx, n = LAYOUT[i]
+            first = i - idx
+            top = page_top(self.ui_all, self.plan[first]["seg"]["t0"])
+            rect = G.slot_rects(n, top, 1058)[idx] if n else (0, 0, W, H)
+            self.cache = {k: v for k, v in self.cache.items() if k >= first}
+            self.cache[i] = Panel(self.plan[i], self.ui_all, rect)
+        return self.cache[i]
+    def frame(self, t):
+        i = max(0, int(np.searchsorted(self.starts, t, side="right")) - 1)
+        pid, idx, n = LAYOUT[i]
+        page = Image.new("RGBA", (W, H), (12, 12, 16, 255))
+        for j in range(i - idx, i):                                     # 同じページの前のコマ（最後の状態のまま残す）
+            if j not in self.finals:
+                pg = Image.new("RGBA", (W, H), (0, 0, 0, 0)); pj = self.panel(j)
+                pj.render_slot(self.plan[j]["seg"]["t1"] - 0.02, pg)
+                self.finals = {k: v for k, v in self.finals.items() if k >= i - idx}; self.finals[j] = pg
+            page.alpha_composite(self.finals[j])
+        cur = self.panel(i)
+        if n and t - cur.seg["t0"] < 0.14:                              # 新しいコマがすべりこむ
+            pg = Image.new("RGBA", (W, H), (0, 0, 0, 0)); cur.render_slot(t, pg)
+            v = (t - cur.seg["t0"]) / 0.14
+            page.alpha_composite(pg.transform((W, H), Image.AFFINE, (1, 0, -(1 - v) * 80, 0, 1, 0)))
+        else: cur.render_slot(t, page)
+        self.overlay(page, cur, t)
+        return page.convert("RGB")
+    def overlay(self, fr, cur, t):
         on, lab = hud_at(self.ui_all, t)
         if on: draw_hud(fr, self.ui_all, t, lab)
-        for e in self.evs:
+        for e in cur.evs:
             dt = t - e["t"]
             if dt < 0: continue
             k = e["kind"]
@@ -462,12 +604,12 @@ class Panel:
                 im = banner(e["side"], e["small"], e["name"]); v = min(1.0, dt / 0.15)
                 if e["side"] == "rei": x = 40 + im.width / 2 - (1 - v) * 900
                 else: x = W - 40 - im.width / 2 + (1 - v) * 900
-                paste_scaled(fr, im, x, 905, 1.0, min(1.0, (2.4 - dt) / 0.2))
+                paste_scaled(fr, im, x, 960, 1.0, min(1.0, (2.4 - dt) / 0.2))
             elif k == "hit" and dt < 0.9:
                 if dt < 0.12: fr.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(120 * (1 - dt / 0.12)))))
                 tx = 460 if e["target"] == "binbo" else 1460
                 paste_scaled(fr, text_img("-%d" % e["dmg"], font(FONT_D, 64), (255, 80, 80), (0, 0, 0), 6), tx, 190 - dt * 60, 1.0, min(1.0, (0.9 - dt) / 0.3))
-                if e["label"]: paste_scaled(fr, text_img(e["label"], font(FONT_D, 96), (255, 230, 60), (120, 20, 0), 8, -6), W * 0.5, 300, pop_scale(dt, 1.5), min(1.0, (0.9 - dt) / 0.25))
+                if e["label"]: paste_scaled(fr, text_img(e["label"], font(FONT_D, 96), (255, 230, 60), (120, 20, 0), 8, -6), W * 0.5, H * 0.55, pop_scale(dt, 1.5), min(1.0, (0.9 - dt) / 0.25))
             elif k == "miss" and dt < 1.1:
                 paste_scaled(fr, text_img("MISS", font(FONT_D, 150), (200, 200, 210), (30, 30, 40), 10, 5), W * 0.5, H * 0.66, pop_scale(dt), min(1.0, (1.1 - dt) / 0.25))
             elif k == "ko" and dt < 1.6:
@@ -479,16 +621,12 @@ class Panel:
                 paste_scaled(fr, bg, W / 2, H - 70, pop_scale(dt, 1.15), min(1.0, (2.6 - dt) / 0.2))
             elif k == "next":
                 d = ImageDraw.Draw(fr, "RGBA")
-                d.rectangle((0, 0, W, 300), fill=(0, 0, 0, 170))
-                if dt > 0.2: outlined(d, (W / 2, 95), "次の夜――", font(FONT_B, 72), (255, 225, 140), (0, 0, 0), 5)
-                if dt > 0.7: outlined(d, (W / 2, 200), "天井に、頭がとどく客が来る", font(FONT_D, 92), (255, 255, 255), (40, 0, 30), 8)
+                if dt > 0.2:
+                    im = G.vtext("次の夜――", font(FONT_B, 70), (255, 225, 140), (0, 0, 0), 6); fr.alpha_composite(im, (W - im.width - 60, 40))
+                if dt > 0.7:
+                    im = G.vtext("天井に、\n頭がとどく客が来る", font(FONT_D, 84), (255, 255, 255), (40, 0, 30), 8); fr.alpha_composite(im, (W - im.width - 190, 40))
                 if dt > 1.6:
-                    d.rectangle((0, H - 170, W, H), fill=(0, 0, 0, 170))
-                    outlined(d, (W / 2, H - 85), "次の客は、だれ？　コメントで予想してください", font(FONT_B, 56), (120, 230, 255), (0, 0, 0), 5)
-        if p["card"] is not None and p["card"]["kind"] == "small":
-            d = ImageDraw.Draw(fr); outlined(d, (W / 2, H / 2), p["card"]["text"], font(FONT_B, 72), (230, 230, 240), (0, 0, 0), 2)
-        if self.seg["i"] == 0 and tsec < 0.0: pass
-        return fr.convert("RGB")
+                    im = G.vtext("次の客は、だれ？\nコメントで予想してください", font(FONT_B, 54), (120, 230, 255), (0, 0, 0), 6); fr.alpha_composite(im, (60, 40))
 
 # ================================================================ 音
 def load_wav(path):
@@ -624,16 +762,11 @@ def build_audio(tl, plan, ui_all):
 def render_range(args):
     f0, f1, path = args
     tl = json.load(open(os.path.join(HERE, "ep1_timeline.json")))
-    plan, ui_all = build_plan(tl)
-    starts = [it["seg"]["t0"] for it in plan]
-    cur = None; ci = -1
+    R_ = Renderer(tl)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-",
                            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
     for f in range(f0, f1):
-        t = f / FPS
-        i = max(0, np.searchsorted(starts, t, side="right") - 1)
-        if i != ci: cur = Panel(plan[i], ui_all); ci = i
-        ff.stdin.write(cur.render(t).tobytes())
+        ff.stdin.write(R_.frame(f / FPS).tobytes())
     ff.stdin.close(); ff.wait()
     return path
 
@@ -643,10 +776,9 @@ def main():
     plan, ui_all = build_plan(tl)
     if "--frames" in sys.argv:
         os.makedirs(os.path.join(HERE, "check_ep1"), exist_ok=True)
-        starts = [it["seg"]["t0"] for it in plan]
+        R_ = Renderer(tl)
         for ts in sys.argv[sys.argv.index("--frames") + 1].split(","):
-            t = float(ts); i = max(0, np.searchsorted(starts, t, side="right") - 1)
-            Panel(plan[i], ui_all).render(t).save(os.path.join(HERE, "check_ep1", "t%07.2f.jpg" % t), quality=90)
+            t = float(ts); R_.frame(t).save(os.path.join(HERE, "check_ep1", "t%07.2f.jpg" % t), quality=90)
         return
     if "--audio" in sys.argv: build_audio(tl, plan, ui_all); return
     wav = build_audio(tl, plan, ui_all)

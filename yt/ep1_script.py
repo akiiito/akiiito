@@ -234,7 +234,8 @@ PANELS = [
     PN("s_rei_tag", L("rei", "深夜は、\nよくあること", "しんやは、よくあること", gap=0.0), cam="in_slow", pre=0.9, hold=0.5, bgm="tagline", chapter="次の夜"),
     # ================================================================ 次の夜（予告・C1）とエンドカード（ショートへの導線）
     PN("s_next_sil", cam="in_slow", ui=[("next", -1, 0.0)], sfx=[SFX("pinpon", -1, 0.3, 0.6), SFX("drone", -1, 0.0)], bgm="silence", minlen=4.2, hold=0.0),
-    PN("s_endcard", L("rei", "…またのお越しを、\nお待ちしております", "またの、おこしを、おまちしております"), cam="still", card=dict(kind="end"),
+    PN("s_endcard", L("rei", "…またのお越しを、\nお待ちしております", "またの、おこしを、おまちしております"),
+       L("rei", "…チャンネル登録も、\nお待ちしております", "チャンネルとうろくも、おまちしております"), cam="still", card=dict(kind="end"),
        bgm="end", minlen=20.0, hold=0.0, pre=1.2),
 ]
 CAST = {"rei": "レイ", "shin": "シン", "nare": "シン（心の声）", "tomei": "透明人間", "binbo": "貧乏神（自称・神様）"}
