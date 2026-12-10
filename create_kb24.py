@@ -146,6 +146,7 @@ o = cyl("prop_tea_body", 0.033, 0.12, mat("tea_green", (0.2, 0.55, 0.3), gloss=0
 o = cyl("prop_tea_band", 0.0335, 0.03, mat("tea_band", (0.93, 0.88, 0.7))); o.parent = TEA; o.location = (0, 0, 0.07)
 o = cyl("prop_tea_top", 0.028, 0.008, mat("tea_top", (0.75, 0.75, 0.78), gloss=0.8)); o.parent = TEA; o.location = (0, 0, 0.124)
 TEAS = [dup(TEA) for _ in range(NC)]
+REITEA = dup(TEA)
 for tt in TEAS:
     for c in tt.children: c.name = "prop_" + c.name
 # ---- 次の客の影（§19 C1）：頭にお皿・くちばし・背中にこうら・水かき。真っ黒のシルエット
@@ -305,12 +306,11 @@ def shin_state(t):
     pn = "flail" if fl else "idle"
     hop = 0.05 * abs(math.sin(10 * t)) if fl else 0.0
     look = flat(SHIN0, LEAD0)
-    if OOI <= t < TAG: look = flat(SHIN0, REI0)
     if t >= TAG: look = flat(SHIN0, REI0).lerp(NY, 0.5).normalized()
     return Matrix.Translation(SHIN0 + V((0, 0, hop))) @ rot_to(look), pn, True
 STING = OOI + 0.7
 def onna_on(t): return STING - 0.1 <= t < STING + 0.75 and math.floor(t * 12 + 1e-6) % 2 == 0   # 画面が暗い時だけ
-ONNA_P = SHIN0 + V((-0.42, 0.62, 0))
+ONNA_P = V((3.35, 3.85, 0))
 def yurei_face(t):
     tk = mouth("yurei", t)
     if talking("yurei", t): return "talk" if tk else "base"
@@ -330,9 +330,9 @@ def CU(h, d, dist=0.95, side=0.12, up=0.03, lens=30):
     return h + d * dist + p * side + V((0, 0, up)), h + V((0, 0, -0.02)), lens
 CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 OPEN_CAM = (V((2.3, -1.2, 1.75)), V((1.4, -5.0, 1.3)), 24)                      # 入口の内側：閉まったドアから、ぞろぞろ
-SHELF_CAM = (V((1.25, 3.05, 2.2)), MINI_P + V((0, 0, 0.12)), 42)                 # 前回の答え：たなの上の小さい幽霊
+SHELF_CAM = (V((1.1, 3.72, 2.28)), MINI_P + V((0, 0, 0.13)), 38)                 # 前回の答え：たなの上の小さい幽霊
 FIGHT_CAM = (V((3.5, 3.95, 2.3)), V((1.0, -0.6, 1.0)), 22)                      # レジの奥から、店いっぱいの幽霊
-URA_CAM = (V((1.55, 4.0, 2.05)), V((1.2, -0.5, 1.2)), 22)                       # レイの頭ごし：うらめしや×30
+URA_CAM = (V((1.5, 4.15, 2.5)), V((1.3, -0.5, 0.95)), 22)                       # レイの頭ごし：うらめしや×30
 GURU_CAM = (V((3.8, 0.2, 2.6)), V((1.65, 2.7, 1.1)), 24)                        # ななめ上：レイのまわりを回る
 QUEUE_CAM = (V((3.3, 2.75, 2.45)), V((1.4, -2.6, 0.9)), 20)                     # レジのわきから：ドアの外まで一列
 UP_CAM = (V((3.5, 0.8, 1.5)), V((1.6, 1.95, 1.75)), 22)                         # 列の先頭：お茶を受け取って、天井へ
@@ -342,7 +342,7 @@ def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
     if t < NAKAMA - 0.1: return OPEN_CAM + ("open",)
     if t < ANS - 0.1:
-        c = CU(lead_head(t), flat(LEAD0, REI0) * -1, 0.95, 0.12, -0.02, 28)                       # レイ側から、先頭の幽霊（うしろに、なかま）
+        c = CU(lead_head(t), flat(LEAD0, REI0), 0.95, 0.12, -0.02, 28)                       # レイ側から、先頭の幽霊（うしろに、なかま）
         return c[0], c[1], c[2], "nakama"
     if t < URA - 0.9: return SHELF_CAM + ("shelf",)
     if t < URA + 0.05: return FIGHT_CAM + ("fight",)
@@ -358,7 +358,7 @@ def CK(t):
     if t < KO + 1.0: return UP_CAM + ("up",)
     if t < KAZU - 0.1:
         if t < MATA + 1.0:
-            c = CU(lead_head(t), flat(LEAD0, REI0) * -1, 0.9, -0.1, -0.06, 28); return c[0], c[1] + V((0, 0, -0.08)), c[2], "mata"
+            c = CU(lead_head(t), flat(LEAD0, REI0), 0.9, -0.1, -0.06, 28); return c[0], c[1] + V((0, 0, -0.08)), c[2], "mata"
         return OUT_CAM[0], lead_head(t).lerp(V((1.5, -5.0, 1.2)), 0.3) + V((0, 0, -0.2)), 24, "mata_out"
     if t < OOI - 0.1:
         c = CU(rei_head(t), flat(REI0, LEAD0), 1.0, 0.08, -0.05, 30); return c[0], c[1] + V((0, 0, -0.05)), c[2], "kazu"
@@ -404,18 +404,24 @@ def place(t):
     # 先頭の幽霊（第23話）
     lp, lpose, llook, ltea = lead_state(tc)
     ym = Matrix.Translation(lp + V((0, 0, fz(t)))) @ rot_to(llook)
+    lnear = (lp + V((0, 0, 1.2)) - cp).length < 0.75
     for pn, r_ in YUREI.items():
-        on = pn == lpose; show(r_, on)
+        on = pn == lpose and t < KAZU and not lnear; show(r_, on)
         if on: r_.matrix_world = ym
     set_face(YUREI_FACE[lpose], A("face_yurei_%s.png" % yurei_face(t)))
+    ltea = ltea and t < KAZU
     for o in [TEA] + list(TEA.children): o.hide_render = not ltea
+    rt = rpose == "give"                                                          # レイの手のお茶
+    for o in [REITEA] + list(REITEA.children): o.hide_render = not rt
+    if rt: REITEA.matrix_world = rm @ Matrix.Translation(V((0, 0.46, 1.2)))
     if ltea: TEA.matrix_world = ym @ Matrix.Translation(V((0, 0.27, 1.02)))
     # なかま
     for k, cr in enumerate(CROWD):
         p, pose, lk, vis, tea = crowd_state(tc, k)
         m_ = Matrix.Translation(p + V((0, 0, fz(t, k)))) @ rot_to(lk)
+        near = (p + V((0, 0, 1.2)) - cp).length < 0.75                          # カメラの目の前を通る幽霊は消す
         for pn, r_ in cr.items():
-            on = vis and pn == pose and t < MATA + 1.0; show(r_, on)
+            on = vis and pn == pose and t < MATA + 1.0 and not near; show(r_, on)
             if on: r_.matrix_world = m_
         tt = TEAS[k]
         for o in [tt] + list(tt.children): o.hide_render = not (vis and tea and t < MATA + 1.0)
@@ -425,7 +431,7 @@ def place(t):
     MINI.matrix_world = Matrix.Translation(MINI_P + V((0, 0, 0.02 * math.sin(t * 2.6)))) @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Diagonal(V((0.17, 0.17, 0.17, 1)))
     set_face(MINI_FACE, A("face_yurei_%s.png" % ("blink" if blink(t, 11) else "base")))
     show(KAP, t >= NEXT - 0.05)
-    KAP.matrix_world = Matrix.Translation(V((1.45, -6.1, 0.0))) @ Matrix.Rotation(math.radians(8), 4, "Z")
+    KAP.matrix_world = Matrix.Translation(V((1.45, -6.1, 0.0))) @ Matrix.Rotation(math.radians(-70), 4, "Z")
     BLOB_REI.location = (REI0.x, REI0.y, 0.003); BLOB_SHIN.location = (SHIN0.x, SHIN0.y, 0.004)
     if STAGE == "light":
         GLOW.location = ym @ V((0, 0.35, 1.2)); GLOW.data.color = (0.55, 0.7, 1.0); GLOW.data.energy = 30
