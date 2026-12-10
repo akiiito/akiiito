@@ -730,6 +730,10 @@ def build_audio(tl, plan, ui_all):
            "splat": lambda: mx(R.lp(R.noise(0.2), 900) * R.dec(0.2, 0.05), sweep(400, 120, 0.15) * np.exp(-R.tt(0.15) / 0.06) * 0.6),
            "click": lambda: mx(R.hp(R.noise(0.03), 3000) * R.dec(0.03, 0.006), tone(3200, 0.05, 0.01) * 0.3),
            "poof": lambda: mx(R.bp(R.noise(0.5), 300, 2500) * np.sin(np.pi * R.tt(0.5) / 0.5) * 0.8, R.lp(R.kick(120, 60, 0.3, 0.08), 800) * 0.6),
+           "rain": lambda: R.lp(R.hp(R.noise(4.0), 600), 7000) * np.minimum(1, np.minimum(R.tt(4.0) / 0.6, (4.0 - R.tt(4.0)) / 1.2)) * 0.45,
+           "geta": lambda: mx(R.bp(R.noise(0.12), 900, 3000) * R.dec(0.12, 0.025), tone(620, 0.12, 0.04) * 0.5, tone(930, 0.1, 0.03) * 0.3),
+           "splash": lambda: mx(R.bp(R.noise(0.6), 500, 6000) * R.dec(0.6, 0.18) * 0.9, R.lp(R.kick(140, 60, 0.2, 0.05), 900) * 0.4),
+           "tape": lambda: R.bp(R.noise(0.45), 1500, 7000) * np.sin(np.pi * R.tt(0.45) / 0.45) * 0.5,
            "buzz": lambda: (np.sign(np.sin(2 * np.pi * 120 * R.tt(0.8))) * 0.12 * (np.random.rand(int(SR * 0.8)) > 0.4))}
     for item in plan:
         p, seg = item["p"], item["seg"]; ls = seg["lines"]
