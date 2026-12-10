@@ -264,9 +264,9 @@ def bow_curve(t, t0, down, hold, up, ang):
 def rei_bow(t):
     return max([bow_curve(t, o + 0.2, 0.35, 0.6, 0.35, 48) for o in (OJI1, OJI2, OJI3)] + [0.0])
 def kap_bow(t):
-    b = [bow_curve(t, o + 0.55, 0.38, 0.35, 0.4, 82) for o in (OJI1, OJI2)]
-    b.append(bow_curve(t, OJI3 + 0.55, 0.38, 99, 0, 82) if t < KO - 0.3 else 0.0)   # 3回目は起き上がれない
-    b.append(bow_curve(t, MATA - 0.7, 0.4, 0.5, 0.45, 85))                            # 感激して、またおじぎ
+    b = [bow_curve(t, o + 0.55, 0.38, 0.35, 0.4, 72) for o in (OJI1, OJI2)]
+    b.append(bow_curve(t, OJI3 + 0.55, 0.38, 99, 0, 72) if t < KO - 0.3 else 0.0)   # 3回目は起き上がれない
+    b.append(bow_curve(t, MATA - 0.7, 0.4, 0.5, 0.45, 75))                            # 感激して、またおじぎ
     if RECEIPT <= t < TAG - 0.2: b.append(18 * max(0.0, math.sin((t - RECEIPT) * 4.2)))  # ぺこぺこ
     return max(b + [0.0])
 def water(t):
@@ -305,7 +305,7 @@ def kap_state(t):
     if KO - 0.3 <= t < MIZU - 0.4:                                           # K.O.：ぺたんとすわる
         u = ramp(t, KO - 0.3, 0.3)
         m = Matrix.Translation(KAP0 + V((0, 0, -0.3 * u))) @ rot_to(PY.lerp(KOD, u).normalized())
-        lean = lerp(82, -8, u) + 4 * math.sin(t * 3); arms = {"R": (0, 35), "L": (0, 35)}; legs = {"R": 80 * u, "L": 80 * u}
+        lean = lerp(72, -8, u) + 4 * math.sin(t * 3); arms = {"R": (0, 35), "L": (0, 35)}; legs = {"R": 80 * u, "L": 80 * u}
     if t >= MIZU - 0.4 and t < MATA - 0.7: lean = 8; arms = {"R": (-10, 10), "L": (-10, 10)}
     if t >= TAG - 0.2: lean = 0
     return m, lean, arms, legs, side, True
