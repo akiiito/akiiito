@@ -105,6 +105,14 @@ def check_conversion(n):
     return iss
 
 BATTLE_FROM = 21
+RECEIPT_FROM = 25
+def check_receipt(n):
+    """絶対事項：毎話レシートの演出（第25話から）"""
+    p = "make_reel_kb%d.py" % n
+    if not os.path.exists(p): return ["make_reel_kb%d.py がない（レシートを確認できない）" % n]
+    src = open(p, encoding="utf-8").read()
+    need = [("# ---- レシート", "レシートの場面"), ("printer(", "印字の音"), ("合計", "合計の行"), ("深夜2時のコンビニ", "店名の見出し")]
+    return ["レシート（絶対事項）：%s がない" % lab for key, lab in need if key not in src]
 def check_battle(n):
     """絶対事項：毎話バトル（格ゲーUI）を入れる。make_reel_kbNN.py に必須の要素があるか"""
     p = os.path.join(HERE, "make_reel_kb%d.py" % n)
@@ -175,6 +183,7 @@ if __name__ == "__main__":
         num = int(re.sub(r"\D", "", n))
         if num >= CONV_FROM: iss += check_conversion(num)
         if num >= BATTLE_FROM: iss += check_battle(num)
+        if num >= RECEIPT_FROM: iss += check_receipt(num)
         if num >= CHARM_FROM: iss += check_charm(num)
         if num >= FOLLOW_FROM: iss += check_follow(num)
         m = M.get(n[2:], {})
