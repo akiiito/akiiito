@@ -112,7 +112,20 @@ def check_receipt(n):
     if not os.path.exists(p): return ["make_reel_kb%d.py がない（レシートを確認できない）" % n]
     src = open(p, encoding="utf-8").read()
     need = [("# ---- レシート", "レシートの場面"), ("printer(", "印字の音"), ("合計", "合計の行"), ("深夜2時のコンビニ", "店名の見出し")]
-    return ["レシート（絶対事項）：%s がない" % lab for key, lab in need if key not in src]
+    iss = ["レシート（絶対事項）：%s がない" % lab for key, lab in need if key not in src]
+    # 長さ（2026-12-10 ユーザー指摘「レシートのシーンがちょっと短い」）：完成動画での表示 3.5秒以上・全行が出そろってから 2.5秒以上
+    m = re.search(r"^RECEIPT_SHOW\s*=\s*\(?\s*([\d.]+)\s*,\s*([\d.]+)", src, re.M)
+    if not m: iss.append("レシート（絶対事項）：RECEIPT_SHOW = (表示秒, 全行がそろってからの秒) を make_reel に書いていない")
+    elif float(m.group(1)) < 3.5 or float(m.group(2)) < 2.5:
+        iss.append("レシート（絶対事項）：表示 %.1f秒／全行そろって %.1f秒（3.5秒・2.5秒以上にする）" % (float(m.group(1)), float(m.group(2))))
+    return iss
+NEXT_NOTICE_FROM = 25
+def check_next_notice(n):
+    """絶対事項：次の客の予告に「当てた人は、次の話で紹介します」を出す（第25話から）"""
+    p = "make_reel_kb%d.py" % n
+    if not os.path.exists(p): return []
+    src = open(p, encoding="utf-8").read()
+    return [] if "当てた人は、次の話で紹介します" in src else ["予告（絶対事項）：「当てた人は、次の話で紹介します」の表記がない"]
 def check_battle(n):
     """絶対事項：毎話バトル（格ゲーUI）を入れる。make_reel_kbNN.py に必須の要素があるか"""
     p = os.path.join(HERE, "make_reel_kb%d.py" % n)
@@ -184,6 +197,7 @@ if __name__ == "__main__":
         if num >= CONV_FROM: iss += check_conversion(num)
         if num >= BATTLE_FROM: iss += check_battle(num)
         if num >= RECEIPT_FROM: iss += check_receipt(num)
+        if num >= NEXT_NOTICE_FROM: iss += check_next_notice(num)
         if num >= CHARM_FROM: iss += check_charm(num)
         if num >= FOLLOW_FROM: iss += check_follow(num)
         m = M.get(n[2:], {})

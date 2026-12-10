@@ -27,12 +27,19 @@ WINNERS = os.environ.get("KB25_WINNERS", "masashi6843、neko_216218")
 # ---- 当てた人への一言（ユーザー指定「反応早いね」）：描き直さずに入れるため、絵を HOLD_AT で HOLD 秒止めて、
 #      その間にレイの声を入れる。HOLD_AT 以降の時刻（台詞・効果音・UI）はすべて HOLD 秒うしろへずらす。
 #      kb25_timing.py と kb25_lines.json は「描いた絵の時刻」のまま（create_kb25.py が読むので変えない）
-HOLD_AT, HOLD = (1.95, 2.0) if WINNERS else (0.0, 0.0)
-def sh(t): return t + HOLD if (HOLD and t >= HOLD_AT) else t
+# 絵を止める所（描いた絵の時刻, 秒数）。①冒頭：当てた人の紹介とレイの一言　②レシート：全部印字されたあと止めて、長く見せる
+#   （ユーザー指示「レシートのシーンがちょっと短い」。止めた間に河童の一言を入れて、決め台詞の前の間を 0.4〜1.2秒に保つ）
+HOLDS = ([(1.95, 2.0)] if WINNERS else []) + [(28.9, 2.5)]
+def sh(t): return t + sum(h for a, h in HOLDS if t >= a)
 for _k in [k for k in dir(TM) if k.isupper()]:
     globals()[_k] = sh(getattr(TM, _k))
 DUR = END; R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2))
-HOLD_LINE = (HOLD_AT + 0.45, HOLD_AT + 1.75, "（レイ）…反応、\\N早いですね", "はんのう、はやいですね", "normal", "rei")
+HOLD = bool(HOLDS); HOLD_AT = HOLDS[0][0]
+# 完成動画でのレシートの表示（秒）：(降りてきてから消えるまで, 全行がそろってから消えるまで)。kb_check が確認する
+RECEIPT_SHOW = (4.55, 3.24)
+assert abs(RECEIPT_SHOW[0] - ((TAG - 0.15) - RECEIPT)) < 0.02 and abs(RECEIPT_SHOW[1] - ((TAG - 0.15) - (RECEIPT + 0.35 + 0.12 * 8))) < 0.02, "RECEIPT_SHOW を実際の時刻に合わせる"
+HOLD_LINES = ([(1.95 + 0.45, 1.95 + 1.75, "…反応、\\N早いですね", "はんのう、はやいですね", "normal", "rei")] if WINNERS else []) \
+    + [(sh(28.9) - 2.5 + 0.35, sh(28.9) - 2.5 + 2.2, "…あした、きゅうり、\\N取りに来ます", "あした、きゅうり、とりにきます", "normal", "kappa")]
 KAPPA_VOICE = int(os.environ.get("KAPPA_VOICE", "606865152"))       # fumifumi（未使用の声）＝河童：やわらかく、ていねい
 R.VV_CAST.update({
     "rei": (888753763, 888753763, -0.03, 1.05, 0.7),        # レイ：低めで淡々
@@ -41,7 +48,7 @@ R.VV_CAST.update({
 })
 R.VOICE.update({"rei": (0, 0, 1.1, 0.03), "shin": (0, 0, 1.1, 0.03), "kappa": (0, 0, 1.1, 0.06)})
 R.SPK_REF_TEXT[:] = ["いらっしゃいませ", "温めますか", "レシートはご利用ですか", "またお越しくださいませ", "袋はご入用ですか"]
-R.LINES = [(sh(a), sh(b)) + tuple(r) for a, b, *r in LINES0] + ([HOLD_LINE] if HOLD else [])
+R.LINES = [(sh(a), sh(b)) + tuple(r) for a, b, *r in LINES0] + HOLD_LINES
 R.LINES.sort(key=lambda l: l[0])
 R.RETAKE_MIN, R.RETAKES = 0.66, 24
 R.VV_READ[:0] = [("河童", "かっぱ"), ("お冷", "おひや"), ("本日", "ほんじつ")]
@@ -107,7 +114,7 @@ def build_ui(path):
             if hk > 0: S(t, u, para(x0, y0, x0 + (x1 - x0) * hk / 100, y1), ("&H3030F0&" if int(t * 6) % 2 else "&H2020C0&") if low else col, "&H00&", 12)
             t = u
     # ---- 冒頭：見出し（第24話の予告の回収）
-    A0 = HOLD_AT if HOLD else KYU
+    A0 = 1.95 if WINNERS else KYU
     S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
     T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
     T(360, 200, 60, "&HB0FFC0&", "河童が来た", 0.0, A0, 11, "", 6, "&H204020&")
@@ -159,15 +166,17 @@ def build_ui(path):
         E(t0, R1, "count", r"{\an5\pos(360,%d)\fs%d\c%s\bord0\fad(80,200)}%s" % (y, fs, col, txt), 14)
         y += {36: 50, 22: 42, 26: 52, 42: 66, 28: 56}[fs]
     # ---- §19 F1＋F5：次の客の影（決め台詞のあと）
-    S(NEXT, END, rect(40, 200, 680, 450), "&H000000&", "&H30&", 14, pop)
+    S(NEXT, END, rect(40, 200, 680, 515), "&H000000&", "&H30&", 14, pop)
     T(360, 255, 44, "&HB0FFC0&", "次の夜――", NEXT, END, 15, pop, 4)
     T(360, 330, 58, "&HFFFFFF&", "あの客が、また来る", NEXT + 0.2, END, 15, pop, 5)
     T(360, 405, 36, "&H30E0FF&", "ヒント：時速100km", NEXT + 0.6, END, 15, r"\fad(150,0)", 3)
+    T(360, 470, 32, "&HFFFFFF&", "当てた人は、次の話で紹介します", NEXT + 0.9, END, 15, r"\fad(150,0)", 3)   # 絶対事項（毎話）
     # ---- 字幕
     starts = sorted(l[0] for l in R.LINES)
     for st_, en, text, _, _, who in R.LINES:
         nxt = min([s2 for s2 in starts if s2 > st_] + [END])
         y_ = 1000 if st_ >= TAG - 0.01 else 1060
+        if who == "rei" and HOLD and st_ < HOLD_AT + 2.0: text = "（レイ）" + text   # 河童が映っている中のレイの声（字幕だけに名前。声には入れない）
         E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 9)
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, END, 16, r"\fad(200,0)", 2)
     head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
@@ -262,8 +271,13 @@ def render_mp4():
     src = os.path.join(HERE, "frames_KB25_post" if os.path.isdir(os.path.join(HERE, "frames_KB25_post")) else "frames_KB25", "%04d.png")
     # 一時停止（C2）：色を少しぬいて、止まった感じを出す
     st = "between(t,%.3f,%.3f)" % (STOP, OJI1 - 0.05)
-    hold = ("[0:v]split[h0][h1];[h0]trim=end=%.4f,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=%.3f[ha];"
-            "[h1]trim=start=%.4f,setpts=PTS-STARTPTS[hb];[ha][hb]concat=n=2:v=1:a=0[s];[s]" % (HOLD_AT, HOLD, HOLD_AT)) if HOLD else "[0:v]"
+    cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
+    hold = "[0:v]split=%d%s;" % (n, "".join("[h%d]" % i for i in range(n)))
+    for i in range(n):
+        tr = "trim=start=%.4f" % cuts[i] + (":end=%.4f" % cuts[i + 1] if i + 1 < n else "")
+        pad = ",tpad=stop_mode=clone:stop_duration=%.3f" % HOLDS[i][1] if i + 1 < n else ""
+        hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
+    hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]hue=s=0.35:enable='%s'[d];[d]ass=kb25_ui.ass[v]" % st
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
                     "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
