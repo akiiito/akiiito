@@ -225,7 +225,7 @@ def bgm():
         t += beat; k += 1
     t = KO + 0.9                                                       # K.O. のあと：低い和音（また来る気配）
     while t < TAG - 0.8:
-        add(B.pad([B.nf(n) for n in ("A1", "E2", "Bb2")], 2.6, 450), t, 0.06); t += 2.4
+        add(B.pad([B.nf(n) for n in ("A1", "E2", "A#2")], 2.6, 450), t, 0.06); t += 2.4
     B.lofi_drums(add, RECEIPT, TAG - 0.8, 84, 0.6)
 
 def build_sfx():
