@@ -1,7 +1,7 @@
 """
-yt/ep1_voice.py ― 長編 第1話の台詞を AivisSpeech Engine（127.0.0.1:10101）で1行ずつ作る
-  python3 yt/ep1_voice.py [--only 12,13] [--force]
-  → yt/voice_ep1/NNN.wav（48kHz モノラル）と yt/voice_ep1/index.json（長さ・同じ声スコア）
+yt/ep_voice.py ― 長編の台詞を AivisSpeech Engine（127.0.0.1:10101）で1行ずつ作る。話の番号は環境変数 EP（既定 1）
+  EP=N python3 yt/ep_voice.py [--only 12,13] [--force]
+  → yt/voice_epN/NNN.wav（48kHz モノラル）と yt/voice_epN/index.json（長さ・同じ声スコア）。声の割り当ては epN_script.py の META["cast"]
   声は make_reel.py の作り方（候補の読み・録り直し・話者照合で「同じ人の声か」を測る）をそのまま使う。
   クレジット（ACML 1.0）：まお / M1 / M2 / 阿井田 茂（概要欄に書く）
 """
@@ -11,21 +11,17 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
 os.environ.setdefault("SPK_MODEL", "/tmp/claude-0/s/840844851873/scratchpad/spk/voxceleb_resnet34_LM.onnx")
 import make_reel as R
-from ep1_script import PANELS
+import importlib
+EPN = os.environ.get("EP", "1")
+SCRIPT = importlib.import_module("ep%s_script" % EPN)
+PANELS = SCRIPT.PANELS
 
 SR = R.SR
-OUT = os.path.join(HERE, "voice_ep1"); os.makedirs(OUT, exist_ok=True)
-# who: (style id, さけぶ台詞の style id, pitch, speed, intonation)
-R.VV_CAST.update({
-    "rei": (888753763, 888753763, -0.03, 1.0, 0.7),          # レイ：まお（おちつき）。低めで淡々（ショート版と同じ声）
-    "shin": (2051283137, 2051283137, 0.0, 1.2, 1.3),         # シン：M1（怒り）＝あわてる新人（ショート版と同じ声）
-    "nare": (2051283137, 2051283137, -0.02, 1.08, 0.9),      # シンの心の声：同じ声で、少しおちついて
-    "tomei": (1368642341, 1368642340, 0.0, 0.95, 0.9),       # 透明人間：M2（悲しみ）＝気の弱い、やさしい声（第22話と同じ）
-    "binbo": (1310138979, 1310138979, -0.02, 1.0, 1.1),      # 貧乏神：阿井田 茂（Heavy）＝しゃがれた年寄りの声
-})
-R.VOICE.update({"rei": (0, 0, 1.1, 0.03), "shin": (0, 0, 1.1, 0.03), "nare": (0, 0, 1.0, 0.06), "tomei": (0, 0, 1.0, 0.18), "binbo": (0, 0, 1.15, 0.08)})
+OUT = os.path.join(HERE, "voice_ep%s" % EPN); os.makedirs(OUT, exist_ok=True)
+R.VV_CAST.update(SCRIPT.META["cast"])
+R.VOICE.update(SCRIPT.META["voice_fx"])
 R.SPK_REF_TEXT[:] = ["いらっしゃいませ", "温めますか", "レシートはご利用ですか", "またお越しくださいませ", "袋はご入用ですか"]
-READ = [("其の一", "そのいち"), ("其の零", "そのゼロ"), ("10円玉", "じゅうえんだま"), ("15枚", "じゅうごまい"), ("150円", "ひゃくごじゅうえん"),
+READ = list(SCRIPT.META.get("read", [])) + [("其の一", "そのいち"), ("其の零", "そのゼロ"), ("10円玉", "じゅうえんだま"), ("15枚", "じゅうごまい"), ("150円", "ひゃくごじゅうえん"),
         ("10円", "じゅうえん"), ("２時", "にじ"), ("３日目", "みっかめ"), ("３日間", "みっかかん"), ("４回", "よんかい"), ("K.O.", "ケーオー"),
         ("星１つ", "ほしひとつ"), ("最後の１つ", "さいごのひとつ"), ("１つ", "ひとつ"), ("０円", "ゼロえん"), ("異形", "いぎょう"), ("最後尾", "さいこうび"),
         ("小僧", "こぞう"), ("貧乏神", "びんぼうがみ"), ("呪い", "のろい"), ("呪われ", "のろわれ"), ("土下座", "どげざ"), ("口コミ", "くちコミ"),

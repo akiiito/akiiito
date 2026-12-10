@@ -1,10 +1,11 @@
 """
-yt/make_ep1.py ― YouTube 長編 第1話「お客様は、神様ですか？」を組み立てる（1920x1080・24fps・約10分）
-  前準備：python3 yt/make_ep1_assets.py → bash yt/run_stills.sh（止め絵）→ python3 yt/ep1_voice.py（声）
-  python3 yt/make_ep1.py --timeline        … 秒を決めて yt/ep1_timeline.json と チャプターを書く
-  python3 yt/make_ep1.py --audio           … 声＋効果音＋BGM → yt/ep1_audio.wav（-14 LUFS は書き出し時に合わせる）
-  python3 yt/make_ep1.py --frames 0,30     … 指定秒の絵だけを yt/check_ep1/ に書く（確認用）
-  python3 yt/make_ep1.py                    … 全部 → yt/kb_yt_ep1.mp4
+yt/make_ep.py ― YouTube 長編を組み立てる（1920x1080・24fps・約10分）。話の番号は環境変数 EP（既定 1）
+  前準備：python3 yt/make_epN_assets.py → bash yt/run_stills.sh 1.0 N（止め絵）→ EP=N python3 yt/ep_voice.py（声）
+  EP=N python3 yt/make_ep.py --timeline        … 秒を決めて yt/epN_timeline.json と チャプターを書く
+  EP=N python3 yt/make_ep.py --audio           … 声＋効果音＋BGM → yt/epN_audio.wav（-14 LUFS は書き出し時に合わせる）
+  EP=N python3 yt/make_ep.py --frames 0,30     … 指定秒の絵だけを yt/check_epN/ に書く（確認用）
+  EP=N python3 yt/make_ep.py                    … 全部 → yt/kb_yt_epN.mp4
+  話ごとにちがうもの（タイトル・カードの文字・悪役・接客技・予告・差しこみのコマ）は yt/epN_script.py の META に書く
   漫画動画の形：止め絵のコマ＋カメラのゆっくりした寄り引き＋吹き出し＋効果線＋格ゲーUI（HP・技名・HIT・K.O.）
 """
 import os, sys, json, math, wave, subprocess, random
@@ -12,12 +13,16 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
-from ep1_script import PANELS
+import importlib
+EPN = os.environ.get("EP", "1")
+SCRIPT = importlib.import_module("ep%s_script" % EPN)
+PANELS = SCRIPT.PANELS; META = SCRIPT.META
+ENEMY = META["enemy"]
 
 W, H, FPS, SR = 1920, 1080, 24, 48000
-STILLS = os.path.join(HERE, os.environ.get("STILLS", "stills_ep1"))
-VOICE = os.path.join(HERE, "voice_ep1")
-OUTMP4 = os.path.join(HERE, "kb_yt_ep1.mp4")
+STILLS = os.path.join(HERE, os.environ.get("STILLS", "stills_ep%s" % EPN))
+VOICE = os.path.join(HERE, "voice_ep%s" % EPN)
+OUTMP4 = os.path.join(HERE, "kb_yt_ep%s.mp4" % EPN)
 FONT_B = os.path.join(HERE, "fonts", "MPLUSRounded1c-ExtraBold.ttf")
 FONT_M = os.path.join(HERE, "fonts", "MPLUSRounded1c-Bold.ttf")
 FONT_D = os.path.join(HERE, "fonts", "DelaGothicOne-Regular.ttf")
@@ -50,7 +55,7 @@ def timeline():
     return out
 
 def write_timeline(tl):
-    json.dump(tl, open(os.path.join(HERE, "ep1_timeline.json"), "w"), ensure_ascii=False, indent=0)
+    json.dump(tl, open(os.path.join(HERE, "ep%s_timeline.json" % EPN), "w"), ensure_ascii=False, indent=0)
     chs = [(tl[i]["t0"], p["chapter"]) for i, p in enumerate(PANELS) if p["chapter"]]
     print("TOTAL %.1fs (%d:%04.1f)" % (tl[-1]["t1"], tl[-1]["t1"] // 60, tl[-1]["t1"] % 60))
     for t, c in chs: print("CHAPTER %d:%02d %s" % (int(t) // 60, int(t) % 60, c))
@@ -99,7 +104,7 @@ def outlined(d, xy, txt, f, fill, stroke, sw, anchor="mm", spacing=8, align="cen
 def bubble(sub, who, style, tail=None):
     """吹き出しの画像（RGBA）と、しっぽの付け根からの相対位置。tail=(dx,dy) 吹き出しの中心から話し手への向き"""
     shout = style == "shout"; small = style == "small"
-    f = font(FONT_D, 54) if shout and who == "binbo" else font(FONT_B, 40 if small else (56 if shout else 52))
+    f = font(FONT_D, 54) if shout and who == ENEMY else font(FONT_B, 40 if small else (56 if shout else 52))
     tw, th, bb = text_size(sub, f, 10)
     if who == "nare":                                                     # 心の声：黒い四角（語り）
         pw, ph = tw + 70, th + 56
@@ -112,8 +117,8 @@ def bubble(sub, who, style, tail=None):
     pad = 90
     im = Image.new("RGBA", (bw + pad * 2, bh + pad * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     cx, cy = im.width / 2, im.height / 2
-    fill = {"tomei": (232, 244, 255, 255), "binbo": (255, 255, 255, 255)}.get(who, (255, 255, 255, 255))
-    line = {"binbo": (60, 30, 80, 255)}.get(who, (INK + (255,)))
+    fill = {"tomei": (232, 244, 255, 255), ENEMY: (255, 255, 255, 255)}.get(who, (255, 255, 255, 255))
+    line = {ENEMY: (60, 30, 80, 255)}.get(who, (INK + (255,)))
     if tail is not None:                                                  # しっぽ
         dx, dy = tail; n = math.hypot(dx, dy) or 1; dx, dy = dx / n, dy / n
         tip = (cx + dx * (bw / 2 + 70), cy + dy * (bh / 2 + 62))
@@ -140,7 +145,7 @@ def bubble(sub, who, style, tail=None):
         base = (cx + dx * bw * 0.47, cy + dy * bh * 0.47)
         d.polygon([(base[0] + px * 27, base[1] + py * 27), (base[0] + dx * 22, base[1] + dy * 22), (base[0] - px * 27, base[1] - py * 27),
                    (base[0] - dx * 30, base[1] - dy * 30)], fill=fill)
-    col = {"binbo": (70, 20, 60), "tomei": (40, 70, 120), "shin": (20, 40, 90)}.get(who, INK)
+    col = {ENEMY: (70, 20, 60), "tomei": (40, 70, 120), "shin": (20, 40, 90)}.get(who, INK)
     d.multiline_text((cx, cy), sub, font=f, fill=col, anchor="mm", spacing=10, align="center")
     return im
 
@@ -159,7 +164,7 @@ def place_bubble(img, head, hud):
 
 # ================================================================ カード（タイトル・フック・マニュアル・エンド）
 SERIES = "深夜2時のコンビニ ―異形接客マニュアル―"
-EP_TITLE = "お客様は、神様ですか？"
+EP_TITLE = META["title"]
 def dark_bg(name, k=0.35, blur=8):
     im, _ = still(name)
     im = im.filter(ImageFilter.GaussianBlur(blur))
@@ -167,17 +172,18 @@ def dark_bg(name, k=0.35, blur=8):
 
 def card(kind):
     if kind == "hook":
-        im = dark_bg("s_hook_slam", 0.33); d = ImageDraw.Draw(im)
-        outlined(d, (W / 2, 250), "深夜2時のコンビニに来た", font(FONT_B, 64), (255, 255, 255), (0, 0, 0), 6)
-        outlined(d, (W / 2, 400), "自称・神様のカスハラ客", font(FONT_D, 116), (255, 225, 90), (70, 10, 40), 12)
-        outlined(d, (W / 2, 540), "― 淡々とした先輩店員が、4回 K.O. するまで ―", font(FONT_B, 54), (210, 230, 255), (0, 0, 0), 6)
+        top, big, sub = META["hook"]
+        im = dark_bg(META["hook_still"], 0.33); d = ImageDraw.Draw(im)
+        outlined(d, (W / 2, 250), top, font(FONT_B, 64), (255, 255, 255), (0, 0, 0), 6)
+        outlined(d, (W / 2, 400), big, font(FONT_D, min(116, int(1700 / max(1, len(big))))), (255, 225, 90), (70, 10, 40), 12)
+        outlined(d, (W / 2, 540), sub, font(FONT_B, 54), (210, 230, 255), (0, 0, 0), 6)
         return im
     if kind == "title":
-        im = dark_bg("s_store_wide", 0.45, 3); d = ImageDraw.Draw(im)
+        im = dark_bg(META.get("title_still", "s_store_wide"), 0.45, 3); d = ImageDraw.Draw(im)
         d.rectangle((0, 330, W, 760), fill=(10, 12, 28))
         d.rectangle((0, 330, W, 342), fill=(46, 160, 90)); d.rectangle((0, 748, W, 760), fill=(46, 160, 90))
         outlined(d, (W / 2, 430), SERIES, font(FONT_B, 70), (255, 255, 255), (0, 0, 0), 4)
-        outlined(d, (W / 2, 520), "長編　第1話", font(FONT_B, 46), (140, 230, 170), (0, 0, 0), 3)
+        outlined(d, (W / 2, 520), "長編　第%s話" % EPN, font(FONT_B, 46), (140, 230, 170), (0, 0, 0), 3)
         outlined(d, (W / 2, 640), EP_TITLE, font(FONT_D, 110), (255, 235, 120), (60, 10, 30), 10)
         return im
     if kind == "small":
@@ -198,7 +204,7 @@ def card(kind):
         im, _ = still("s_endcard"); im = Image.blend(Image.new("RGB", (W, H), (8, 8, 18)), im, 0.5); d = ImageDraw.Draw(im)
         d.rounded_rectangle((60, 60, 760, 1020), 24, fill=(10, 12, 26), outline=(60, 170, 100), width=5)
         d.text((410, 130), "今夜の 接客技", font=font(FONT_B, 52), fill=(150, 240, 180), anchor="mm")
-        moves = ["最後尾のご案内", "セルフお供え", "通常営業", "業務外のお断り", "口コミへの御礼", "奥義　順番のご案内"]
+        moves = META["moves"]
         for k, m in enumerate(moves):
             d.text((120, 230 + k * 74), "%d. %s" % (k + 1, m), font=font(FONT_B, 44), fill=(255, 255, 255), anchor="lm")
         d.text((410, 760), "毎晩の短い話は", font=font(FONT_B, 40), fill=(220, 220, 240), anchor="mm")
@@ -253,13 +259,13 @@ def fx_layers():
     return FX
 
 # ================================================================ 格ゲーUI
-NAMES = {"binbo": "自称・神様", "rei": "レイ"}
+NAMES = {ENEMY: META["enemy_name"], "rei": "レイ"}
 def hp_state(ui_events, t):
     """t 秒時点の HP（ROUND ごとに 100 にもどる）"""
-    hp = {"binbo": 100.0, "rei": 100.0}; lagged = {"binbo": 100.0, "rei": 100.0}
+    hp = {ENEMY: 100.0, "rei": 100.0}; lagged = {ENEMY: 100.0, "rei": 100.0}
     for e in ui_events:
         if e["t"] > t: break
-        if e["kind"] == "round": hp = {"binbo": 100.0, "rei": 100.0}; lagged = dict(hp)
+        if e["kind"] == "round": hp = {ENEMY: 100.0, "rei": 100.0}; lagged = dict(hp)
         if e["kind"] == "hit":
             u = min(1.0, (t - e["t"]) / 0.25)
             prev = hp[e["target"]]; hp[e["target"]] = max(0.0, prev - e["dmg"])
@@ -268,15 +274,15 @@ def hp_state(ui_events, t):
 def draw_hud(fr, ui_events, t, round_label):
     d = ImageDraw.Draw(fr, "RGBA")
     hp = hp_state(ui_events, t)
-    for side, x0, x1, col in (("binbo", 60, 860, (170, 110, 230)), ("rei", 1060, 1860, (90, 210, 130))):
+    for side, x0, x1, col in ((ENEMY, 60, 860, (170, 110, 230)), ("rei", 1060, 1860, (90, 210, 130))):
         v = hp[side] / 100.0
         d.polygon([(x0 - 8, 42), (x1 + 8, 42), (x1 - 6, 98), (x0 - 22, 98)], fill=(10, 10, 16, 230))
         low = v <= 0.35 and int(t * 6) % 2
         c = (235, 60, 60) if low else col
-        if side == "binbo": d.polygon([(x1 - (x1 - x0) * v, 50), (x1, 50), (x1 - 12, 90), (x1 - (x1 - x0) * v - 12, 90)], fill=c)
+        if side == ENEMY: d.polygon([(x1 - (x1 - x0) * v, 50), (x1, 50), (x1 - 12, 90), (x1 - (x1 - x0) * v - 12, 90)], fill=c)
         else: d.polygon([(x0, 50), (x0 + (x1 - x0) * v, 50), (x0 + (x1 - x0) * v - 12, 90), (x0 - 12, 90)], fill=c)
         nm = NAMES[side]
-        outlined(d, ((x0 + 10) if side == "binbo" else (x1 - 10), 128), nm, font(FONT_B, 40), (255, 255, 255), (0, 0, 0), 4, anchor="lm" if side == "binbo" else "rm")
+        outlined(d, ((x0 + 10) if side == ENEMY else (x1 - 10), 128), nm, font(FONT_B, 40), (255, 255, 255), (0, 0, 0), 4, anchor="lm" if side == ENEMY else "rm")
     d.ellipse((W / 2 - 52, 22, W / 2 + 52, 126), fill=(10, 10, 16, 235), outline=(255, 210, 60, 255), width=4)
     outlined(d, (W / 2, 74), round_label, font(FONT_D, 38 if len(round_label) <= 2 else 26), (255, 210, 60), (0, 0, 0), 3)
 
@@ -307,23 +313,46 @@ def banner(side, small, name):
     d.text((60, 40), small, font=f, fill=(255, 255, 255), anchor="lm")
     outlined(d, (60, 100), name, fb, (255, 225, 120) if side == "rei" else (230, 190, 255), (0, 0, 0), 5, anchor="lm")
     return im
+_INSET = {}
 def inset(kind):
-    if kind in ("manual1", "manual0"):
+    """差しこみのコマ。中身は META["insets"][kind]：("paper", 見出し, 本文) / ("register", 金額) / ("phone", 見出し, [行…]) / ("monitor", 見出し, 止め絵の名前)"""
+    if kind in _INSET: return _INSET[kind]
+    spec = META["insets"][kind]; typ = spec[0]
+    if typ == "paper":
         im = Image.new("RGBA", (700, 430), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         d.rectangle((12, 12, 699, 429), fill=(0, 0, 0, 255)); d.rectangle((0, 0, 686, 416), fill=(250, 246, 232, 255), outline=(30, 30, 30, 255), width=6)
         d.rectangle((0, 0, 686, 90), fill=(36, 128, 76, 255))
-        d.text((343, 46), "異形接客マニュアル　" + ("其の一" if kind == "manual1" else "其の零"), font=font(FONT_B, 44), fill=(255, 255, 255), anchor="mm")
-        body = "お客様を、\n見た目で判断しない。" if kind == "manual1" else "（其の一よりも、\n前のページがある）"
-        d.multiline_text((343, 250), body, font=font(FONT_B, 58), fill=(35, 30, 30), anchor="mm", spacing=18, align="center")
-        return im
-    if kind == "register0":
+        d.text((343, 46), spec[1], font=font(FONT_B, 44), fill=(255, 255, 255), anchor="mm")
+        d.multiline_text((343, 250), spec[2], font=font(FONT_B, 58), fill=(35, 30, 30), anchor="mm", spacing=18, align="center")
+    elif typ == "register":
         im = Image.new("RGBA", (620, 340), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         d.rounded_rectangle((0, 0, 619, 339), 22, fill=(30, 32, 38, 255), outline=(10, 10, 10, 255), width=6)
         d.rectangle((40, 40, 580, 300), fill=(60, 20, 80, 255))
         d.text((80, 100), "合計", font=font(FONT_B, 52), fill=(220, 200, 255), anchor="lm")
-        d.text((560, 210), "¥0", font=font(FONT_D, 130), fill=(255, 120, 200), anchor="rm")
-        return im
-    raise ValueError(kind)
+        d.text((560, 210), spec[1], font=font(FONT_D, 130), fill=(255, 120, 200), anchor="rm")
+    elif typ == "phone":                                            # スマホの画面（配信・お知らせ）。文字はすべて作中の架空のもの
+        im = Image.new("RGBA", (470, 820), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, 469, 819), 50, fill=(20, 20, 24, 255))
+        d.rounded_rectangle((18, 60, 451, 790), 18, fill=(245, 245, 248, 255))
+        d.rectangle((18, 60, 451, 150), fill=(200, 40, 50, 255))
+        d.text((235, 105), spec[1], font=font(FONT_B, 34), fill=(255, 255, 255), anchor="mm")
+        y = 175
+        for ln in spec[2]:
+            col = (200, 30, 40) if ln.startswith("!") else (30, 30, 34)
+            ln = ln.lstrip("!")
+            d.rounded_rectangle((34, y, 436, y + 74), 14, fill=(232, 232, 238, 255))
+            d.text((52, y + 37), ln, font=font(FONT_B, 32), fill=col, anchor="lm"); y += 88
+    elif typ == "monitor":                                          # 防犯カメラのモニター（止め絵を白黒＋時刻）
+        src, _ = still(spec[2]); g = src.convert("L").resize((640, 360)).convert("RGB")
+        im = Image.new("RGBA", (700, 470), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, 699, 469), 18, fill=(28, 30, 34, 255))
+        im.paste(g, (30, 70)); d = ImageDraw.Draw(im)
+        d.text((40, 35), spec[1], font=font(FONT_B, 34), fill=(255, 255, 255), anchor="lm")
+        d.ellipse((620, 22, 652, 54), fill=(230, 30, 40, 255)); d.text((612, 38), "REC", font=font(FONT_B, 26), fill=(230, 30, 40), anchor="rm")
+        d.text((60, 400), "02:14:37", font=font(FONT_B, 30), fill=(255, 255, 255), anchor="lm")
+    else: raise ValueError(kind)
+    _INSET[kind] = im
+    return im
 
 # ================================================================ 1コマを組み立てる準備（コマごとの吹き出し・UI）
 def build_plan(tl):
@@ -380,7 +409,7 @@ def cam_rect(mode, u, tsec, focus):
     return z, cx, cy
 
 import manga as G
-LAYOUT = G.pages(PANELS)
+LAYOUT = G.pages(PANELS, full_shots=META.get("full_shots"))
 def page_top(ui_all, t): return 150 if (hud_at(ui_all, t + 0.01)[0] or hud_at(ui_all, t + 2.5)[0]) else 22   # コマの途中で HUD が出る時も上をあける
 
 class Panel:
@@ -466,8 +495,8 @@ class Panel:
                 self.bubbles.append((t_on, t_off, img, pos)); continue
             hd = self.head(l["who"], cr)
             shout = l["style"] == "shout"; small = l["style"] == "small"
-            f = fD if (shout and l["who"] == "binbo") else fB
-            col = {"binbo": (70, 20, 60), "tomei": (40, 70, 120), "shin": (20, 40, 90)}.get(l["who"], (20, 20, 24))
+            f = fD if (shout and l["who"] == ENEMY) else fB
+            col = {ENEMY: (70, 20, 60), "tomei": (40, 70, 120), "shin": (20, 40, 90)}.get(l["who"], (20, 20, 24))
             fill = (232, 244, 255) if l["who"] == "tomei" else (255, 255, 255)
             tmp, (bw, bh) = G.vbubble(sub, f, shout, small, fill=fill, col=col, dotted=l["who"] == "tomei")
             # 置き場所：コマの上の端を右から左へ。顔にかからない所を選ぶ
@@ -499,7 +528,7 @@ class Panel:
             placed.append((bx, by, bx + bw, by + bh)); right = bx - 10
             self.bubbles.append((t_on, t_off, img, pos))
             if hd and shout:                                             # 感情の記号
-                mk = G.anger_mark(96) if l["who"] == "binbo" else (G.sweat(80) if l["who"] == "shin" else G.exclaim(font(FONT_D, 80)))
+                mk = G.anger_mark(96) if l["who"] == ENEMY else (G.sweat(80) if l["who"] == "shin" else G.exclaim(font(FONT_D, 80)))
                 self.marks.append((l["t0"], l["t1"] + 0.3, mk, (int(hd[0] + 80), int(hd[1] - 150))))
             elif hd and ("？" in sub or "!?" in sub or "！？" in sub):
                 self.marks.append((l["t0"], l["t1"] + 0.3, G.exclaim(font(FONT_D, 70)), (int(hd[0] + 90), int(hd[1] - 170))))
@@ -607,7 +636,7 @@ class Renderer:
                 paste_scaled(fr, im, x, 960, 1.0, min(1.0, (2.4 - dt) / 0.2))
             elif k == "hit" and dt < 0.9:
                 if dt < 0.12: fr.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(120 * (1 - dt / 0.12)))))
-                tx = 460 if e["target"] == "binbo" else 1460
+                tx = 460 if e["target"] == ENEMY else 1460
                 paste_scaled(fr, text_img("-%d" % e["dmg"], font(FONT_D, 64), (255, 80, 80), (0, 0, 0), 6), tx, 190 - dt * 60, 1.0, min(1.0, (0.9 - dt) / 0.3))
                 if e["label"]: paste_scaled(fr, text_img(e["label"], font(FONT_D, 96), (255, 230, 60), (120, 20, 0), 8, -6), W * 0.5, H * 0.55, pop_scale(dt, 1.5), min(1.0, (0.9 - dt) / 0.25))
             elif k == "miss" and dt < 1.1:
@@ -624,7 +653,7 @@ class Renderer:
                 if dt > 0.2:
                     im = G.vtext("次の夜――", font(FONT_B, 70), (255, 225, 140), (0, 0, 0), 6); fr.alpha_composite(im, (W - im.width - 60, 40))
                 if dt > 0.7:
-                    im = G.vtext("天井に、\n頭がとどく客が来る", font(FONT_D, 84), (255, 255, 255), (40, 0, 30), 8); fr.alpha_composite(im, (W - im.width - 190, 40))
+                    im = G.vtext(META["next"], font(FONT_D, 84), (255, 255, 255), (40, 0, 30), 8); fr.alpha_composite(im, (W - im.width - 190, 40))
                 if dt > 1.6:
                     im = G.vtext("次の客は、だれ？\nコメントで予想してください", font(FONT_B, 54), (120, 230, 255), (0, 0, 0), 6); fr.alpha_composite(im, (60, 40))
 
@@ -650,7 +679,7 @@ def build_audio(tl, plan, ui_all):
         for l in seg["lines"]:
             if not l["voiced"]: continue
             x = load_wav(os.path.join(VOICE, l["k"] + ".wav"))
-            pan = {"binbo": -0.12, "tomei": 0.1}.get(l["who"], 0.0)
+            pan = META.get("pan", {}).get(l["who"], 0.0)
             put(VOX, x, l["t0"], 1.0, pan)
     tag = [l for seg in tl for l in seg["lines"] if "よくあること" in l["sub"]][-1]
     TAG_END = tag["t1"] + 0.6
@@ -671,7 +700,12 @@ def build_audio(tl, plan, ui_all):
            "hit": lambda: K.hit(1.2) * 0.7, "ko": lambda: mx(K.hit(2.0) * 0.7, K11.bigthud() * 0.5, K11.ko_bell() * 0.4), "miss": miss, "crunch": crunch,
            "curse": lambda: X.braam(2.4, 55.0) * 0.6, "laugh_sting": lambda: X.stinger(1.2) * 0.4, "pi": lambda: K11.beep() * 0.6,
            "ding": lambda: K11.chiin() * 0.6, "swish": lambda: K.whoosh(0.3) * 0.8, "step": lambda: R.step() * 0.6,
-           "chime": lambda: R.chime([B.nf("C5"), B.nf("E5"), B.nf("G5"), B.nf("C6")], 0.09, 1.2) * 0.8, "ko_bell": lambda: K11.ko_bell() * 0.5}
+           "chime": lambda: R.chime([B.nf("C5"), B.nf("E5"), B.nf("G5"), B.nf("C6")], 0.09, 1.2) * 0.8, "ko_bell": lambda: K11.ko_bell() * 0.5,
+           "bonk": lambda: mx(R.lp(R.kick(160, 90, 0.25, 0.05), 1500), R.bp(R.noise(0.12), 1500, 5000) * R.dec(0.12, 0.02) * 0.6, tone(1800, 0.4, 0.12) * 0.2),
+           "shutter": lambda: mx(R.hp(R.noise(0.04), 2500) * R.dec(0.04, 0.008), np.concatenate([np.zeros(int(SR * 0.05)), R.hp(R.noise(0.04), 2500) * R.dec(0.04, 0.008)])) * 0.7,
+           "notify": lambda: mx(tone(1760, 0.12, 0.05) * 0.5, np.concatenate([np.zeros(int(SR * 0.08)), tone(2349, 0.18, 0.07) * 0.5])),
+           "splat": lambda: mx(R.lp(R.noise(0.2), 900) * R.dec(0.2, 0.05), sweep(400, 120, 0.15) * np.exp(-R.tt(0.15) / 0.06) * 0.6),
+           "buzz": lambda: (np.sign(np.sin(2 * np.pi * 120 * R.tt(0.8))) * 0.12 * (np.random.rand(int(SR * 0.8)) > 0.4))}
     for item in plan:
         p, seg = item["p"], item["seg"]; ls = seg["lines"]
         for name, a, off, gain in p["sfx"]:
@@ -752,7 +786,7 @@ def build_audio(tl, plan, ui_all):
     out = mix[: int(DUR * SR)]
     out[-int(0.8 * SR):] *= np.linspace(1, 0, int(0.8 * SR))[:, None] ** 1.5
     out = np.tanh(out * 1.1 / max(1e-9, np.percentile(np.abs(out), 99.95))) * 0.8
-    wav = os.path.join(HERE, "ep1_audio.wav")
+    wav = os.path.join(HERE, "ep%s_audio.wav" % EPN)
     with wave.open(wav, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
     print("wrote", wav, "%.1fs" % (len(out) / SR))
@@ -761,7 +795,7 @@ def build_audio(tl, plan, ui_all):
 # ================================================================ 映像の書き出し（4つに分けて並列）
 def render_range(args):
     f0, f1, path = args
-    tl = json.load(open(os.path.join(HERE, "ep1_timeline.json")))
+    tl = json.load(open(os.path.join(HERE, "ep%s_timeline.json" % EPN)))
     R_ = Renderer(tl)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", str(FPS), "-i", "-",
                            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
@@ -775,21 +809,21 @@ def main():
     if "--timeline" in sys.argv: return
     plan, ui_all = build_plan(tl)
     if "--frames" in sys.argv:
-        os.makedirs(os.path.join(HERE, "check_ep1"), exist_ok=True)
+        os.makedirs(os.path.join(HERE, "check_ep%s" % EPN), exist_ok=True)
         R_ = Renderer(tl)
         for ts in sys.argv[sys.argv.index("--frames") + 1].split(","):
-            t = float(ts); R_.frame(t).save(os.path.join(HERE, "check_ep1", "t%07.2f.jpg" % t), quality=90)
+            t = float(ts); R_.frame(t).save(os.path.join(HERE, "check_ep%s" % EPN, "t%07.2f.jpg" % t), quality=90)
         return
     if "--audio" in sys.argv: build_audio(tl, plan, ui_all); return
     wav = build_audio(tl, plan, ui_all)
     N = int(math.ceil(tl[-1]["t1"] * FPS))
     from multiprocessing import Pool
     k = int(os.environ.get("JOBS", "4")); step = (N + k - 1) // k
-    parts = [(a, min(N, a + step), os.path.join(HERE, "part_ep1_%d.mp4" % j)) for j, a in enumerate(range(0, N, step))]
+    parts = [(a, min(N, a + step), os.path.join(HERE, "part_ep%s_%d.mp4" % (EPN, j))) for j, a in enumerate(range(0, N, step))]
     with Pool(k) as pool: pool.map(render_range, parts)
-    lst = os.path.join(HERE, "parts_ep1.txt")
+    lst = os.path.join(HERE, "parts_ep%s.txt" % EPN)
     open(lst, "w").write("".join("file '%s'\n" % os.path.basename(p[2]) for p in parts))
-    vid = os.path.join(HERE, "video_ep1.mp4")
+    vid = os.path.join(HERE, "video_ep%s.mp4" % EPN)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", vid], check=True, cwd=HERE)
     # 音量：-14 LUFS（2回測って合わせる）
     meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],

@@ -110,7 +110,8 @@ def vnarr(text, f):
 # ---------------------------------------------------------------- 擬音・感情の記号
 ONOMA = {"bang": "バンッ", "don": "ドンッ", "door_bang": "バァン", "swish": "シュッ", "pinpon": "ピンポーン", "coins": "チャリン",
          "kira": "キラッ", "step": "コツ…", "curse": "ゴゴゴ", "page": "パラッ", "thump": "ドンッ", "crunch": "もぐ",
-         "pi": "ピッ", "wind": "ヒュオォ", "ding": "チーン", "drone": None}
+         "pi": "ピッ", "wind": "ヒュオォ", "ding": "チーン", "drone": None,
+         "bonk": "ゴンッ", "shutter": "パシャ", "notify": "ピコン", "splat": "べちゃ", "buzz": "ジジッ"}
 def onoma_img(word, f, col=(255, 255, 255), stroke=(20, 10, 20), rot=-10):
     tx = vtext(word, f, col, stroke, 10, pitch=0.92)
     return tx.rotate(rot, expand=True, resample=Image.BICUBIC)
@@ -136,7 +137,7 @@ FULL_SHOTS = {"s_store_wide", "s_door_empty", "s_door_hat", "s_door_dark", "s_bi
               "s_binbo_back", "s_rei_walk", "s_rei_face_binbo", "s_rei_take", "s_door_leave", "s_next_sil", "s_endcard", "s_hook_slam",
               "s_counter_wide", "s_steamer", "s_hat_floor", "s_hat_float", "s_bun_ready", "s_binbo_grab", "s_shin_bow", "s_rei_stop",
               "s_rei_hand_bun", "s_bun_half", "s_coins", "s_tomei_coins", "s_binbo_ko"}
-def pages(panels, max_n=3):
+def pages(panels, max_n=3, full_shots=None):
     """コマを「ページ」にまとめる。返り値：コマごとの (ページ番号, ページ内の位置, ページのコマ数)。0 コマ＝画面いっぱい"""
     out = [None] * len(panels); run = []; pid = [0]
     def flush():
@@ -151,7 +152,7 @@ def pages(panels, max_n=3):
         run.clear()
     for i, p in enumerate(panels):
         sh = p["shot"]
-        full = p["card"] is not None or isinstance(sh, tuple) or sh in FULL_SHOTS or p.get("layout") == "full"
+        full = p["card"] is not None or isinstance(sh, tuple) or sh in (full_shots if full_shots is not None else FULL_SHOTS) or p.get("layout") == "full"
         brk = p["chapter"] is not None or any(u[0] == "round" for u in p["ui"])
         if brk: flush()
         if full:
