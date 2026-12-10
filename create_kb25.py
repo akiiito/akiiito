@@ -303,7 +303,7 @@ def kap_state(t):
     m = Matrix.Translation(KAP0) @ rot_to(look)
     if KO - 0.3 <= t < MIZU - 0.4:                                           # K.O.：ぺたんとすわる
         u = ramp(t, KO - 0.3, 0.3)
-        m = Matrix.Translation(KAP0 + V((0, 0, -0.3 * u))) @ rot_to(PY)
+        m = Matrix.Translation(KAP0 + V((0, 0, -0.3 * u))) @ rot_to(PY.lerp(KOD, u).normalized())
         lean = lerp(82, -8, u) + 4 * math.sin(t * 3); arms = {"R": (0, 35), "L": (0, 35)}; legs = {"R": 80 * u, "L": 80 * u}
     if t >= MIZU - 0.4 and t < MATA - 0.7: lean = 8; arms = {"R": (-10, 10), "L": (-10, 10)}
     if t >= TAG - 0.2: lean = 0
@@ -322,7 +322,7 @@ def shin_state(t):
     hop = 0.05 * abs(math.sin(10 * t)) if fl else 0.0
     look = flat(SHIN0, KAP0)
     if t >= TAG: look = flat(SHIN0, REI0).lerp(NY, 0.5).normalized()
-    if MAMO <= t < STOP: look = flat(SHIN0, KAP0).lerp(PY, 0.8).normalized()    # おしりを守って、うしろを向く
+    if MAMO <= t < STOP: look = SH_TURN                                       # おしりを守って、横を向く
     return Matrix.Translation(SHIN0 + V((0, 0, hop))) @ rot_to(look), pn, True
 def kap_face(t):
     if KO - 0.3 <= t < MIZU + 0.3: return "dizzy"
@@ -348,7 +348,11 @@ def CU(h, d, dist=0.95, side=0.12, up=0.03, lens=30):
     return h + d * dist + p * side + V((0, 0, up)), h + V((0, 0, -0.02)), lens
 CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 OPEN_CAM = (V((2.3, -1.4, 1.55)), V((1.5, -5.0, 0.75)), 24)                    # 入口の内側：ずぶぬれの河童が入ってくる
-SUMO_CAM = (V((3.35, 0.35, 1.05)), V((1.65, 1.85, 0.62)), 24)                 # ななめ前：しこ
+SUMO_CAM = (V((2.95, 2.1, 1.1)), V((1.6, 1.7, 0.62)), 22)                      # カウンターのわきから：しこ
+WIDE_CAM = (V((3.3, 0.55, 2.15)), V((1.6, 2.45, 0.95)), 22)                     # ななめ上：向かい合い
+KAP_POV = (V((2.05, 2.95, 1.75)), V((1.65, 1.85, 0.75)), 26)                    # レイの側から：河童のおじぎ（お皿がこちらを向く）
+KOD = V((-1.0, -0.35, 0)).normalized()                                          # K.O. のあと、横を向いてすわる
+SH_TURN = Matrix.Rotation(math.radians(75), 3, "Z") @ (V((1.65, 1.82, 0)) - V((2.62, 3.3, 0))).normalized()
 SIDE_CAM = (V((-0.95, 2.5, 1.3)), V((1.65, 2.55, 1.02)), 26)                   # 真横：おじぎの向かい合い
 NEXT_CAM = (V((1.5, -3.0, 1.3)), V((1.5, -6.6, 1.0)), 26)                       # 閉まったドアの外の影
 def CK(t):
@@ -359,17 +363,20 @@ def CK(t):
     if t < SUMO - 0.1:
         c = CU(rei_head(t), flat(REI0, KAP0), 1.0, 0.1, -0.05, 30); return c[0], c[1] + V((0, 0, -0.05)), c[2], "ure"
     if t < HARI - 1.0: return SUMO_CAM + ("sumo",)
-    if t < SHIRI - 0.1: return SIDE_CAM + ("hari",)
-    if t < MAMO - 0.1:
-        c = CU(kap_head(t), flat(KAP0, SHIN0), 0.9, -0.1, 0.0, 28); return c[0], c[1], c[2], "shiri"
+    if t < SHIRI - 0.1: return WIDE_CAM + ("hari",)
+    if t < MAMO - 0.1: return V((2.78, 3.55, 1.68)), V((1.7, 1.95, 0.9)), 26, "shiri"
     if t < STOP - 0.05:
-        c = CU(shin_head(t), flat(SHIN0, KAP0), 1.0, 0.12, -0.03, 28); return c[0], c[1], c[2], "mamo"
-    if t < KO + 0.6: return SIDE_CAM + ("oji",)
+        c = CU(shin_head(t), SH_TURN, 1.0, 0.0, -0.03, 28); return c[0], c[1], c[2], "mamo"
+    if t < OJI1: return WIDE_CAM + ("stop",)
+    if t < KO + 0.6:
+        k0 = max(o for o in (OJI1, OJI2, OJI3) if o <= t)
+        if t < k0 + 0.55: return KAP0 + V((0.3, -0.75, 1.42)), V((1.6, 3.25, 1.25)), 30, "oji_rei"
+        return KAP_POV + ("oji_kap",)
     if t < MIZU - 0.1:
-        c = CU(kap_head(t), PY, 0.85, 0.12, 0.05, 28); return c[0], c[1] + V((0, 0, -0.04)), c[2], "chika"
+        c = CU(kap_head(t), KOD, 0.85, 0.1, 0.05, 28); return c[0], c[1] + V((0, 0, -0.04)), c[2], "chika"
     if t < MATA - 0.9:
         h = kap_head(t); return h + V((0.42, 0.55, 0.32)), h + V((0.0, 0.05, 0.12)), 28, "mizu"
-    if t < TAG - 0.1: return SIDE_CAM + ("mata",)
+    if t < TAG - 0.1: return KAP_POV + ("mata",)
     if t < NEXT - 0.05:
         u = ramp(t, TAG, NEXT - TAG); c = CU(rei_head(t), flat(REI0, KAP0).lerp(NY, 0.4), lerp(1.15, 1.0, u), -0.1, -0.05, 28)
         return c[0], c[1] + V((0, 0, -0.06)), c[2], "tagline"
