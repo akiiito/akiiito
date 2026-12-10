@@ -32,7 +32,7 @@ def sh(t): return t + HOLD if (HOLD and t >= HOLD_AT) else t
 for _k in [k for k in dir(TM) if k.isupper()]:
     globals()[_k] = sh(getattr(TM, _k))
 DUR = END; R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2))
-HOLD_LINE = (HOLD_AT + 0.45, HOLD_AT + 1.75, "…反応、\\N早いですね", "はんのう、はやいですね", "normal", "rei")
+HOLD_LINE = (HOLD_AT + 0.45, HOLD_AT + 1.75, "（レイ）…反応、\\N早いですね", "はんのう、はやいですね", "normal", "rei")
 KAPPA_VOICE = int(os.environ.get("KAPPA_VOICE", "606865152"))       # fumifumi（未使用の声）＝河童：やわらかく、ていねい
 R.VV_CAST.update({
     "rei": (888753763, 888753763, -0.03, 1.05, 0.7),        # レイ：低めで淡々
@@ -184,7 +184,7 @@ def printer(sec=0.8):
 def drip(f=1400):
     return sweep(f, f * 1.8, 0.06, 0.025) * 0.5
 def splash(sec=0.6):
-    tt = R.tt(sec); return R.bp(R.noise(sec), 700, 5000) * np.exp(-tt / 0.15) * 0.8 + R.lp(R.kick(120, 60, 0.15, 0.04), 900) * 0.3
+    tt = R.tt(sec); return mx(R.bp(R.noise(sec), 700, 5000) * np.exp(-tt / 0.15) * 0.8, R.lp(R.kick(120, 60, 0.15, 0.04), 900) * 0.3)
 def pour(sec=1.1):
     tt = R.tt(sec); env = np.minimum(1, np.minimum(tt / 0.08, (sec - tt) / 0.15))
     return R.bp(R.noise(sec), 1200, 4500) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * tt)) * env * 0.35
