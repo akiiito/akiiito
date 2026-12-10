@@ -469,10 +469,10 @@ class Panel:
                 paste_scaled(fr, text_img("-%d" % e["dmg"], font(FONT_D, 64), (255, 80, 80), (0, 0, 0), 6), tx, 190 - dt * 60, 1.0, min(1.0, (0.9 - dt) / 0.3))
                 if e["label"]: paste_scaled(fr, text_img(e["label"], font(FONT_D, 96), (255, 230, 60), (120, 20, 0), 8, -6), W * 0.5, 300, pop_scale(dt, 1.5), min(1.0, (0.9 - dt) / 0.25))
             elif k == "miss" and dt < 1.1:
-                paste_scaled(fr, text_img("MISS", font(FONT_D, 150), (200, 200, 210), (30, 30, 40), 10, 5), W * 0.5, H * 0.42, pop_scale(dt), min(1.0, (1.1 - dt) / 0.25))
+                paste_scaled(fr, text_img("MISS", font(FONT_D, 150), (200, 200, 210), (30, 30, 40), 10, 5), W * 0.5, H * 0.66, pop_scale(dt), min(1.0, (1.1 - dt) / 0.25))
             elif k == "ko" and dt < 1.6:
                 if dt < 0.15: fr.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(200 * (1 - dt / 0.15)))))
-                paste_scaled(fr, text_img(e["text"], font(FONT_D, 300), (235, 40, 40), (255, 255, 255), 16, 8), W / 2, H * 0.48, pop_scale(dt, 1.8), min(1.0, (1.6 - dt) / 0.25))
+                paste_scaled(fr, text_img(e["text"], font(FONT_D, 300), (235, 40, 40), (255, 255, 255), 16, 8), W / 2, H * 0.64, pop_scale(dt, 1.8), min(1.0, (1.6 - dt) / 0.25))
             elif k == "note" and dt < 2.6:
                 im = text_img(e["text"], font(FONT_B, 46), (20, 20, 20), (255, 225, 60), 0)
                 bg = Image.new("RGBA", (im.width + 20, im.height), (255, 225, 60, 240)); bg.alpha_composite(im, (10, 0))

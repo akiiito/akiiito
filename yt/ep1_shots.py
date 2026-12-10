@@ -45,7 +45,7 @@ shot("s_door_hat", ("xyz", (1.5, -2.2, 1.6), (1.5, -3.9, 1.5), 45),
      tomei=tomei(p=DOOR_IN, look=(1.6, 2.0)))
 shot("s_counter_wide", ("xyz", (0.2, 0.6, 1.75), (2.0, 2.8, 1.3), 30),
      rei=rei(), shin=shin("shock", "flail"), tomei=tomei())
-shot("s_rei_bow", ("xyz", (2.45, 2.75, 1.55), (1.6, 3.25, 1.15), 32),
+shot("s_rei_bow", ("cu", "rei", TOMEI0, 1.05, 0.3, 0.4, 36, -0.6),
      rei=rei("blink", bow=35), shin=shin("shock"), tomei=tomei())
 shot("s_tomei_front", ("cu", "tomei", REI0, 1.05, -0.12, 0.02, 38, -0.12),
      rei=rei(), shin=shin(), tomei=tomei())
@@ -102,7 +102,7 @@ shot("s_rei_point", ("xyz", (0.85, 1.75, 1.6), (1.55, 3.0, 1.3), 32), light="dim
 shot("s_hat_float", ("xyz", (1.5, 0.55, 1.5), (2.2, 1.8, 1.45), 34), light="dim",
      binbo=binbo("shock", p=BIN_FRONT, look=(2.25, 1.75)), tomei=tomei(p=(2.25, 1.75), look=BIN_FRONT, nod=-5))
 shot("s_binbo_shock", ("cu", "binbo", (2.6, 1.2), 0.85, 0.12, 0.0, 40, -0.08), light="dim",
-     binbo=binbo("shocktalk", p=BIN_FRONT, look=(2.25, 1.75)), tomei=tomei(p=(2.25, 1.75), look=BIN_FRONT))
+     binbo=binbo("shocktalk", p=BIN_FRONT, look=(2.25, 1.75)))
 shot("s_binbo_back", ("xyz", (0.35, 0.3, 1.7), (1.9, 2.4, 1.1), 28),
      rei=rei(), shin=shin("smile", look=BIN_LINE), binbo=binbo("angry", look=TOMEI0), tomei=tomei())
 # ---------------------------------------------------------------- ROUND 2 お供え物・貧乏の呪い
