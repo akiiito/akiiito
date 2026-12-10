@@ -26,7 +26,7 @@ PANELS = [
     PN("s_nyudo_bonk", L("nyudo", "あいたっ", "あいたっ", "shout"), cam="shake", fx=["shuchu"], sfx=[SFX("bonk", -1, 0.1)]),
     PN("s_nyudo_bow", L("nyudo", "す、すみません…\n電気に、頭を…", "す、すみません。でんきに、あたまを"), cam="in_slow"),
     PN("s_shin_shock_up", L("shin", "で、でかっ！\n天井まで、とどいてる！", "で、でかっ！てんじょうまで、とどいてる！", "shout"), cam="shake", fx=["shuchu"]),
-    PN("s_rei_bow2", L("rei", "…いらっしゃいませ", "いらっしゃいませ"), cam="still", pre=0.3),
+    PN("s_rei_cu", L("rei", "…いらっしゃいませ", "いらっしゃいませ"), cam="still", pre=0.3),
     PN("s_nyudo_cu", L("nyudo", "…こんばんは。\n大入道と、申します", "こんばんは。おおにゅうどうと、もうします"), cam="in_slow"),
     PN("s_nyudo_cu", L("nare", "（大入道さん。大きすぎて、\nどこへ行っても\nこわがられるらしい）", "おおにゅうどうさん。おおきすぎて、どこへいっても、こわがられるらしい"), cam="pan_l"),
     PN("s_nyudo_sad", L("nyudo", "なので、人のいない\n夜中の２時にだけ、\nお買い物に来るんです", "なので、ひとのいない、よなかのにじにだけ、おかいものに、くるんです"), cam="in_slow", bgm="warm"),

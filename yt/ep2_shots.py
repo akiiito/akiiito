@@ -19,7 +19,7 @@ def shot(name, cam, light="normal", props=None, **chars):
     SHOTS[name] = dict(cam=cam, light=light, props=props or {}, chars=chars)
 
 # ---------------------------------------------------------------- 冒頭
-shot("s_hook_wide", ("xyz", (3.6, -0.7, 1.9), (1.3, 1.6, 1.75), 24),
+shot("s_hook_wide", ("xyz", (0.1, -0.7, 2.0), (1.5, 1.7, 1.9), 24),
      rei=rei(look=AMA0), shin=shin("shock", "flail", look=AMA0), nyudo=nyudo("cry", "hide", look=AMA0, bow=24), ama=ama("grintalk", "film"))
 shot("s_nyudo_hide", ("cu", "nyudo", AMA0, 1.3, 0.2, -0.1, 34, -0.1),
      nyudo=nyudo("cry", "hide", look=AMA0, bow=24), ama=ama("grin", "film"))
@@ -47,7 +47,7 @@ shot("s_rei_bow2", ("xyz", (0.75, 2.6, 1.75), (1.55, 3.25, 1.15), 30),
 shot("s_nyudo_cu", ("cu", "nyudo", REI0, 1.2, 0.15, -0.3, 34, 0.0),
      rei=rei(), shin=shin(), nyudo=nyudo("talk"))
 shot("s_nyudo_sad", ("cu", "nyudo", (2.6, 2.6), 1.15, -0.1, -0.3, 34, 0.0),
-     rei=rei(), shin=shin(), nyudo=nyudo("base", look=(2.0, 2.8)))
+     rei=rei(), shin=shin(), nyudo=nyudo("base", look=(2.6, 2.6)))
 shot("s_shin_cu", ("cu", "shin", NY0, 0.95, -0.12, 0.0, 38, 0.05),
      rei=rei(), shin=shin("talk"), nyudo=nyudo())
 shot("s_shin_moved", ("cu", "shin", NY0, 0.95, 0.1, 0.0, 38, 0.05),
@@ -83,23 +83,23 @@ shot("s_ama_film_rei", ("xyz", (0.1, 1.6, 1.65), (1.6, 3.1, 1.4), 30),
      ama=ama("grintalk", "film", p=(0.75, 1.3), look=REI0), rei=rei(look=(0.75, 1.3)), shin=shin("shock", look=(0.75, 1.3)), nyudo=nyudo("base", p=(2.4, 1.5), look=(0.75, 1.3)))
 shot("s_rei_cu_film", ("cu", "rei", (0.75, 1.3), 0.9, -0.1, -0.02, 42, -0.1),
      rei=rei(look=(0.75, 1.3)))
-shot("s_ama_phone", ("cu", "ama", (1.4, 0.4), 0.85, 0.1, 0.05, 40, -0.1),
+shot("s_ama_phone", ("cu", "ama", (1.75, 2.3), 0.85, 0.1, 0.05, 40, -0.1),
      ama=ama("talk", "phone", look=REI0))
-shot("s_ama_shock_phone", ("cu", "ama", (1.4, 0.4), 0.8, -0.1, 0.05, 42, -0.08),
+shot("s_ama_shock_phone", ("cu", "ama", (1.4, 2.4), 0.8, -0.1, 0.05, 42, -0.08),
      ama=ama("shocktalk", "phone", look=REI0))
 # ---------------------------------------------------------------- ROUND 3
-shot("s_ama_point_nyudo", ("cu", "ama", (1.75, 0.6), 1.0, -0.2, 0.05, 36, -0.05), light="dim",
+shot("s_ama_point_nyudo", ("cu", "ama", (1.75, 2.0), 1.0, -0.25, 0.05, 36, -0.05), light="dim",
      ama=ama("grintalk", "point", look=NY0), nyudo=nyudo("shock", look=AMA0))
-shot("s_ama_push", ("xyz", (2.9, 0.4, 1.7), (1.35, 1.6, 1.5), 28), light="dim",
+shot("s_ama_push", ("xyz", (2.6, -0.6, 2.0), (1.5, 1.7, 1.7), 24), light="dim",
      ama=ama("angry", "push", p=(1.2, 1.45), look=NY0), nyudo=nyudo("shock", "hold", look=(1.2, 1.45), bow=24), rei=rei(look=(1.2, 1.45)),
      props={"pud": (1.55, 1.55, 0.7, 60)})
 shot("s_pudding_fall", ("xyz", (1.9, 1.15, 0.55), (1.6, 1.6, 0.0), 40), light="dim",
      props={"squash": (1.6, 1.6, 0.005)}, nyudo=nyudo("cry", "pick", z=-0.5, bow=30, look=(1.6, 1.5)))
-shot("s_nyudo_kneel", ("cu", "nyudo", (2.6, 0.9), 1.2, 0.2, -0.1, 34, -0.2), light="dim",
-     props={"squash": (1.6, 1.6, 0.005)}, nyudo=nyudo("cry", "pick", z=-0.75, bow=30, look=(1.6, 1.4)))
+shot("s_nyudo_kneel", ("cu", "nyudo", (1.6, 0.6), 1.2, 0.15, -0.45, 34, -0.3), light="dim",
+     props={"squash": (1.6, 1.6, 0.005)}, nyudo=nyudo("cry", "pick", z=-0.75, bow=12, look=(1.6, 1.0)))
 shot("s_nyudo_cry", ("xyz", (2.9, 0.9, 1.4), (1.8, 1.75, 1.2), 30), light="dim",
      props={"squash": (1.6, 1.6, 0.005)}, nyudo=nyudo("cry", "hide", z=-0.75, bow=50, look=(1.6, 1.4)))
-shot("s_ama_gloat", ("cu", "ama", (1.75, 0.6), 0.9, 0.2, 0.08, 36, -0.04), light="curse",
+shot("s_ama_gloat", ("cu", "ama", (1.85, 1.5), 0.9, 0.2, 0.08, 36, -0.04), light="curse",
      ama=ama("grintalk", "film", look=NY0))
 shot("s_shin_angry", ("cu", "shin", AMA0, 0.95, 0.1, 0.0, 38, 0.0), light="dim",
      shin=shin("shock", "flail", p=SHIN_OUT, look=AMA0))
@@ -112,7 +112,7 @@ shot("s_rei_eyes", ("cu", "rei", AMA0, 0.42, 0.0, 0.03, 60, 0.15), light="dim",
 # ---------------------------------------------------------------- FINAL
 shot("s_rei_out", ("xyz", (0.3, 0.35, 1.35), (3.0, 2.0, 1.0), 30), light="dim",
      rei=rei(p=(3.75, 2.15), look=AMA0), ama=ama("grin", "film", look=(3.75, 2.15)))
-shot("s_rei_face_ama", ("xyz", (1.65, -0.35, 1.5), (1.65, 1.2, 1.35), 30),
+shot("s_rei_face_ama", ("xyz", (1.65, -0.9, 1.55), (1.65, 1.2, 1.35), 26),
      rei=rei(p=REI_OUT, look=AMA0), ama=ama("grin", "film", look=REI_OUT))
 shot("s_rei_cu_out", ("cu", "rei", AMA0, 0.9, -0.12, -0.02, 42, -0.1),
      rei=rei(p=REI_OUT, look=AMA0))
@@ -127,12 +127,11 @@ shot("s_shin_cheer", ("cu", "shin", REI_OUT, 0.95, 0.1, 0.0, 38, -0.12),
      shin=shin("blushsmile", "fist", p=SHIN_OUT, look=REI_OUT))
 shot("s_ama_run", ("xyz", (1.6, 1.2, 1.5), (1.5, -3.0, 1.2), 30),
      ama=ama("crytalk", "panic", p=(1.45, -1.8), look=(1.5, -5)))
-shot("s_shin_end", ("cu", "shin", REI_OUT, 1.0, -0.15, 0.0, 38, -0.1),
-     rei=rei(p=REI_OUT, look=(1.5, -1)), shin=shin("talk", p=SHIN_OUT, look=REI_OUT))
-shot("s_rei_end", ("cu", "rei", SHIN_OUT, 1.05, 0.1, 0.0, 38, -0.1),
-     rei=rei(p=REI_OUT, look=SHIN_OUT), shin=shin(p=SHIN_OUT, look=REI_OUT))
-# ---------------------------------------------------------------- 余韻
-shot("s_rei_give_pudding", ("xyz", (3.0, 0.7, 1.45), (2.0, 1.6, 1.0), 30),
+shot("s_shin_end", ("cu", "shin", (2.95, 0.6), 1.0, -0.1, 0.0, 38, -0.1),
+     rei=rei(p=REI_OUT, look=(1.5, -1)), shin=shin("talk", p=SHIN_OUT, look=(2.9, 1.0)))
+shot("s_rei_end", ("cu", "rei", (3.4, 1.4), 1.0, 0.0, 0.0, 38, -0.1),
+     rei=rei(p=REI_OUT, look=(3.0, 1.5)), shin=shin(p=SHIN_OUT, look=REI_OUT))
+shot("s_rei_give_pudding", ("xyz", (1.0, 0.4, 1.4), (2.0, 1.6, 0.95), 30),
      rei=rei("coldtalk", "give", p=(2.4, 1.25), look=(1.6, 1.6)), nyudo=nyudo("cry", "pick", z=-0.75, bow=10, look=(2.4, 1.25)),
      props={"pud": "rei:R"})
 shot("s_nyudo_eat", ("cu", "nyudo", (2.4, 1.0), 1.1, 0.1, -0.1, 34, -0.15),
@@ -146,14 +145,14 @@ shot("s_rei_soft", ("cu", "rei", (1.6, 1.8), 0.95, 0.1, 0.05, 40, -0.12),
      rei=rei(p=REI_OUT, look=(1.5, 2.0)))
 shot("s_door_empty", ("xyz", (1.45, -2.2, 1.55), (1.5, -5.0, 1.3), 30))
 shot("s_ama_notice", ("xyz", (1.45, -2.2, 1.55), (1.5, -5.0, 1.3), 30))
-shot("s_nyudo_wave", ("xyz", (1.5, -1.1, 1.4), (1.5, -3.6, 1.9), 34),
+shot("s_nyudo_wave", ("xyz", (1.5, -1.0, 1.4), (1.5, -3.6, 2.3), 26),
      nyudo=nyudo("smiletalk", "wave", p=(1.5, -3.6), look=(1.5, 0), bow=30))
 shot("s_rei_tag_pre", ("cu", "rei", (1.5, -1.0), 1.0, 0.1, 0.0, 40, -0.1),
      rei=rei(p=REI0, look=(1.5, -2)), shin=shin(look=REI0))
-shot("s_shin_end2", ("cu", "shin", (1.6, 1.5), 1.0, -0.12, 0.0, 38, -0.1),
-     rei=rei(p=REI0, look=(1.5, -2)), shin=shin("talk", look=REI0))
-shot("s_ama_return", ("cu", "ama", (1.75, 1.0), 0.95, -0.1, 0.0, 38, -0.2),
-     ama=ama("blink", "phone", p=(1.0, 1.4), look=NY0, phone=False), nyudo=nyudo("shy", p=NY0, look=(1.0, 1.4)), props={"pud": "ama:R"})
+shot("s_shin_end2", ("cu", "shin", (1.6, 1.9), 1.0, -0.12, 0.0, 38, -0.1),
+     rei=rei(p=REI0, look=(1.5, -2)), shin=shin("talk", look=(2.0, 2.2)))
+shot("s_ama_return", ("cu", "ama", (1.9, 0.9), 0.95, -0.1, 0.0, 38, -0.2),
+     ama=ama("blink", "phone", p=(1.0, 1.4), look=(1.8, 1.1), phone=False), props={"pud": "ama:R"})
 shot("s_rei_tag", ("cu", "rei", (1.6, 1.5), 1.0, -0.1, -0.03, 42, -0.08),
      rei=rei(p=REI0, look=(1.6, -1)), shin=shin(look=REI0))
 # ---------------------------------------------------------------- 予告・エンド

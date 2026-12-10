@@ -543,7 +543,7 @@ class Panel:
                               rot=rng.choice((-12, -8, 8, 12)))
             x = x0 + rng.uniform(0.04, 0.22) * self.sw; y = y1 - img.height - rng.uniform(20, 80)
             self.onoma.append((t, img, (int(x), int(y))))
-    def render_slot(self, t, page):
+    def render_slot(self, t, page, final=False):
         p = self.p; t0 = self.seg["t0"]; dur = self.seg["t1"] - t0; tsec = t - t0
         cr = self.crop(t); cx, cy, cw, ch = cr
         for e in self.evs:                                              # 当たったときの小さな揺れ
@@ -578,9 +578,9 @@ class Panel:
         for a, b, img, pos in self.marks:
             if a <= t < b: paste_scaled(page, img, pos[0], pos[1], 1.0 + 0.08 * math.sin(t * 14))
         for e in self.evs:                                              # 差しこみのコマ（マニュアル・レジ）
-            if e["kind"] == "insert" and t >= e["t"]:
+            if e["kind"] == "insert" and t >= e["t"] and not final:          # 前のコマ（残す絵）には差しこみを描かない
                 im = inset(e["name"]); v = min(1.0, (t - e["t"]) / 0.18)
-                paste_scaled(page, im, min(W - im.width / 2 - 40, x0 + im.width / 2 + 30) + (1 - v) * 300, H * 0.62, 1.0)
+                paste_scaled(page, im, min(W - im.width / 2 - 40, x0 + im.width / 2 + 30) + (1 - v) * 300, min(H - im.height / 2 - 20, H * 0.7), 1.0)
         for a, b, img, pos in self.bubbles:
             if a <= t < b:
                 paste_scaled(page, img, pos[0] + img.width / 2, pos[1] + img.height / 2, pop_scale(t - a, 1.1))
@@ -608,7 +608,7 @@ class Renderer:
         for j in range(i - idx, i):                                     # 同じページの前のコマ（最後の状態のまま残す）
             if j not in self.finals:
                 pg = Image.new("RGBA", (W, H), (0, 0, 0, 0)); pj = self.panel(j)
-                pj.render_slot(self.plan[j]["seg"]["t1"] - 0.02, pg)
+                pj.render_slot(self.plan[j]["seg"]["t1"] - 0.02, pg, final=True)
                 self.finals = {k: v for k, v in self.finals.items() if k >= i - idx}; self.finals[j] = pg
             page.alpha_composite(self.finals[j])
         cur = self.panel(i)

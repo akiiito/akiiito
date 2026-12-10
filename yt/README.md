@@ -67,15 +67,16 @@
 | 「フォローしてね」と言わない（§15） | **長編は例外**：最後のエンディングで、チャンネル登録のお願いを必ず入れる（2026-12-10 ユーザー指示）。本編の途中では言わない（予告・問い・一覧で自然に起こす）。ショートは §15 のまま |
 
 ## 7. 制作手順（第1話で使った流れ）
-1. **企画5案を比べて1つ選ぶ**（`yt/epN.md` の §0）。使用ずみの怪異は `kb_eps/`・`captions.md`・`kb_characters.md` で照合。
-2. **脚本**：`yt/epN_script.py` にコマ・台詞・カメラ・効果・UI・効果音・BGM を書く（秒は書かない。声の長さで決まる）。
-3. **止め絵の中身**：`yt/epN_shots.py`（カメラ・人物の位置と向き・ポーズ・表情・小物・明かり）。
+0. **参考の漫画動画を毎回見る**（2026-12-10 ユーザー指示）：`yt/reference_notes.md` の手順で、参考チャンネルの数本のサムネと本編のコマを見て、盛り上がりの型（R1〜）を足す・直す。`yt/epN.md` に「参考から取り入れる型」と、入れる場面を書く。
+1. **企画5案を比べて1つ選ぶ**（`yt/epN.md` の §0）。使用ずみの怪異は `kb_eps/`・`captions.md`・`kb_characters.md`、ショート側の最新ブランチで照合。
+2. **脚本**：`yt/epN_script.py` にコマ・台詞・カメラ・効果・UI・効果音・BGM を書く（秒は書かない。声の長さで決まる）。話ごとにちがうもの（タイトル・フックのカード・悪役・接客技・予告・差しこみのコマ・声の割り当て・読み）は `META` に書く。
+3. **止め絵の中身**：`yt/epN_shots.py`（カメラ・人物の位置と向き・ポーズ・表情・小物・明かり）。新しい客は `yt/render_epN.py`（`render_ep1.py` を写して客を入れかえる）。
 4. **素材**：新しい客の顔は `yt/make_epN_assets.py`（PIL）で作り、`yt/assets/` に置く（ショートの `s3_assets/` は書きかえない）。
-5. **試し描き**：`bash yt/run_stills.sh 0.4 yt/stills_test`（低解像度・1枚10〜20秒）→ 一覧で見て、顔が切れる・物が隠す・向きが逆、を直す。
-6. **本番の止め絵**：`bash yt/run_stills.sh 1.0 yt/stills_ep1`（1枚40〜60秒。EEVEE が落ちたら自動で再開）。
-7. **声**：AivisSpeech Engine を 127.0.0.1:10101 で起動 → `python3 yt/epN_voice.py`（同じ声スコアを確認）。
-8. **確認用の静止画**：`python3 yt/make_epN.py --frames 12,95,300` → `yt/check_ep1/`。吹き出しが顔を隠していないか、UI が重ならないかを見る。
-9. **書き出し**：`python3 yt/make_epN.py`（4並列）→ `yt/kb_yt_epN.mp4`。
+5. **試し描き**：`bash yt/run_stills.sh 0.4 yt/stills_testN N`（低解像度・1枚10〜20秒）→ 一覧で見て、顔が切れる・物が隠す・向きが逆・カメラが人の中、を直す。
+6. **本番の止め絵**：`bash yt/run_stills.sh 1.0 yt/stills_epN N`（1枚20〜50秒。EEVEE が落ちたら自動で再開）。
+7. **声**：AivisSpeech Engine を 127.0.0.1:10101 で起動 → `EP=N python3 yt/ep_voice.py`（同じ声スコアを確認。台詞を足しても、同じ文の声は作り直さない）。
+8. **確認用の静止画**：`EP=N python3 yt/make_ep.py --frames 12,95,300` → `yt/check_epN/`。吹き出しが顔を隠していないか、UI が重ならないかを見る。
+9. **書き出し**：`EP=N python3 yt/make_ep.py`（4並列）→ `yt/kb_yt_epN.mp4`。GitHub は1ファイル100MBまでなので、リポジトリには crf 24 で圧縮したものを置く。
 10. **制作後QC**（§8）→ サムネ・タイトル・概要欄・固定コメント（`yt/epN_publish.md`）。
 - コミットしない：`yt/stills_*/`・`yt/voice_ep*/`・`yt/check_ep*/`・`yt/part_*`（`.gitignore`）。動画とサムネは置く。
 
@@ -103,11 +104,12 @@
 | ファイル | 中身 |
 |---|---|
 | `yt/README.md` | このファイル（企画書とルール） |
-| `yt/ep1.md` | 第1話の企画5案・選んだ理由・脚本（シーン・コマ・台詞・実測の秒）・制作前評価・制作後QC |
+| `yt/reference_notes.md` | 参考の漫画動画から読みとった盛り上がりの型（R1〜R10）と、毎話の見方 |
+| `yt/ep1.md` / `yt/ep2.md` | 各話の企画5案・選んだ理由・参考から取り入れる型・脚本（実測の秒）・制作前評価・制作後QC |
 | `yt/ep1_script.py` / `yt/ep1_shots.py` | 第1話の脚本データ／止め絵の中身 |
-| `yt/render_ep1.py` / `yt/run_stills.sh` | 止め絵を描く（Blender 5.3・EEVEE） |
-| `yt/ep1_voice.py` | 声（AivisSpeech） |
-| `yt/make_ep1.py` / `yt/manga.py` | 組み立て（コマ割り・縦書きの吹き出し・擬音・効果・UI・音・書き出し） |
+| `yt/render_ep1.py` / `yt/render_ep2.py` / `yt/run_stills.sh` | 止め絵を描く（Blender 5.3・EEVEE） |
+| `yt/ep_voice.py` | 声（AivisSpeech。`EP=N`） |
+| `yt/make_ep.py`（`EP=N`）/ `yt/manga.py` | 組み立て（コマ割り・縦書きの吹き出し・擬音・効果・UI・音・書き出し） |
 | `yt/make_ep1_assets.py` / `yt/assets/` | 貧乏神の顔 |
 | `yt/make_thumb_ep1.py` | サムネ |
 | `yt/fonts/` | M PLUS Rounded 1c・Dela Gothic One（SIL Open Font License） |
