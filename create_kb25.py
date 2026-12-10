@@ -104,6 +104,7 @@ def part(o, name, parent, loc, m, sc=(1, 1, 1), rot=(0, 0, 0), smooth=True):
     return o
 def sphere(r, seg=24): bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=seg, ring_count=seg // 2); return bpy.context.object
 def cylinder(r, h, v=24): bpy.ops.mesh.primitive_cylinder_add(vertices=v, radius=r, depth=h); return bpy.context.object
+def torus(R_, r_): bpy.ops.mesh.primitive_torus_add(major_radius=R_, minor_radius=r_); return bpy.context.object
 def cone(r1, r2, h, v=16): bpy.ops.mesh.primitive_cone_add(vertices=v, radius1=r1, radius2=r2, depth=h); return bpy.context.object
 KAP = empty("kappa", None, (0, 0, 0))
 HIP = 0.42
@@ -118,7 +119,7 @@ z = lambda v: v - HIP
 part(sphere(0.27), "kappa_body", KUP, (0, 0, z(0.68)), KG, (1.0, 0.85, 1.15))
 part(sphere(0.21), "kappa_belly", KUP, (0, 0.11, z(0.66)), KB, (0.88, 0.55, 1.0))
 part(sphere(0.29), "kappa_shell", KUP, (0, -0.16, z(0.72)), KS, (1.05, 0.55, 1.2))
-part(bpy.ops.mesh.primitive_torus_add(major_radius=0.27, minor_radius=0.025) or bpy.context.object, "kappa_shelledge", KUP, (0, -0.1, z(0.72)), KSE, (1.05, 1.2, 1.0), (math.radians(90), 0, 0))
+part(torus(0.27, 0.025), "kappa_shelledge", KUP, (0, -0.1, z(0.72)), KSE, (1.05, 1.2, 1.0), (math.radians(90), 0, 0))
 HEADZ = 1.12
 part(sphere(0.2), "kappa_head", KUP, (0, 0.02, z(HEADZ)), KG)
 # 顔（目だけの絵。くちばしは立体）
@@ -131,7 +132,7 @@ BEAKJ = empty("kappa_beakj", KUP, (0, 0.2, z(HEADZ - 0.085)))
 part(cone(0.06, 0.0, 0.12, 16), "kappa_beaklo", BEAKJ, (0, 0.06, -0.01), KY, (1.0, 0.45, 1.0), (math.radians(-90), 0, 0))
 DISHZ = HEADZ + 0.17
 part(cylinder(0.15, 0.03, 32), "kappa_dish", KUP, (0, -0.02, z(DISHZ)), KD, rot=(math.radians(-8), 0, 0))
-part(bpy.ops.mesh.primitive_torus_add(major_radius=0.165, minor_radius=0.03) or bpy.context.object, "kappa_rim", KUP, (0, -0.02, z(DISHZ - 0.01)), KH, rot=(math.radians(-8), 0, 0))
+part(torus(0.165, 0.03), "kappa_rim", KUP, (0, -0.02, z(DISHZ - 0.01)), KH, rot=(math.radians(-8), 0, 0))
 for k in range(14):                                                    # お皿のまわりの、ぎざぎざの髪
     a = k * 2 * math.pi / 14
     part(cone(0.04, 0.0, 0.11, 8), "kappa_spike", KUP, (0.19 * math.cos(a), -0.02 + 0.19 * math.sin(a), z(DISHZ - 0.06)), KH,
