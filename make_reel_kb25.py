@@ -15,14 +15,24 @@ import s_hit as K
 import make_reel_kb11 as K11
 from kb_lines import KB25 as LINES0
 from kb25_timing import *
+import kb25_timing as TM
 import kb_brand
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS, SR = 24, R.SR
 DUR = END; TAIL = 0.0
 R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2)); add = R.add
-# 第24話の C1 を当てた人（ユーザーに聞いて入れる。作らない）
-WINNERS = os.environ.get("KB25_WINNERS", "")
+# 第24話の C1 を当てた人（ユーザーに聞いて入れる。作らない）→ ユーザー回答：masashi6843（1人）
+WINNERS = os.environ.get("KB25_WINNERS", "masashi6843")
+# ---- 当てた人への一言（ユーザー指定「反応早いね」）：描き直さずに入れるため、絵を HOLD_AT で HOLD 秒止めて、
+#      その間にレイの声を入れる。HOLD_AT 以降の時刻（台詞・効果音・UI）はすべて HOLD 秒うしろへずらす。
+#      kb25_timing.py と kb25_lines.json は「描いた絵の時刻」のまま（create_kb25.py が読むので変えない）
+HOLD_AT, HOLD = (1.95, 2.0) if WINNERS else (0.0, 0.0)
+def sh(t): return t + HOLD if (HOLD and t >= HOLD_AT) else t
+for _k in [k for k in dir(TM) if k.isupper()]:
+    globals()[_k] = sh(getattr(TM, _k))
+DUR = END; R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2))
+HOLD_LINE = (HOLD_AT + 0.45, HOLD_AT + 1.75, "…反応、\\N早いですね", "はんのう、はやいですね", "normal", "rei")
 KAPPA_VOICE = int(os.environ.get("KAPPA_VOICE", "606865152"))       # fumifumi（未使用の声）＝河童：やわらかく、ていねい
 R.VV_CAST.update({
     "rei": (888753763, 888753763, -0.03, 1.05, 0.7),        # レイ：低めで淡々
@@ -31,11 +41,14 @@ R.VV_CAST.update({
 })
 R.VOICE.update({"rei": (0, 0, 1.1, 0.03), "shin": (0, 0, 1.1, 0.03), "kappa": (0, 0, 1.1, 0.06)})
 R.SPK_REF_TEXT[:] = ["いらっしゃいませ", "温めますか", "レシートはご利用ですか", "またお越しくださいませ", "袋はご入用ですか"]
-R.LINES = list(LINES0)
+R.LINES = [(sh(a), sh(b)) + tuple(r) for a, b, *r in LINES0] + ([HOLD_LINE] if HOLD else [])
+R.LINES.sort(key=lambda l: l[0])
 R.RETAKE_MIN, R.RETAKES = 0.66, 24
 R.VV_READ[:0] = [("河童", "かっぱ"), ("お冷", "おひや"), ("本日", "ほんじつ")]
 R.VV_READ += [("深夜", "しんや"), ("売り切れ", "うりきれ"), ("強い", "つよい"), ("守って", "まもって"), ("お越し", "おこし")]
 VOICE_NPY = os.path.join(HERE, "kb25_voice.npy"); LINES_JSON = os.path.join(HERE, "kb25_lines.json")
+if HOLD:   # 止めを入れた版の声は別ファイル（描画用の kb25_lines.json を変えない）
+    VOICE_NPY = os.path.join(HERE, "kb25_reel_voice.npy"); LINES_JSON = os.path.join(HERE, "kb25_reel_lines.json")
 
 STY = (
     "Style: shape,{f},20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1\n"
@@ -94,7 +107,7 @@ def build_ui(path):
             if hk > 0: S(t, u, para(x0, y0, x0 + (x1 - x0) * hk / 100, y1), ("&H3030F0&" if int(t * 6) % 2 else "&H2020C0&") if low else col, "&H00&", 12)
             t = u
     # ---- 冒頭：見出し（第24話の予告の回収）
-    A0 = KYU
+    A0 = HOLD_AT if HOLD else KYU
     S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
     T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
     T(360, 200, 60, "&HB0FFC0&", "河童が来た", 0.0, A0, 11, "", 6, "&H204020&")
@@ -249,7 +262,9 @@ def render_mp4():
     src = os.path.join(HERE, "frames_KB25_post" if os.path.isdir(os.path.join(HERE, "frames_KB25_post")) else "frames_KB25", "%04d.png")
     # 一時停止（C2）：色を少しぬいて、止まった感じを出す
     st = "between(t,%.3f,%.3f)" % (STOP, OJI1 - 0.05)
-    fc = "[0:v]tpad=stop_mode=clone:stop_duration=0.5[b];[b]hue=s=0.35:enable='%s'[d];[d]ass=kb25_ui.ass[v]" % st
+    hold = ("[0:v]split[h0][h1];[h0]trim=end=%.4f,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=%.3f[ha];"
+            "[h1]trim=start=%.4f,setpts=PTS-STARTPTS[hb];[ha][hb]concat=n=2:v=1:a=0[s];[s]" % (HOLD_AT, HOLD, HOLD_AT)) if HOLD else "[0:v]"
+    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]hue=s=0.35:enable='%s'[d];[d]ass=kb25_ui.ass[v]" % st
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
                     "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "slow", "-maxrate", "16M", "-bufsize", "32M",
