@@ -22,8 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FPS, SR = 24, R.SR
 DUR = END; TAIL = 0.0
 R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2)); add = R.add
-# 第24話の C1 を当てた人（ユーザーに聞いて入れる。作らない）→ ユーザー回答：masashi6843（1人）
-WINNERS = os.environ.get("KB25_WINNERS", "masashi6843")
+# 第24話の C1 を当てた人（ユーザーに聞いて入れる。作らない）→ ユーザー回答：masashi6843・neko_216218（2人）
+WINNERS = os.environ.get("KB25_WINNERS", "masashi6843、neko_216218")
 # ---- 当てた人への一言（ユーザー指定「反応早いね」）：描き直さずに入れるため、絵を HOLD_AT で HOLD 秒止めて、
 #      その間にレイの声を入れる。HOLD_AT 以降の時刻（台詞・効果音・UI）はすべて HOLD 秒うしろへずらす。
 #      kb25_timing.py と kb25_lines.json は「描いた絵の時刻」のまま（create_kb25.py が読むので変えない）
@@ -117,7 +117,7 @@ def build_ui(path):
     T(360, 108, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", A0, A1, 15, pop, 3)
     T(360, 175, 64, "&HB0FFC0&", "河童", A0 + 0.3, A1, 15, pop, 6, "&H204020&")
     if WINNERS:
-        T(360, 250, 38, "&HFFFFFF&", "当てた人：" + WINNERS, A0 + 0.7, A1, 15, pop, 4)
+        T(360, 250, 32 if len(WINNERS) > 16 else 38, "&HFFFFFF&", "当てた人：" + WINNERS, A0 + 0.7, A1, 15, pop, 4)
         T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
     # ---- 接客バトル（HUD）
     bar(210, 700, 70, 102, hp_kap, HUD0, HUD_END, "&HB0FFC0&")
