@@ -175,7 +175,7 @@ for n in list(nt.nodes):
 e_ = nt.nodes.new("ShaderNodeEmission"); e_.inputs[0].default_value = (1.0, 0.08, 0.05, 1); e_.inputs["Strength"].default_value = 12.0
 nt.links.new(e_.outputs[0], nt.nodes["Material Output"].inputs[0])
 for sd in (-1, 1):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.018, location=(0.045 * sd, 0.115, 1.47)); o = bpy.context.object; o.name = "babasil_eye"
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, location=(0.05 * sd, 0.115, 1.47)); o = bpy.context.object; o.name = "babasil_eye"
     o.data.materials.append(REDEYE); o.parent = BABA; o.visible_shadow = False; AN.NO_LINE.add(o.name)
 # 影が見えるよう、外のうしろを明るく（街灯の光の板）
 bpy.ops.mesh.primitive_plane_add(size=1, location=(1.5, -9.6, 1.3), rotation=(math.radians(90), 0, 0)); BACKLIT = bpy.context.object; BACKLIT.name = "backlit"
@@ -465,8 +465,8 @@ def place(t):
     # 次の客の影
     nb = t >= NEXT - 0.05
     show(BABA, nb)
-    u = ramp(t, NEXT, 1.0); bp = V((1.5, -10.0, 0)).lerp(V((1.55, -6.7, 0)), u)
-    BABA.matrix_world = Matrix.Translation(bp + V((0, 0, 0.04 * abs(math.sin(t * 22))))) @ rot_to(PY) @ Matrix.Rotation(math.radians(-25), 4, "X") @ Matrix.Scale(0.88, 4)
+    u = ramp(t, NEXT, 0.9); bp = V((-1.8, -6.8, 0)).lerp(V((1.4, -6.8, 0)), u)
+    BABA.matrix_world = Matrix.Translation(bp + V((0, 0, 0.04 * abs(math.sin(t * 22))))) @ rot_to(V((1, 0.25, 0)).normalized()) @ Matrix.Rotation(math.radians(-38), 4, "X") @ Matrix.Scale(0.88, 4)
     BLOB_REI.location = (REI0.x, REI0.y, 0.003); BLOB_SHIN.location = (SHIN0.x, SHIN0.y, 0.004)
     BLOB_KAP.location = (km.translation.x, km.translation.y, 0.005); BLOB_KAP.hide_render = not kvis
     if STAGE == "light":
