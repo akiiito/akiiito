@@ -1,0 +1,8 @@
+stills_*/
+voice_ep*/
+check_ep*/
+part_ep*
+parts_ep*.txt
+video_ep*.mp4
+ep*_audio.wav
+__pycache__/
