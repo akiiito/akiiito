@@ -351,7 +351,7 @@ CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 OPEN_CAM = (V((2.3, -1.4, 1.55)), V((1.5, -5.0, 0.75)), 24)                    # 入口の内側：ずぶぬれの河童が入ってくる
 SUMO_CAM = (V((2.95, 2.1, 1.1)), V((1.6, 1.7, 0.62)), 22)                      # カウンターのわきから：しこ
 WIDE_CAM = (V((3.3, 0.55, 2.15)), V((1.6, 2.45, 0.95)), 22)                     # ななめ上：向かい合い
-KAP_POV = (V((3.05, 1.05, 1.05)), V((1.65, 1.75, 0.72)), 24)                    # レイの側から：河童のおじぎ（お皿がこちらを向く）
+KAP_POV = (V((3.0, 2.08, 1.05)), V((1.65, 1.62, 0.72)), 24)                    # レイの側から：河童のおじぎ（お皿がこちらを向く）
 KOD = V((-1.0, -0.35, 0)).normalized()                                          # K.O. のあと、横を向いてすわる
 SH_TURN = Matrix.Rotation(math.radians(75), 3, "Z") @ (V((1.65, 1.82, 0)) - V((2.62, 3.3, 0))).normalized()
 SIDE_CAM = (V((-0.95, 2.5, 1.3)), V((1.65, 2.55, 1.02)), 26)                   # 真横：おじぎの向かい合い
@@ -446,7 +446,7 @@ def place(t):
         dr.hide_render = not on or not kvis
     nsp = sum(1 for s in SPILL if ta >= s + 0.35)
     PUDDLE.hide_render = not kvis
-    pr = 0.16 + 0.1 * nsp + 0.05 * ramp(ta, 0, ARRIVE)
+    pr = 0.14 + 0.055 * nsp + 0.04 * ramp(ta, 0, ARRIVE)
     PUDDLE.location = (KAP0.x, KAP0.y + 0.15, 0.004); PUDDLE.scale = (pr * 1.3, pr, 1)
     if ta < ARRIVE * 0.6: PUDDLE.hide_render = True
     for k, st in enumerate(STEPS):                                               # ぬれた足あと（入口からカウンターまで）
