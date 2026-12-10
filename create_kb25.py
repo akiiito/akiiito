@@ -285,7 +285,8 @@ def kap_state(t):
         m = Matrix.Translation(p + V((0, 0, bob))) @ rot_to(PY) @ Matrix.Rotation(math.radians(sway), 4, "Y")
         return m, 6.0, {"R": (-20 * math.sin(t * 11), 12), "L": (20 * math.sin(t * 11), 12)}, {"R": 25 * math.sin(t * 11), "L": -25 * math.sin(t * 11)}, {"R": 0, "L": 0}, True
     look = PY; arms = {"R": (0, 14), "L": (0, 14)}; legs = {"R": 0, "L": 0}; lift = 0.0; lean = 0.0; side = {"R": 0, "L": 0}
-    if SUMO <= t < HARI - 1.0:                                               # しこ
+    if SUMO <= t < HARI - 1.0:                                               # しこ（カメラの方へ少し向く）
+        look = PY.lerp(V((1, 0, 0)), 0.55).normalized()
         for k, sd in enumerate(("R", "L")):
             a = SUMO + 0.25 + 0.75 * k
             side[sd] = 55 * math.sin(math.pi * min(1, max(0, (t - a) / 0.6)))
@@ -350,7 +351,7 @@ CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 OPEN_CAM = (V((2.3, -1.4, 1.55)), V((1.5, -5.0, 0.75)), 24)                    # 入口の内側：ずぶぬれの河童が入ってくる
 SUMO_CAM = (V((2.95, 2.1, 1.1)), V((1.6, 1.7, 0.62)), 22)                      # カウンターのわきから：しこ
 WIDE_CAM = (V((3.3, 0.55, 2.15)), V((1.6, 2.45, 0.95)), 22)                     # ななめ上：向かい合い
-KAP_POV = (V((2.05, 2.95, 1.75)), V((1.65, 1.85, 0.75)), 26)                    # レイの側から：河童のおじぎ（お皿がこちらを向く）
+KAP_POV = (V((1.85, 2.5, 2.0)), V((1.65, 1.7, 0.6)), 24)                    # レイの側から：河童のおじぎ（お皿がこちらを向く）
 KOD = V((-1.0, -0.35, 0)).normalized()                                          # K.O. のあと、横を向いてすわる
 SH_TURN = Matrix.Rotation(math.radians(75), 3, "Z") @ (V((1.65, 1.82, 0)) - V((2.62, 3.3, 0))).normalized()
 SIDE_CAM = (V((-0.95, 2.5, 1.3)), V((1.65, 2.55, 1.02)), 26)                   # 真横：おじぎの向かい合い
@@ -364,7 +365,7 @@ def CK(t):
         c = CU(rei_head(t), flat(REI0, KAP0), 1.0, 0.1, -0.05, 30); return c[0], c[1] + V((0, 0, -0.05)), c[2], "ure"
     if t < HARI - 1.0: return SUMO_CAM + ("sumo",)
     if t < SHIRI - 0.1: return WIDE_CAM + ("hari",)
-    if t < MAMO - 0.1: return V((2.78, 3.55, 1.68)), V((1.7, 1.95, 0.9)), 26, "shiri"
+    if t < MAMO - 0.1: return V((3.1, 3.65, 2.0)), V((1.7, 1.95, 0.85)), 24, "shiri"
     if t < STOP - 0.05:
         c = CU(shin_head(t), SH_TURN, 1.0, 0.0, -0.03, 28); return c[0], c[1], c[2], "mamo"
     if t < OJI1: return WIDE_CAM + ("stop",)
