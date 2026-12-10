@@ -251,7 +251,7 @@ NY, PY = V((0, -1, 0)), V((0, 1, 0))
 def flat(a, b): d = b - a; d.z = 0; return d.normalized() if d.length > 1e-5 else PY
 REI0 = V((1.6, 3.25, 0))                                     # レジの中
 SHIN0 = V((2.62, 3.3, 0))                                    # となりのレジ
-KAP0 = V((1.65, 1.82, 0))                                    # 河童：カウンターの前
+KAP0 = V((1.65, 1.55, 0))                                    # 河童：カウンターの前
 KAP_IN = V((1.5, -5.7, 0))                                   # ドアの外から
 ARRIVE = URE + 0.3
 SPILL = [OJI1 + 1.0, OJI2 + 1.0, OJI3 + 1.0, MATA - 0.25]   # お皿の水がこぼれる時刻
@@ -351,7 +351,7 @@ CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 OPEN_CAM = (V((2.3, -1.4, 1.55)), V((1.5, -5.0, 0.75)), 24)                    # 入口の内側：ずぶぬれの河童が入ってくる
 SUMO_CAM = (V((2.95, 2.1, 1.1)), V((1.6, 1.7, 0.62)), 22)                      # カウンターのわきから：しこ
 WIDE_CAM = (V((3.3, 0.55, 2.15)), V((1.6, 2.45, 0.95)), 22)                     # ななめ上：向かい合い
-KAP_POV = (V((1.85, 2.5, 2.0)), V((1.65, 1.7, 0.6)), 24)                    # レイの側から：河童のおじぎ（お皿がこちらを向く）
+KAP_POV = (V((3.05, 1.05, 1.05)), V((1.65, 1.75, 0.72)), 24)                    # レイの側から：河童のおじぎ（お皿がこちらを向く）
 KOD = V((-1.0, -0.35, 0)).normalized()                                          # K.O. のあと、横を向いてすわる
 SH_TURN = Matrix.Rotation(math.radians(75), 3, "Z") @ (V((1.65, 1.82, 0)) - V((2.62, 3.3, 0))).normalized()
 SIDE_CAM = (V((-0.95, 2.5, 1.3)), V((1.65, 2.55, 1.02)), 26)                   # 真横：おじぎの向かい合い
@@ -467,7 +467,7 @@ def place(t):
     nb = t >= NEXT - 0.05
     show(BABA, nb)
     u = ramp(t, NEXT, 0.9); bp = V((-1.8, -6.8, 0)).lerp(V((1.4, -6.8, 0)), u)
-    BABA.matrix_world = Matrix.Translation(bp + V((0, 0, 0.04 * abs(math.sin(t * 22))))) @ rot_to(V((1, 0.25, 0)).normalized()) @ Matrix.Rotation(math.radians(-38), 4, "X") @ Matrix.Scale(0.88, 4)
+    BABA.matrix_world = Matrix.Translation(bp + V((0, 0, 0.04 * abs(math.sin(t * 22))))) @ rot_to(V((1, 0.25, 0)).normalized()) @ Matrix.Rotation(math.radians(-28), 4, "X") @ Matrix.Scale(0.88, 4)
     BLOB_REI.location = (REI0.x, REI0.y, 0.003); BLOB_SHIN.location = (SHIN0.x, SHIN0.y, 0.004)
     BLOB_KAP.location = (km.translation.x, km.translation.y, 0.005); BLOB_KAP.hide_render = not kvis
     if STAGE == "light":
