@@ -481,6 +481,7 @@ class Panel:
             if not l["voiced"] and not l["sub"].strip("…"): continue
             t_on = l["t0"] - 0.05; t_off = self.seg["t1"]
             sub = l["sub"]
+            if card_kind == "title": continue                             # オープニングの声：文字はカードに書いてあるので、吹き出しは出さない
             if card_kind in ("hook", "manual0", "end"):                  # カードの上の台詞
                 img = G.vnarr(sub, font(FONT_B, 42)) if l["who"] == "nare" else G.vbubble(sub, font(FONT_B, 42))[0]
                 if card_kind == "hook": pos = (W - img.width - 120, 160)

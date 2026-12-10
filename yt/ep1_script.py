@@ -29,7 +29,9 @@ PANELS = [
     PN("card:hook", L("nare", "（この夜、先輩は\n“神様”を名のる客を、\n４回 K.O.した）", "このよる、せんぱいは、かみさまを、なのる、きゃくを、よんかい、ケーオーした"),
        cam="still", card=dict(kind="hook", top="深夜2時のコンビニに来た", big="自称・神様のカスハラ客", sub="― 淡々とした先輩店員が、4回 K.O. するまで ―"),
        sfx=[SFX("ko_bell", 0, 1.6, 0.6)], hold=0.6),
-    PN("card:title", cam="still", card=dict(kind="title"), sfx=[SFX("chime", -1, 0.1)], bgm="title", minlen=3.4, hold=0.0),
+    PN("card:title", L("rei", "深夜２時のコンビニ。\n異形接客マニュアル", "しんやにじの、コンビニ。いぎょうせっきゃくマニュアル"),
+       L("rei", "長編、第1話。\nお客様は、神様ですか？", "ちょうへん、だいいちわ。おきゃくさまは、かみさまですか？"),
+       cam="still", card=dict(kind="title"), sfx=[SFX("chime", -1, 0.1)], bgm="title", minlen=3.4, hold=0.5, pre=0.6),  # オープニングの声（タイトルを読む）
     PN("card:before", cam="still", card=dict(kind="small", text="―― その、40分前"), minlen=1.6, hold=0.0, bgm="night"),
 
     # ================================================================ 第1幕：深夜2時の店と、常連の透明人間さん（愛おしさの種）

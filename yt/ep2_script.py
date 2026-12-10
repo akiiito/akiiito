@@ -14,7 +14,9 @@ PANELS = [
     PN("s_ama_cu_film", L("ama", "は？ バズらせて\nやるっつってんの！", "は？バズらせて、やるっつってんの！", "shout"), cam="zoom_fast", fx=["shuchu"]),
     PN("card:hook", L("nare", "（この夜、先輩は、\n一度だけ、負けかけた）", "このよる、せんぱいは、いちどだけ、まけかけた"),
        card=dict(kind="hook"), cam="still", sfx=[SFX("ko_bell", 0, 1.4, 0.6)], hold=0.6),
-    PN("card:title", cam="still", card=dict(kind="title"), sfx=[SFX("chime", -1, 0.1)], bgm="title", minlen=3.4, hold=0.0),
+    PN("card:title", L("rei", "深夜２時のコンビニ。\n異形接客マニュアル", "しんやにじの、コンビニ。いぎょうせっきゃくマニュアル"),
+       L("rei", "長編、第2話。\n店内での撮影は、ご遠慮ください", "ちょうへん、だいにわ。てんないでの、さつえいは、ごえんりょください"),
+       cam="still", card=dict(kind="title"), sfx=[SFX("chime", -1, 0.1)], bgm="title", minlen=3.4, hold=0.5, pre=0.6),  # オープニングの声（タイトルを読む）
     PN("card:before", cam="still", card=dict(kind="small", text="―― その、20分前"), minlen=1.6, hold=0.0, bgm="night"),
 
     # ================================================================ 第1幕：天井に頭がとどく客（R2 語りと日常・愛おしさの種）
