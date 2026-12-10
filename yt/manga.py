@@ -111,7 +111,7 @@ def vnarr(text, f):
 ONOMA = {"bang": "バンッ", "don": "ドンッ", "door_bang": "バァン", "swish": "シュッ", "pinpon": "ピンポーン", "coins": "チャリン",
          "kira": "キラッ", "step": "コツ…", "curse": "ゴゴゴ", "page": "パラッ", "thump": "ドンッ", "crunch": "もぐ",
          "pi": "ピッ", "wind": "ヒュオォ", "ding": "チーン", "drone": None,
-         "bonk": "ゴンッ", "shutter": "パシャ", "notify": "ピコン", "splat": "べちゃ", "buzz": "ジジッ"}
+         "bonk": "ゴンッ", "click": "カチッ", "poof": "ボフン", "shutter": "パシャ", "notify": "ピコン", "splat": "べちゃ", "buzz": "ジジッ"}
 def onoma_img(word, f, col=(255, 255, 255), stroke=(20, 10, 20), rot=-10):
     tx = vtext(word, f, col, stroke, 10, pitch=0.92)
     return tx.rotate(rot, expand=True, resample=Image.BICUBIC)

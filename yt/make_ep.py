@@ -370,6 +370,7 @@ def build_plan(tl):
             elif kind == "note": e.update(text=u[3])
             elif kind == "hud": e.update(on=u[3])
             elif kind == "insert": e.update(name=u[3])
+            elif kind == "react": e.update(who=u[3], mark=u[4], dur=u[5])
             evs.append(e)
         evs.sort(key=lambda e: e["t"])
         ui_all += evs
@@ -411,6 +412,22 @@ def cam_rect(mode, u, tsec, focus):
 import manga as G
 LAYOUT = G.pages(PANELS, full_shots=META.get("full_shots"))
 def page_top(ui_all, t): return 150 if (hud_at(ui_all, t + 0.01)[0] or hud_at(ui_all, t + 2.5)[0]) else 22   # コマの途中で HUD が出る時も上をあける
+
+_ICON = {}
+def react_icon(who, mark):
+    """R11：周りの人の小さな丸い顔アイコン＋記号（META["icons"][who] の止め絵から、頭のまわりを丸く切りぬく）"""
+    k = (who, mark)
+    if k in _ICON: return _ICON[k]
+    im, meta = still(META["icons"][who]); c = meta["chars"][who]
+    cx, cy, r = c["x"] * W, c["y"] * H + 10, 170
+    face = im.crop((int(cx - r), int(cy - r), int(cx + r), int(cy + r))).resize((150, 150), Image.LANCZOS).convert("RGBA")
+    mask = Image.new("L", (150, 150), 0); ImageDraw.Draw(mask).ellipse((0, 0, 149, 149), fill=255)
+    out = Image.new("RGBA", (240, 180), (0, 0, 0, 0)); d = ImageDraw.Draw(out)
+    d.ellipse((4, 14, 166, 176), fill=(255, 255, 255, 255)); out.paste(face, (10, 20), mask)
+    d.ellipse((4, 14, 166, 176), outline=(30, 30, 30, 255), width=5)
+    outlined(d, (200, 50), mark, font(FONT_D, 64), (60, 120, 230), (255, 255, 255), 6)
+    _ICON[k] = out
+    return out
 
 class Panel:
     """台本の1コマ＝漫画の1コマ。rect は画面の中のコマの位置（ページのコマ割り）"""
@@ -578,6 +595,11 @@ class Panel:
             if 0 <= dt < 1.3: paste_scaled(page, img, pos[0] + img.width / 2, pos[1] + img.height / 2, pop_scale(dt, 1.3), min(1.0, (1.3 - dt) / 0.25))
         for a, b, img, pos in self.marks:
             if a <= t < b: paste_scaled(page, img, pos[0], pos[1], 1.0 + 0.08 * math.sin(t * 14))
+        ri = 0
+        for e in self.evs:                                              # R11：コマの隅のちびキャラの反応
+            if e["kind"] == "react" and e["t"] <= t < e["t"] + e["dur"] and not final:
+                im = react_icon(e["who"], e["mark"]); dt = t - e["t"]
+                paste_scaled(page, im, x0 + 20 + im.width / 2, y0 + 30 + im.height / 2 + ri * 170, pop_scale(dt, 1.25)); ri += 1
         for e in self.evs:                                              # 差しこみのコマ（マニュアル・レジ）
             if e["kind"] == "insert" and t >= e["t"] and not final:          # 前のコマ（残す絵）には差しこみを描かない
                 im = inset(e["name"]); v = min(1.0, (t - e["t"]) / 0.18)
@@ -706,6 +728,8 @@ def build_audio(tl, plan, ui_all):
            "shutter": lambda: mx(R.hp(R.noise(0.04), 2500) * R.dec(0.04, 0.008), np.concatenate([np.zeros(int(SR * 0.05)), R.hp(R.noise(0.04), 2500) * R.dec(0.04, 0.008)])) * 0.7,
            "notify": lambda: mx(tone(1760, 0.12, 0.05) * 0.5, np.concatenate([np.zeros(int(SR * 0.08)), tone(2349, 0.18, 0.07) * 0.5])),
            "splat": lambda: mx(R.lp(R.noise(0.2), 900) * R.dec(0.2, 0.05), sweep(400, 120, 0.15) * np.exp(-R.tt(0.15) / 0.06) * 0.6),
+           "click": lambda: mx(R.hp(R.noise(0.03), 3000) * R.dec(0.03, 0.006), tone(3200, 0.05, 0.01) * 0.3),
+           "poof": lambda: mx(R.bp(R.noise(0.5), 300, 2500) * np.sin(np.pi * R.tt(0.5) / 0.5) * 0.8, R.lp(R.kick(120, 60, 0.3, 0.08), 800) * 0.6),
            "buzz": lambda: (np.sign(np.sin(2 * np.pi * 120 * R.tt(0.8))) * 0.12 * (np.random.rand(int(SR * 0.8)) > 0.4))}
     for item in plan:
         p, seg = item["p"], item["seg"]; ls = seg["lines"]
