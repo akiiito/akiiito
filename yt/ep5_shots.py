@@ -59,11 +59,11 @@ shot("s_pack_cu", ("xyz", (1.62, 2.0, 1.32), (1.62, 2.38, 1.02), 52), props={"pa
 # ---------------------------------------------------------------- ROUND 2
 shot("s_kwt_point", ("cu", "kwt", SHIN0, 1.05, -0.12, 0.05, 36, 0.1), light="dim", kwt=kwt("angrytalk", "point", look=SHIN0))
 shot("s_shin_shock", ("cu", "shin", KWT0, 0.95, 0.12, 0.0, 38, 0.0), shin=shin("shock", "flail"))
-shot("s_shin_kneel", ("xyz", (3.45, 2.35, 1.6), (2.62, 3.3, 0.95), 30), light="dim", shin=shin("sad", z=-0.25, bow=35), kwt=kwt("angry", "point", look=SHIN0))
-shot("s_rei_stop", ("xyz", (3.35, 2.3, 1.65), (2.35, 3.3, 1.15), 30), rei=rei("coldtalk", "stop", p=(2.15, 3.3), look=SHIN0), shin=shin("sad", z=-0.2, bow=25, look=(2.15, 3.3)))
+shot("s_shin_kneel", ("xyz", (2.62, 1.8, 1.75), (2.62, 3.3, 0.95), 32), light="dim", shin=shin("sad", z=-0.25, bow=35), kwt=kwt("angry", "point", look=SHIN0))
+shot("s_rei_stop", ("xyz", (2.45, 1.8, 1.8), (2.4, 3.3, 1.15), 30), rei=rei("coldtalk", "stop", p=(2.15, 3.3), look=SHIN0), shin=shin("sad", z=-0.2, bow=25, look=(2.15, 3.3)))
 # ---------------------------------------------------------------- ROUND 3
 shot("s_kwt_phone", ("cu", "kwt", REI0, 1.05, -0.12, 0.05, 36, 0.05), light="dim", props={"phone": "kwt:phone"}, kwt=kwt("smugtalk", "phone"))
-shot("s_kap_down", ("xyz", (2.0, 0.45, 1.35), (2.35, 1.55, 0.95), 32), light="dim", kap=kap("dizzy", z=-0.15, bow=30, tilt=12, look=(2.0, 0.4), dry=True),
+shot("s_kap_down", ("cu", "kap", (2.0, 0.4), 0.9, 0.0, 0.0, 34, 0.0), light="dim", kap=kap("dizzy", z=-0.15, bow=30, tilt=12, look=(2.0, 0.4), dry=True),
      props={"puddle": (2.35, 1.4, 0.003)})
 shot("s_kwt_paper", ("xyz", (1.35, 1.0, 1.65), (2.3, 2.5, 1.15), 30), light="dim", props={"paper": (2.62, 2.42, 1.012), "pen": (2.72, 2.42, 1.02, 30)},
      kwt=kwt("angrytalk", "slam", p=(2.5, 1.95), look=SHIN0, bow=10), shin=shin("shock", look=(2.5, 1.95)))
@@ -86,8 +86,8 @@ shot("s_kwt_down", ("cu", "kwt", (1.2, 0.7), 1.0, 0.1, 0.1, 36, 0.05), props={"p
 shot("s_rei_paper", ("xyz", (2.3, 2.0, 1.95), (2.3, 3.3, 1.3), 30), props={"paper": "rei:give"},
      rei=rei("coldtalk", "give", p=(2.0, 3.3), look=SHIN0), shin=shin("blush", look=(2.0, 3.3)))
 # ---------------------------------------------------------------- 余韻
-shot("s_kap_give", ("xyz", (1.95, 2.2, 1.35), (1.9, 1.45, 0.95), 30), props={"bottle": "kap:hold", "puddle": (1.62, 1.75, 0.003)},
-     kap=kap("smiletalk", "hold", p=(2.2, 1.35), look=(1.62, 1.75)), kwt=kwt("cry", p=(1.62, 1.75), look=(2.2, 1.35), z=-0.38, bow=8, dry=True))
+shot("s_kap_give", ("cu", "kap", (1.6, 0.9), 1.0, 0.1, 0.05, 34, -0.15), props={"bottle": "kap:hold", "puddle": (1.62, 1.75, 0.003)},
+     kap=kap("smiletalk", "hold", p=(2.2, 1.35), look=(1.6, 0.9)), kwt=kwt("cry", p=(1.62, 1.75), look=(2.2, 1.35), z=-0.38, bow=8, dry=True))
 shot("s_kwt_soft", ("cu", "kwt", (1.2, 0.7), 1.0, -0.1, 0.1, 36, 0.05), kwt=kwt("soft", p=(1.62, 1.75), look=(1.2, 0.7), z=-0.38))
 shot("s_kwt_later", ("cu", "kwt", REI0, 1.35, 0.2, 0.0, 34, -0.1), props={"pack": PACK_C, "waterfx": "kwt:plate"}, kwt=kwt("blink", bow=22))
 shot("s_rei_tag2", ("cu", "rei", (1.6, 1.5), 1.0, -0.1, -0.03, 42, -0.08), rei=rei(look=(1.6, -1)), shin=shin(look=REI0))
