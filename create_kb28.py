@@ -115,11 +115,20 @@ TONG = ST.bx("kasa_tongue", (0, 0, 0), (1, 1, 1), TONGM, 0.0)              # 舌
 KEYE, _ = decal_plane("kasa_eyedecal", A("kasa_eye_base.png"))
 KEYE_MAT = KEYE.data.materials[0]
 # 傘袋（すきとおった長い袋）
-BAGM = bpy.data.materials.new("kasabag"); BAGM.use_nodes = True
-bsdf = BAGM.node_tree.nodes["Principled BSDF"]; bsdf.inputs["Base Color"].default_value = (0.9, 0.95, 1.0, 1)
-bsdf.inputs["Alpha"].default_value = 0.35
-try: BAGM.blend_method = "BLEND"
-except Exception: pass
+BAGM = bpy.data.materials.new("kasabag"); BAGM.use_nodes = True; _nt = BAGM.node_tree   # すきとおったビニール：透明＋うすい水色
+for _n in list(_nt.nodes):
+    if _n.type != "OUTPUT_MATERIAL": _nt.nodes.remove(_n)
+_tr = _nt.nodes.new("ShaderNodeBsdfTransparent"); _em = _nt.nodes.new("ShaderNodeEmission")
+_em.inputs[0].default_value = (0.8, 0.92, 1.0, 1); _em.inputs["Strength"].default_value = 1.0
+_lw = _nt.nodes.new("ShaderNodeLayerWeight"); _lw.inputs["Blend"].default_value = 0.35
+_mr = _nt.nodes.new("ShaderNodeMath"); _mr.operation = "MULTIPLY_ADD"; _mr.inputs[1].default_value = 0.55; _mr.inputs[2].default_value = 0.12
+_nt.links.new(_lw.outputs["Facing"], _mr.inputs[0])
+_mx = _nt.nodes.new("ShaderNodeMixShader"); _nt.links.new(_mr.outputs[0], _mx.inputs[0])
+_nt.links.new(_tr.outputs[0], _mx.inputs[1]); _nt.links.new(_em.outputs[0], _mx.inputs[2])
+_nt.links.new(_mx.outputs[0], _nt.nodes["Material Output"].inputs[0])
+for _a, _v in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+    try: setattr(BAGM, _a, _v)
+    except Exception: pass
 bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=1.0, depth=1.0, location=(0, 0, 0)); BAG = bpy.context.object
 BAG.name = "prop_bag"; BAG.data.materials.append(BAGM); BAG.visible_shadow = False
 # しずく・水しぶき
@@ -222,15 +231,18 @@ def flat(a, b): d = b - a; d.z = 0; return d.normalized() if d.length > 1e-5 els
 REI0 = V((1.6, 3.25, 0))                                     # レジの中
 REI_ST = V((1.0, -3.4, 0))                                   # 傘立ての前（傘をさしてから、決め台詞まで）
 SHIN0 = V((2.62, 3.3, 0))                                    # となりのレジ
-KASA_IN = V((1.45, -4.3, 0)); KASA_C = V((1.75, 1.7, 0))     # 入口 → カウンターの前
+KASA_IN = V((1.45, -4.3, 0)); KASA_MID = V((1.5, -1.0, 0)); KASA_C = V((1.6, 1.2, 0))     # 入口 → カウンターの前
 CTR_Z = 1.01                                                 # カウンターの上の高さ
 KASA_CTR = V((1.6, 2.5, CTR_Z))                              # カウンターの上（レイの前）
+FACE_CAM = V((0.3, 1.5, 0))                                  # 傘袋のあと：カメラの方を向く（目が見えるように）
 def hopz(t, f=2.6, h=0.22): return h * abs(math.sin(math.pi * f * t))
 def kasa_state(t):
     """(行列, 見えるか, かさの開き 0〜1, 回転, 傘袋の状態)"""
     look = PY; open_ = 0.55; spin = 0.0; bag = None; tilt = 0.0
     if t < IRA:                                                          # ぴょんぴょん入ってくる
-        u = min(1.0, t / IRA); p = KASA_IN.lerp(KASA_C, u) + PZ * hopz(t); look = flat(KASA_IN, KASA_C)
+        u = min(1.0, t / IRA); p = KASA_IN.lerp(KASA_MID, u) + PZ * hopz(t); look = flat(KASA_IN, KASA_C)
+    elif t < PERO - 0.1:                                                 # レイのアップの間に、カウンターの前まで
+        u = ramp(t, IRA, PERO - 0.1 - IRA); p = KASA_MID.lerp(KASA_C, u) + PZ * hopz(t); look = flat(KASA_MID, KASA_C).lerp(flat(KASA_C, REI0), u).normalized()
     elif t < NAME - 0.4:
         p = KASA_C + PZ * (hopz(t, 1.2, 0.06)); look = flat(KASA_C, REI0)
     elif t < NAME + 1.6:                                                 # カウンターにとび乗る → ぺろり
@@ -239,21 +251,21 @@ def kasa_state(t):
         u = ramp(t, NAME + 1.6, 0.4); p = KASA_CTR.lerp(KASA_C, u) + PZ * (0.3 * math.sin(math.pi * u)); look = flat(KASA_C, REI0)
     elif t < GORIYO + 1.0:                                               # 傘を開いて、くるくる回る
         p = KASA_C + PZ * 0.05 * abs(math.sin(t * 8)); look = flat(KASA_C, REI0)
-        open_ = lerp(0.55, 1.0, ramp(t, KURU, 0.3)) * (1 - 0.45 * ramp(t, GORIYO - 0.2, 0.6))
+        open_ = lerp(0.55, 0.8, ramp(t, KURU, 0.3)) * (1 - 0.45 * ramp(t, GORIYO - 0.2, 0.6))
         spin = (t - KURU) * 14.0 * (1 - ramp(t, GORIYO - 0.4, 0.8))
     elif t < HIT1:                                                       # ふらふら、カウンターへ
         u = ramp(t, GORIYO + 1.0, 0.45); p = KASA_C.lerp(KASA_CTR, u) + PZ * (0.3 * math.sin(math.pi * u)); look = flat(KASA_CTR, REI0)
     elif t < WASURE + 0.3:                                               # 傘袋
-        p = KASA_CTR.copy(); look = flat(KASA_CTR, REI0)
+        p = KASA_CTR.copy(); look = flat(KASA_CTR, FACE_CAM)
         open_ = 0.55 if t < HIT2 else lerp(0.55, 0.15, ramp(t, HIT2, 0.25))
         bag = 1 if t < HIT2 else (2 if t < HIT3 else 3)
-        if t >= KO: tilt = 75 * ramp(t, KO, 0.35)                         # 袋のまま、ぱたん
+        if t >= KO: tilt = 22 * ramp(t, KO, 0.35)                         # 袋のまま、くたっと横にかたむく
         if t >= WASURE - 0.1:                                            # レイの手で、傘立てへ
             rm = rei_state(t)[0]; p = rm @ V((0.05, 0.35, 0.35)); tilt = 0.0
             if t >= WASURE + 0.1: p = STAND_P + V((0.3, 0.0, 0.08)); look = PY
     else:
         p = STAND_P + V((0.3, 0.0, 0.08)); look = PY; open_ = 0.15; bag = 3
-    m = Matrix.Translation(p) @ rot_to(look) @ Matrix.Rotation(math.radians(-tilt), 4, "X") @ Matrix.Rotation(spin, 4, "Z")
+    m = Matrix.Translation(p) @ rot_to(look) @ Matrix.Rotation(math.radians(tilt), 4, "Y") @ Matrix.Rotation(spin, 4, "Z")
     vis = t < NEXT - 0.05
     return m, vis, open_, bag
 def rei_state(t):
@@ -274,7 +286,7 @@ def shin_state(t):
 def head(m, h=1.44): return m @ V((0, 0, h))
 def rei_head(t): return head(rei_state(twos(t))[0])
 def shin_head(t): return head(shin_state(twos(t))[0], 1.57)
-def kasa_eye_p(t): return kasa_state(twos(t))[0] @ V((0, 0.3, 1.02))
+def kasa_eye_p(t): return kasa_state(twos(t))[0] @ V((0, 0.36, 1.05))
 def kasa_eye_kind(t):
     if KO - 0.1 <= t < HAITTA: return "dizzy"
     if any(h <= t < h + 0.5 for h in (HIT1, HIT2, HIT3)): return "shock"
@@ -283,7 +295,7 @@ def kasa_eye_kind(t):
     return "blink" if blink(t, 2) else "base"
 def tongue_len(t):
     if PERO <= t < PERO + 1.3: return 0.2 + 0.4 * math.sin(math.pi * min(1, (t - PERO) / 1.3))
-    if NAME <= t < NAME + 1.2: return 0.2 + 0.5 * math.sin(math.pi * min(1, (t - NAME) / 1.2))
+    if NAME <= t < NAME + 1.2: return 0.15 + 0.3 * math.sin(math.pi * min(1, (t - NAME) / 1.2))
     if KURU <= t < GORIYO: return 0.25
     if t >= HIT2: return 0.0
     return 0.14
@@ -302,12 +314,12 @@ def CU(h, d, dist=0.95, side=0.12, up=0.03, lens=30):
     d = V((d.x, d.y, 0)).normalized(); p = V((-d.y, d.x, 0))
     return h + d * dist + p * side + V((0, 0, up)), h + V((0, 0, -0.02)), lens
 CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
-OPEN_CAM = (V((2.0, 0.9, 1.35)), V((1.55, -3.0, 0.95)), 26)                     # レジの前から入口へ：ぴょんぴょん来る傘
-NAME_CAM = (V((0.45, 1.95, 1.65)), V((1.65, 2.95, 1.3)), 28)                     # 左から：カウンターの上の傘と、レイ
-KURU_CAM = (V((3.2, 0.3, 2.3)), V((1.8, 1.85, 0.95)), 22)                       # ななめ上：くるくる回る
-MUGU_CAM = (V((1.72, 1.75, 1.3)), V((1.6, 2.5, 1.12)), 30)                      # 傘袋の傘のアップ
-WAS_CAM = (V((1.75, -2.35, 1.55)), V((0.6, -3.85, 0.75)), 26)                   # 傘立てにさすレイ
-CUST_CAM = (V((1.95, 1.2, 1.45)), V((2.0, 3.6, 1.2)), 24)                       # 客側から：レジのうしろ（シン）
+OPEN_CAM = (V((2.3, 2.0, 1.4)), V((1.4, -3.0, 0.9)), 26)                     # レジの前から入口へ：ぴょんぴょん来る傘
+NAME_CAM = (V((-0.5, 2.25, 1.85)), V((1.6, 2.95, 1.6)), 24)                      # 横から：カウンターの上の傘の舌が、レイへ
+KURU_CAM = (V((2.9, 2.75, 2.45)), V((1.6, 1.15, 0.85)), 24)                       # ななめ上：くるくる回る
+HITS_CAM = (V((0.25, 1.55, 1.95)), V((1.55, 2.6, 1.8)), 24)                     # 傘袋：カウンターの上の傘（上の袋まで入る）
+WAS_CAM = (V((0.15, -4.65, 1.45)), V((0.95, -3.35, 1.0)), 24)                   # 傘立てにさすレイ
+REC_CAM = (V((2.0, -1.4, 0.95)), V((0.8, -3.7, 1.7)), 24)                       # 店の中から：タオルのレイと傘立て
 NEXT_CAM = (V((1.5, -3.0, 1.3)), V((1.5, -6.4, 1.35)), 24)                      # 閉まった自動ドアの外
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
@@ -315,28 +327,29 @@ def CK(t):
     if t < PERO - 0.1:
         c = CU(rei_head(t), flat(REI0, KASA_C), 1.1, 0.1, -0.03, 26); return c[0], c[1], c[2], "ira"
     if t < FUKURO - 0.1:
-        e = kasa_eye_p(t); d = flat(KASA_C, REI0); return e + d * 0.95 + V((0.1, 0, 0.0)), e + V((0, 0, -0.12)), 28, "pero"
+        e = kasa_eye_p(t); d = flat(KASA_C, REI0); return e + d * 0.85 + V((0.1, 0, 0.05)), e + V((0, 0, -0.2)), 24, "pero"
     if t < IYA - 0.1:
         c = CU(rei_head(t), flat(REI0, KASA_C), 1.0, -0.08, -0.03, 28); return c[0], c[1], c[2], "fukuro"
     if t < NAME - 0.1:
-        e = kasa_eye_p(t); d = flat(KASA_C, REI0); return e + d * 0.85 + V((-0.12, 0, 0.02)), e + V((0, 0, -0.1)), 30, "iya"
+        e = kasa_eye_p(t); d = flat(KASA_C, REI0); return e + d * 0.75 + V((-0.12, 0, 0.04)), e + V((0, 0, -0.12)), 26, "iya"
     if t < NAMERA - 0.1: return NAME_CAM + ("name",)
     if t < KURU - 0.1:
         c = CU(shin_head(t), shin_look(t), 0.95, 0.1, -0.03, 28); return c[0], c[1], c[2], "namera"
     if t < GORIYO - 0.1: return KURU_CAM + ("kuru",)
     if t < HIT1 - 0.6:
         c = CU(rei_head(t), flat(REI0, KASA_C), 1.0, 0.0, -0.02, 28); return c[0], c[1] + V((0, 0, -0.06)), c[2], "goriyo"
-    if t < MUGU - 0.1: return NAME_CAM + ("hits",)
-    if t < HAITTA - 0.1: return MUGU_CAM + ("mugu",)
+    if t < MUGU - 0.1: return HITS_CAM + ("hits",)
+    if t < HAITTA - 0.1:
+        e = kasa_eye_p(t); d = flat(KASA_CTR, FACE_CAM); return e + d * 0.75 + V((0, 0, 0.08)), e + V((0, 0, -0.05)), 28, "mugu"
     if t < WASURE - 0.1:
         c = CU(shin_head(t), shin_look(t), 0.95, 0.1, -0.03, 28); return c[0], c[1], c[2], "haitta"
     if t < RECEIPT - 0.1: return WAS_CAM + ("wasure",)
-    if t < FUETE - 0.1: return CUST_CAM + ("receipt",)
+    if t < FUETE - 0.1: return REC_CAM + ("receipt",)
     if t < TAG - 0.1:
         c = CU(shin_head(t), NY, 0.95, 0.08, -0.03, 28); return c[0], c[1], c[2], "fuete"
     if t < NEXT - 0.05:
         u = ramp(t, TAG, NEXT - TAG); h = rei_head(t)
-        return h + V((0.45, 1.25, 0.02)) * lerp(1.0, 0.92, u), h + V((-0.32, -0.25, -0.28)), 24, "tagline"
+        return h + V((-0.25, 1.4, -0.12)) * lerp(1.0, 0.93, u), h + V((-0.42, -0.35, -0.42)), 24, "tagline"   # 傘立て7本が全部見える
     return NEXT_CAM + ("next",)
 
 def aim(o, p, look):
@@ -370,7 +383,7 @@ def place(t):
     else: e = "cold"
     set_face(REI_FACE[rpose], A("face_toki_%s.png" % e))
     TOWEL.hide_render = not (rvis and t >= RECEIPT - 0.1)
-    if not TOWEL.hide_render: TOWEL.matrix_world = rm @ Matrix.Translation(V((0, -0.02, 1.62))) @ Matrix.Rotation(math.radians(-8), 4, "X")
+    if not TOWEL.hide_render: TOWEL.matrix_world = rm @ Matrix.Translation(V((0, -0.02, 1.6))) @ Matrix.Diagonal((0.7, 0.72, 1.3, 1))
     sm, spose, svis = shin_state(tc)
     svis = svis and t < NEXT - 0.05
     for pn, r_ in SHIN.items():
@@ -390,21 +403,21 @@ def place(t):
     TONG.hide_render = not kvis or tl <= 0.01
     if not TONG.hide_render:
         lick = (NAME <= tc < NAME + 1.2)
-        ang = math.radians(-35 if lick else 70)                                 # ぺろり：前へのばす／ふだん：たれる
-        TONG.matrix_world = km @ Matrix.Translation(V((0, 0.27, 0.92))) @ Matrix.Rotation(ang, 4, "X") @ Matrix.Translation(V((0, tl / 2, 0))) @ Matrix.Diagonal((0.07, tl, 0.018, 1))
+        ang = math.radians(-48 if lick else -72)                                 # ぺろり：前へのばす／ふだん：たれる（+Y を -Z へ）
+        TONG.matrix_world = km @ Matrix.Translation(V((0, 0.37 * min(1.0, open_ / 0.55), 0.9))) @ Matrix.Rotation(ang, 4, "X") @ Matrix.Translation(V((0, tl / 2, 0))) @ Matrix.Diagonal((0.07, tl, 0.018, 1))
     eye_on = kvis
     KEYE.hide_render = not eye_on
     if eye_on:
-        n = (km.to_3x3() @ V((0, 1, 0.55))).normalized()
+        n = (km.to_3x3() @ V((0, 1, 0.9 * min(1.0, 0.55 / max(0.15, open_))))).normalized()
         sc_ = 0.3 * (open_ / 0.55) ** 0.3
-        plane_at(KEYE, km @ V((0, 0.31 * min(1.0, open_ / 0.55) + (0.03 if bag else 0.0), 1.05)), n, sc_, sc_, km.to_3x3() @ PZ)
+        plane_at(KEYE, km @ V((0, 0.355 * (open_ / 0.55) + 0.012, 1.05)), n, sc_, sc_, km.to_3x3() @ PZ)
         face_node(KEYE_MAT).image = bpy.data.images.load(A("kasa_eye_%s.png" % kasa_eye_kind(t)), check_existing=True)
     # 傘袋：1 HIT 上に出す → 2 HIT かぶせる → 3 HIT シュッ（細く）
     BAG.hide_render = not (kvis and bag is not None)
     if not BAG.hide_render:
-        if bag == 1: M = km @ Matrix.Translation(V((0, 0, 1.85))) @ Matrix.Diagonal((0.32, 0.32, 0.7, 1))
+        if bag == 1: M = km @ Matrix.Translation(V((0, 0, 1.62))) @ Matrix.Diagonal((0.3, 0.3, 0.45, 1))
         elif bag == 2:
-            u = ramp(tc, HIT2, 0.25); M = km @ Matrix.Translation(V((0, 0, lerp(1.85, 0.82, u)))) @ Matrix.Diagonal((0.32, 0.32, lerp(0.7, 1.4, u), 1))
+            u = ramp(tc, HIT2, 0.25); M = km @ Matrix.Translation(V((0, 0, lerp(1.62, 0.82, u)))) @ Matrix.Diagonal((0.3, 0.3, lerp(0.45, 1.4, u), 1))
         else: M = km @ Matrix.Translation(V((0, 0, 0.82))) @ Matrix.Diagonal((0.16, 0.16, 1.45, 1))
         BAG.matrix_world = M
     # しずく（入ってくる時・回る時）
