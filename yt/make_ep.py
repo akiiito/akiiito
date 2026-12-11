@@ -10,7 +10,7 @@ yt/make_ep.py ― YouTube 長編を組み立てる（1920x1080・24fps・約10�
 """
 import os, sys, json, math, wave, subprocess, random
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
 import importlib
@@ -577,6 +577,17 @@ class Panel:
             fr.alpha_composite(im)
         if "flicker" in p["fx"] and random.Random(int(t * 12)).random() < 0.35:
             fr = Image.blend(fr, Image.new("RGBA", fr.size, (0, 0, 0, 255)), 0.45)
+        if "memory" in p["fx"]:                                          # R15：回想（セピア＋白いふち＋やわらかい光の玉）
+            g = ImageOps.colorize(fr.convert("L"), (60, 40, 30), (255, 238, 205)).convert("RGBA")
+            fr = Image.blend(fr, g, 0.8)
+            vg = Image.new("L", fr.size, 0); dv = ImageDraw.Draw(vg); m = int(min(fr.size) * 0.12)
+            dv.rectangle((m, m, fr.size[0] - m, fr.size[1] - m), fill=255); vg = ImageOps.invert(vg.filter(ImageFilter.GaussianBlur(m)))
+            fr = Image.composite(Image.new("RGBA", fr.size, (255, 250, 240, 255)), fr, vg.point(lambda v: int(v * 0.85)))
+            rng = random.Random(self.seed + 7); bok = Image.new("RGBA", fr.size, (0, 0, 0, 0)); db = ImageDraw.Draw(bok)
+            for k in range(9):
+                bx, by, br = rng.uniform(0, fr.size[0]), rng.uniform(0, fr.size[1]), rng.uniform(20, 70)
+                db.ellipse((bx - br, by - br, bx + br, by + br), fill=(255, 245, 220, 60))
+            fr.alpha_composite(bok.filter(ImageFilter.GaussianBlur(6)))
         if "gloom" in p["fx"]: lay(L["gloom"])
         if "soft" in p["fx"]: lay(L["soft"])
         if "shuchu" in p["fx"] and tsec < max(1.6, dur * 0.6): lay(L["shuchu"][boil])
@@ -737,6 +748,9 @@ def build_audio(tl, plan, ui_all):
            "rain": lambda: R.lp(R.hp(R.noise(4.0), 600), 7000) * np.minimum(1, np.minimum(R.tt(4.0) / 0.6, (4.0 - R.tt(4.0)) / 1.2)) * 0.45,
            "geta": lambda: mx(R.bp(R.noise(0.12), 900, 3000) * R.dec(0.12, 0.025), tone(620, 0.12, 0.04) * 0.5, tone(930, 0.1, 0.03) * 0.3),
            "splash": lambda: mx(R.bp(R.noise(0.6), 500, 6000) * R.dec(0.6, 0.18) * 0.9, R.lp(R.kick(140, 60, 0.2, 0.05), 900) * 0.4),
+           "suzu": lambda: mx(tone(2637, 0.9, 0.25) * 0.35, tone(3951, 0.7, 0.18) * 0.25, tone(5274, 0.5, 0.1) * 0.15),
+           "scratch": lambda: R.bp(R.noise(0.8), 1500, 6000) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 9 * R.tt(0.8)))) * np.exp(-R.tt(0.8) / 0.5) * 0.7,
+           "blow": lambda: R.lp(R.noise(0.6), 1800) * np.sin(np.pi * R.tt(0.6) / 0.6) * 0.35,
            "pour": lambda: mx(R.bp(R.noise(1.4), 300, 5000) * np.minimum(1, R.tt(1.4) / 0.05) * np.exp(-R.tt(1.4) / 0.6) * 0.9, R.lp(R.kick(120, 50, 0.3, 0.08), 700) * 0.5),
            "pen": lambda: R.bp(R.noise(1.0), 2500, 8000) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 7 * R.tt(1.0)))) * 0.35,
            "tape": lambda: R.bp(R.noise(0.45), 1500, 7000) * np.sin(np.pi * R.tt(0.45) / 0.45) * 0.5,

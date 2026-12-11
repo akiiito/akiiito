@@ -112,7 +112,7 @@ ONOMA = {"bang": "バンッ", "don": "ドンッ", "door_bang": "バァン", "swi
          "kira": "キラッ", "step": "コツ…", "curse": "ゴゴゴ", "page": "パラッ", "thump": "ドンッ", "crunch": "もぐ",
          "pi": "ピッ", "wind": "ヒュオォ", "ding": "チーン", "drone": None,
          "bonk": "ゴンッ", "click": "カチッ", "poof": "ボフン", "shutter": "パシャ", "notify": "ピコン", "splat": "べちゃ", "buzz": "ジジッ",
-         "rain": None, "geta": "カラン", "splash": "バシャッ", "tape": "ビーッ", "pour": "ザバーッ", "pen": "カキカキ"}
+         "rain": None, "geta": "カラン", "splash": "バシャッ", "tape": "ビーッ", "pour": "ザバーッ", "pen": "カキカキ", "suzu": "チリン", "scratch": "バリバリッ", "blow": "ふー"}
 def onoma_img(word, f, col=(255, 255, 255), stroke=(20, 10, 20), rot=-10):
     tx = vtext(word, f, col, stroke, 10, pitch=0.92)
     return tx.rotate(rot, expand=True, resample=Image.BICUBIC)
