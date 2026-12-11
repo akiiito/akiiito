@@ -368,6 +368,7 @@ def build_plan(tl):
             elif kind == "round": e.update(text=u[3])
             elif kind == "ko": e.update(text=u[3])
             elif kind == "note": e.update(text=u[3])
+            elif kind == "big": e.update(text=u[3])
             elif kind == "hud": e.update(on=u[3])
             elif kind == "insert": e.update(name=u[3])
             elif kind == "react": e.update(who=u[3], mark=u[4], dur=u[5])
@@ -667,6 +668,9 @@ class Renderer:
             elif k == "ko" and dt < 1.6:
                 if dt < 0.15: fr.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(200 * (1 - dt / 0.15)))))
                 paste_scaled(fr, text_img(e["text"], font(FONT_D, 300), (235, 40, 40), (255, 255, 255), 16, 8), W / 2, H * 0.64, pop_scale(dt, 1.8), min(1.0, (1.6 - dt) / 0.25))
+            elif k == "big" and dt < 1.5:                               # R14：決めの瞬間の、コマいっぱいの大きな赤い擬音（ななめ）
+                im = G.vtext(e["text"], font(FONT_D, 250), (230, 30, 40), (255, 255, 255), 16, pitch=0.9).rotate(-12, expand=True, resample=Image.BICUBIC)
+                paste_scaled(fr, im, W * 0.2, H * 0.5, pop_scale(dt, 1.7), min(1.0, (1.5 - dt) / 0.3))
             elif k == "note" and dt < 2.6:
                 im = text_img(e["text"], font(FONT_B, 46), (20, 20, 20), (255, 225, 60), 0)
                 bg = Image.new("RGBA", (im.width + 20, im.height), (255, 225, 60, 240)); bg.alpha_composite(im, (10, 0))
@@ -733,6 +737,8 @@ def build_audio(tl, plan, ui_all):
            "rain": lambda: R.lp(R.hp(R.noise(4.0), 600), 7000) * np.minimum(1, np.minimum(R.tt(4.0) / 0.6, (4.0 - R.tt(4.0)) / 1.2)) * 0.45,
            "geta": lambda: mx(R.bp(R.noise(0.12), 900, 3000) * R.dec(0.12, 0.025), tone(620, 0.12, 0.04) * 0.5, tone(930, 0.1, 0.03) * 0.3),
            "splash": lambda: mx(R.bp(R.noise(0.6), 500, 6000) * R.dec(0.6, 0.18) * 0.9, R.lp(R.kick(140, 60, 0.2, 0.05), 900) * 0.4),
+           "pour": lambda: mx(R.bp(R.noise(1.4), 300, 5000) * np.minimum(1, R.tt(1.4) / 0.05) * np.exp(-R.tt(1.4) / 0.6) * 0.9, R.lp(R.kick(120, 50, 0.3, 0.08), 700) * 0.5),
+           "pen": lambda: R.bp(R.noise(1.0), 2500, 8000) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 7 * R.tt(1.0)))) * 0.35,
            "tape": lambda: R.bp(R.noise(0.45), 1500, 7000) * np.sin(np.pi * R.tt(0.45) / 0.45) * 0.5,
            "buzz": lambda: (np.sign(np.sin(2 * np.pi * 120 * R.tt(0.8))) * 0.12 * (np.random.rand(int(SR * 0.8)) > 0.4))}
     for item in plan:
