@@ -49,7 +49,7 @@ R.SPK_REF_TEXT[:] = ["いらっしゃいませ", "温めますか", "レシー�
 R.LINES = sorted([(sh(a), sh(b)) + tuple(r) for a, b, *r in LINES0] + HOLD_LINES, key=lambda l: l[0])
 R.RETAKE_MIN, R.RETAKES = 0.66, 24
 R.VV_READ[:0] = [("映って", "うつって"), ("鏡", "かがみ"), ("抜き", "ぬき"), ("中です", "ちゅうです"), ("一緒", "いっしょ"), ("最強", "さいきょう"), ("平気", "へいき"), ("♪", "")]
-R.VV_READ += [("深夜", "しんや")]
+R.VV_READ += [("深夜", "しんや"), ("へいき", "ヘイキ"), ("レイさん、", "レイさん")]   # 「へ」を助詞（え）と読む・読点の間0.54秒
 VOICE_NPY = os.path.join(HERE, "kb30_voice.npy"); LINES_JSON = os.path.join(HERE, "kb30_lines.json")
 if HOLD:   # 止めを入れた版の声は別ファイル（描画用の kb30_lines.json を変えない）
     VOICE_NPY = os.path.join(HERE, "kb30_reel_voice.npy"); LINES_JSON = os.path.join(HERE, "kb30_reel_lines.json")
