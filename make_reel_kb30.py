@@ -121,15 +121,21 @@ def build_ui(path):
     T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
     T(360, 200, 56, "&HC8C8FF&", "映らない客", 0.0, A0, 11, "", 6, "&H200070&")
     A1 = FAIR - 0.1
-    S(A0, A1, rect(30, 60, 690, 330), "&H000000&", "&H28&", 14, pop)
+    S(A0, A1, rect(30, 60, 690, 340), "&H000000&", "&H28&", 14, pop)
     T(360, 108, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", A0, A1, 15, pop, 3)
     T(360, 175, 64, "&HC8C8FF&", "吸血鬼", A0 + 0.3, A1, 15, pop, 6, "&H200070&")
     if NONE_WIN:   # 当てた人がいない（ユーザー確認）
         T(360, 250, 34, "&HFFFFFF&", "当てた人：なし", A0 + 0.7, A1, 15, pop, 4)
         T(360, 300, 24, "&HC0C0C0&", "次の公開までに当てた人は、動画で紹介します", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
     else:
-        T(360, 250, 32 if len(WINNERS) > 16 else 38, "&HFFFFFF&", "当てた人：" + WINNERS, A0 + 0.7, A1, 15, pop, 4)
-        T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+        names = [w for w in WINNERS.split("／") if w]
+        if len(names) == 1:
+            T(360, 250, 32 if len(WINNERS) > 16 else 38, "&HFFFFFF&", "当てた人：" + WINNERS, A0 + 0.7, A1, 15, pop, 4)
+            T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+        else:   # 何人もいるとき：2行に分ける（第30話：3人）
+            T(360, 238, 30, "&HFFFFFF&", "当てた人：" + names[0], A0 + 0.7, A1, 15, pop, 4)
+            T(360, 280, 30, "&HFFFFFF&", "・".join(names[1:]), A0 + 0.7, A1, 15, pop, 4)
+            T(360, 318, 24, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
     NOTE(360, 1200, "※吸血鬼＝血を吸う夜の怪物。鏡に映らない", NUKI + 0.3, FAIR + 1.0, 28)
     # ---- 接客バトル（HUD）
     bar(210, 700, 70, 102, hp_vamp, HUD0, HUD_END, "&HC8C8FF&")
@@ -294,7 +300,7 @@ def render_mp4():
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
     ass = os.path.join(HERE, "kb30_ui.ass"); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
-    mp4 = os.path.join(HERE, "kb_ep29.mp4")
+    mp4 = os.path.join(HERE, "kb_ep30.mp4")
     src = os.path.join(HERE, "frames_KB30_post" if os.path.isdir(os.path.join(HERE, "frames_KB30_post")) else "frames_KB30", "%04d.png")
     if HOLD:
         cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
