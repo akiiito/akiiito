@@ -53,10 +53,9 @@ shot("s_shin_dizzy", ("cu", "shin", (2.3, 1.4), 1.05, -0.1, 0.05, 36, -0.1), lig
 shot("s_rei_stop", ("cu", "rei", (1.9, 2.0), 1.0, 0.1, 0.0, 36, -0.15), rei=rei("coldtalk", "stop", look=(1.9, 2.0)))
 shot("s_rei_whisper", ("cu", "rei", YAMA0, 0.75, 0.1, 0.0, 44, -0.05), light="dim", rei=rei("blink"))
 # ---------------------------------------------------------------- ROUND 3
-shot("s_yama_kap", ("xyz", (1.75, 2.15, 1.5), (2.2, 1.6, 1.15), 30), light="dim", yama=yama("smugtalk", "point", p=YAMA_T, look=KAP_W), kap=kap("shock", look=YAMA_T))
+shot("s_yama_kap", ("cu", "yama", (2.4, 1.0), 1.0, 0.15, 0.0, 36, 0.0), light="dim", yama=yama("smugtalk", "point", p=YAMA_T, look=(2.4, 1.0)))
 shot("s_kap_sad", ("cu", "kap", (2.0, 0.6), 0.8, 0.05, 0.05, 36, 0.1), light="dim", kap=kap("sad", look=(2.0, 0.6)))
-shot("s_kap_bow", ("xyz", (1.7, 1.3, 1.3), (2.35, 1.55, 0.95), 30), light="dim", props={"waterfx": "kap:plate", "puddle": (2.35, 1.2, 0.003)}, kap=kap("cry", look=YAMA_T, bow=40),
-     yama=yama("smug", "cup", p=YAMA_T, look=KAP_W))
+shot("s_kap_bow", ("xyz", (1.0, 0.9, 1.5), (2.3, 1.55, 1.0), 32), light="dim", props={"waterfx": "kap:plate", "puddle": (2.35, 1.2, 0.003)}, kap=kap("cry", look=YAMA_T, bow=40))
 shot("s_kap_cry", ("cu", "kap", (2.0, 0.6), 0.8, -0.05, 0.05, 36, 0.1), light="dim", props={"note": "kap:hold"}, kap=kap("crytalk", "hold", look=(2.0, 0.6), dry=True))
 shot("s_yama_gloat", ("cu", "yama", (1.6, 1.0), 0.9, 0.2, 0.05, 36, -0.02), light="curse", yama=yama("smugtalk", "cup", p=YAMA_T, look=(1.6, 1.0)))
 shot("s_shin_sad", ("cu", "shin", YAMA0, 0.95, 0.1, 0.0, 38, 0.0), light="dim", shin=shin("sad"))
