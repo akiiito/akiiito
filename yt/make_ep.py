@@ -748,6 +748,7 @@ def build_audio(tl, plan, ui_all):
            "rain": lambda: R.lp(R.hp(R.noise(4.0), 600), 7000) * np.minimum(1, np.minimum(R.tt(4.0) / 0.6, (4.0 - R.tt(4.0)) / 1.2)) * 0.45,
            "geta": lambda: mx(R.bp(R.noise(0.12), 900, 3000) * R.dec(0.12, 0.025), tone(620, 0.12, 0.04) * 0.5, tone(930, 0.1, 0.03) * 0.3),
            "splash": lambda: mx(R.bp(R.noise(0.6), 500, 6000) * R.dec(0.6, 0.18) * 0.9, R.lp(R.kick(140, 60, 0.2, 0.05), 900) * 0.4),
+           "echo": lambda: mx(*[np.concatenate([np.zeros(int(SR * 0.28 * k)), R.bp(R.noise(0.35), 600, 3000) * np.sin(np.pi * R.tt(0.35) / 0.35) * (0.5 * 0.55 ** k)]) for k in range(4)]),
            "shoki": lambda: R.bp(R.noise(0.9), 1200, 7000) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 3.3 * R.tt(0.9)))) * np.sin(np.pi * R.tt(0.9) / 0.9) * 0.6,
            "suzu": lambda: mx(tone(2637, 0.9, 0.25) * 0.35, tone(3951, 0.7, 0.18) * 0.25, tone(5274, 0.5, 0.1) * 0.15),
            "scratch": lambda: R.bp(R.noise(0.8), 1500, 6000) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 9 * R.tt(0.8)))) * np.exp(-R.tt(0.8) / 0.5) * 0.7,
