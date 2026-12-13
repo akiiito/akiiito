@@ -26,8 +26,8 @@ Dialogue: 11,0:00:00.00,0:00:01.95,count,,0,0,0,,{\an5\pos(360,200)\fs56\c&HC8C8
 Dialogue: 14,0:00:01.95,0:00:07.30,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H28&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)}m 30 60 l 690 60 l 690 340 l 30 340{\p0}
 Dialogue: 15,0:00:01.95,0:00:07.30,count,,0,0,0,,{\an5\pos(360,108)\fs34\c&H30E0FF&\3c&H000000&\bord3\fscx135\fscy135\t(0,140,\fscx100\fscy100)}前回の「次の客は、だれ？」の答え
 Dialogue: 15,0:00:02.25,0:00:07.30,count,,0,0,0,,{\an5\pos(360,175)\fs64\c&HC8C8FF&\3c&H200070&\bord6\fscx135\fscy135\t(0,140,\fscx100\fscy100)}吸血鬼
-Dialogue: 15,0:00:02.65,0:00:07.30,count,,0,0,0,,{\an5\pos(360,238)\fs30\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}当てた人：su-mamaandyuzu
-Dialogue: 15,0:00:02.65,0:00:07.30,count,,0,0,0,,{\an5\pos(360,280)\fs30\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}Daisuke・ヒカル
+Dialogue: 15,0:00:02.65,0:00:07.30,count,,0,0,0,,{\an5\pos(360,238)\fs30\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}当てた人：kkeeiikkoo840296
+Dialogue: 15,0:00:02.65,0:00:07.30,count,,0,0,0,,{\an5\pos(360,280)\fs30\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}su-mamaandyuzu・Daisuke・ヒカル
 Dialogue: 15,0:00:02.95,0:00:07.30,count,,0,0,0,,{\an5\pos(360,318)\fs24\c&HC0C0C0&\3c&H000000&\bord2\fad(150,0)}おめでとうございます
 Dialogue: 15,0:00:05.90,0:00:08.40,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H20E0FF&\1a&H00&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}m 74 1172 l 646 1172 l 646 1228 l 74 1228{\p0}
 Dialogue: 16,0:00:05.90,0:00:08.40,count,,0,0,0,,{\an5\pos(360,1200)\fs28\c&H101010&\3c&H000000&\bord0\fscx135\fscy135\t(0,140,\fscx100\fscy100)\fad(60,120)}※吸血鬼＝血を吸う夜の怪物。鏡に映らない
