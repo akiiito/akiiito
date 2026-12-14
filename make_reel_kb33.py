@@ -112,7 +112,7 @@ def build_ui(path):
             S(t, u, para(x0 - 4, y0 - 4, x1 + 4, y1 + 4), "&H101010&", "&H20&", 11)
             if hk > 0: S(t, u, para(x0, y0, x0 + (x1 - x0) * hk / 100, y1), ("&H3030F0&" if int(t * 6) % 2 else "&H2020C0&") if low else col, "&H00&", 12)
             t = u
-    # ---- 冒頭：0秒目から見出し（説明から入らない）→ 前回の答え（第31話の予告の回収）
+    # ---- 冒頭：0秒目から見出し（説明から入らない）→ 前回の答え（第32話の予告の回収）
     A0 = 1.6
     S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
     T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
@@ -188,7 +188,8 @@ def build_ui(path):
     for st_, en, text, _, _, who in R.LINES:
         nxt = min([s2 for s2 in starts if s2 > st_] + [END])
         y_ = 1130 if st_ >= TAG - 0.01 else 1060   # 決め台詞：C2 の文字（その上）と重ねない
-        if HIT1 - 0.4 <= st_ < KO + 0.3 or CHOICE <= st_ < GOYOU + 0.7: y_ = 760                        # 本能のカード（下）と重ねない
+        if HIT1 - 0.4 <= st_ < KO + 0.3 or CHOICE <= st_ < GOYOU - 0.01: y_ = 760                        # 本能のカード（下）と重ねない
+        if GOYOU - 0.01 <= st_ < GOYOU + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。本能のカードが出る前に消す
         if HOLD and who == "rei" and HOLD_AT <= st_ < HOLD_AT + 1.6: text = "（レイ）" + text   # シンが映っている中のレイの声（字幕だけに名前）
         E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 9)
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, NEXT, 16, r"\fad(200,0)", 2)
