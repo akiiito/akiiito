@@ -335,7 +335,7 @@ def render_mp4():
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
     ass = os.path.join(HERE, "kb34_ui.ass"); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
-    mp4 = os.path.join(HERE, "kb_ep33.mp4")
+    mp4 = os.path.join(HERE, "kb_ep34.mp4")
     src = os.path.join(HERE, "frames_KB34_post" if os.path.isdir(os.path.join(HERE, "frames_KB34_post")) else "frames_KB34", "%04d.png")
     if HOLD:
         cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
