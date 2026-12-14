@@ -28,7 +28,7 @@ NONE_WIN = WINNERS in ("なし", "")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("KB33_WINNERS が未設定：第32話の予告を当てた人をユーザーに聞いて入れる（いなければ「なし」）")
 # 絵を止める所（描いた絵の時刻, 秒数）：当てた人がいれば、猫又の「ねこ缶、12こ」とレイの「…袋は、ご利用ですか」のあいだで 1.6秒止めて、レイの声で一言返す
-HOLDS = [(2.18, 1.6)] if (WINNERS and not NONE_WIN) else []
+HOLDS = [(2.05, 1.6)] if (WINNERS and not NONE_WIN) else []
 def sh(t): return t + sum(h for a, h in HOLDS if t >= a)
 for _k in [k for k in dir(TM) if k.isupper()]:
     globals()[_k] = sh(getattr(TM, _k))
@@ -79,6 +79,35 @@ _last = RECEIPT + 0.35 + 0.12 * (len(RECEIPT_ROWS) - 1)
 assert abs(RECEIPT_SHOW[0] - ((TAG - 0.15) - RECEIPT)) < 0.02 and abs(RECEIPT_SHOW[1] - ((TAG - 0.15) - _last)) < 0.02, "RECEIPT_SHOW を実際の時刻に合わせる"
 assert RECEIPT_SHOW[0] >= 3.5 and RECEIPT_SHOW[1] >= 2.5
 
+OVER = []   # (png, x, y, t0, t1)：ASS の座標（720x1280）で中心を指定
+def has_emoji(s): return any(ord(c) > 0xFFFF or 0x2600 <= ord(c) <= 0x27BF for c in s)
+def name_png(text, fs):
+    """白文字・黒ふちの1行を、色の絵文字つきで画像にする（1080x1920 用に 1.5倍）"""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    px, bd = int(fs * 1.5), 6
+    fj = ImageFont.truetype("/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf", px)
+    fsym = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", int(px * 0.8))
+    fe = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109)
+    H_ = int(px * 1.5); parts = []
+    for ch in text:
+        if ord(ch) > 0xFFFF:
+            im = Image.new("RGBA", (160, 160)); ImageDraw.Draw(im).text((10, 10), ch, font=fe, embedded_color=True)
+            im = im.crop(im.getbbox()); h = int(px * 0.9); im = im.resize((max(1, int(im.width * h / im.height)), h), Image.LANCZOS)
+            ring = Image.new("RGBA", (im.width + 8, im.height + 8)); a = Image.new("L", ring.size); a.paste(im.getchannel("A"), (4, 4))
+            ring.paste((255, 255, 255, 255), (0, 0), a.filter(ImageFilter.MaxFilter(7))); ring.alpha_composite(im, (4, 4))   # 黒いハートが暗いカードに消えないよう白いふち
+            parts.append(("img", ring, ring.width + 4))
+        else:
+            f = fsym if 0x2600 <= ord(ch) <= 0x27BF else fj
+            parts.append(("txt", (ch, f), int(f.getlength(ch))))
+    W_ = sum(w for _, _, w in parts) + 2 * bd + 8
+    out = Image.new("RGBA", (W_, H_)); d = ImageDraw.Draw(out); x = bd + 4
+    for kind, v, w in parts:
+        if kind == "img": out.alpha_composite(v, (x, (H_ - v.height) // 2))
+        else:
+            ch, f = v; d.text((x, H_ // 2), ch, font=f, fill=(255, 255, 255, 255), stroke_width=bd, stroke_fill=(0, 0, 0, 255), anchor="lm")
+        x += w
+    path = os.path.join(HERE, "kb33_name.png"); out.save(path); return path
+
 def build_ui(path):
     ev = []
     def E(t0, t1, style, text, layer=5):
@@ -126,7 +155,10 @@ def build_ui(path):
         T(360, 300, 24, "&HC0C0C0&", "次の公開までに当てた人は、動画で紹介します", A0 + 0.7, A1, 15, r"\fad(150,0)", 2)
     else:
         names = [w for w in WINNERS.split("／") if w]
-        if len(names) == 1:
+        if len(names) == 1 and has_emoji(WINNERS):   # 絵文字入りの名前（ユーザー指示：絵文字も入れる）→ 画像にして重ねる（ASS は色の絵文字を描けない）
+            OVER.append((name_png("当てた人：" + WINNERS, 32 if len(WINNERS) > 16 else 38), 360, 250, A0 + 0.7, A1))
+            T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+        elif len(names) == 1:
             T(360, 250, 32 if len(WINNERS) > 16 else 38, "&HFFFFFF&", "当てた人：" + WINNERS, A0 + 0.7, A1, 15, pop, 4)
             T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
         else:   # 何人もいるとき：2行に分ける
@@ -190,7 +222,7 @@ def build_ui(path):
         y_ = 1130 if st_ >= TAG - 0.01 else 1060   # 決め台詞：C2 の文字（その上）と重ねない
         if HIT1 - 0.4 <= st_ < KO + 0.3 or CHOICE <= st_ < GOYOU - 0.01: y_ = 760                        # 本能のカード（下）と重ねない
         if GOYOU - 0.01 <= st_ < GOYOU + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。本能のカードが出る前に消す
-        if HOLD and who == "rei" and HOLD_AT <= st_ < HOLD_AT + 1.6: text = "（レイ）" + text   # シンが映っている中のレイの声（字幕だけに名前）
+        # 止めた絵はレイのアップなので、字幕に名前はつけない
         E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 9)
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, NEXT, 16, r"\fad(200,0)", 2)
     head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
@@ -310,8 +342,12 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb33_ui.ass[v]"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav,
+    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb33_ui.ass" + ("[u0]" if OVER else "[v]")
+    ins = []
+    for k, (png, x, y, t0, t1) in enumerate(OVER):
+        ins += ["-loop", "1", "-i", png]
+        fc += ";[u%d][%d:v]overlay=x=%d-overlay_w/2:y=%d-overlay_h/2:enable='between(t,%.3f,%.3f)'%s" % (k, k + 2, x * 1.5, y * 1.5, t0, t1, "[u%d]" % (k + 1) if k + 1 < len(OVER) else "[v]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav] + ins + [
                     "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "slow", "-maxrate", "16M", "-bufsize", "32M",
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=192000,alimiter=limit=0.68:level=false,aresample=48000",
