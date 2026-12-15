@@ -19,6 +19,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 14,0:00:02.30,0:00:06.25,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H00&\bord0\shad0}m 30 60 l 690 60 l 690 340 l 30 340{\p0}
 Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,108)\fs34\c&H30E0FF&\3c&H000000&\bord3}前回の「次の客は、だれ？」の答え
 Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,175)\fs64\c&H90C0E0&\3c&H203050&\bord6}狼男
-Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,238)\fs30\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}当てた人：コマッピー
-Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,280)\fs30\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}emu._.0503・kkeeiikkoo840296
+Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,238)\fs28\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}当てた人：コマッピー・emu._.0503
+Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,280)\fs28\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}kkeeiikkoo840296・su-mamaandyuzu
 Dialogue: 15,0:00:02.60,0:00:06.25,count,,0,0,0,,{\an5\pos(360,318)\fs24\c&HC0C0C0&\3c&H000000&\bord2\fad(150,0)}おめでとうございます

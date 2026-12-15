@@ -1,6 +1,7 @@
 """
 patch_kb35_winners.py ― 第35話の「当てた人」に、あとから分かった人を足す（描画し直さずに、完成動画の答えのカードだけ描き直す）
   2026-12-15 ユーザー確認：YouTube の第34話に kkeeiikkoo840296「わかったぞ！ 狼男！」→ 3人目。
+  2026-12-16 ユーザー確認：YouTube の第34話に su-mamaandyuzu「狼男かな？」→ 4人目（2人ずつ2行）。
   コンテナが新しくなってフレーム・Blender・声のエンジンが無いので、kb_ep35.mp4 の上に、不透明のカード（同じ位置・同じ文字）を重ねる。
   重ねるのは名前が出る 2.3秒から、カードが消える 6.25秒まで（make_reel_kb35.py の A0+0.7〜A1。止め1.6秒こみの時刻）。音はそのまま。
 """
@@ -13,7 +14,7 @@ class R:   # make_reel から字幕の頭と時刻の書き方だけ借りる（
     def ts(s):
         cs = int(round(s * 100)); return "%d:%02d:%02d.%02d" % (cs // 360000, cs // 6000 % 60, cs // 100 % 60, cs % 100)
 HERE = os.path.dirname(os.path.abspath(__file__))
-NAMES = ["コマッピー", "emu._.0503", "kkeeiikkoo840296"]
+NAMES = ["コマッピー", "emu._.0503", "kkeeiikkoo840296", "su-mamaandyuzu"]
 T0, T1 = 2.3, 6.25
 STY = "Style: count,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1\nStyle: shape,{f},20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1\n"
 ev = []
@@ -24,9 +25,8 @@ pop = r"\fscx135\fscy135\t(0,140,\fscx100\fscy100)"
 E(T0, T1, "shape", r"{\an7\pos(0,0)\p1\1c&H000000&\1a&H00&\bord0\shad0}m 30 60 l 690 60 l 690 340 l 30 340{\p0}", 14)
 T(360, 108, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", T0, "", 3)
 T(360, 175, 64, "&H90C0E0&", "狼男", T0, "", 6, "&H203050&")
-T(360, 238, 30, "&HFFFFFF&", "当てた人：" + NAMES[0], T0, pop, 4)
-rest = "・".join(NAMES[1:])
-T(360, 280, 30 if len(rest) <= 30 else 24, "&HFFFFFF&", rest, T0, pop, 4)
+T(360, 238, 28, "&HFFFFFF&", "当てた人：" + "・".join(NAMES[:2]), T0, pop, 4)
+T(360, 280, 28, "&HFFFFFF&", "・".join(NAMES[2:]), T0, pop, 4)
 T(360, 318, 24, "&HC0C0C0&", "おめでとうございます", T0 + 0.3, r"\fad(150,0)", 2)
 head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
 open(os.path.join(HERE, "kb35_patch.ass"), "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
