@@ -116,3 +116,52 @@ for e in ("base", "talk", "angry", "angrytalk", "smug", "smugtalk", "shock", "sh
 for e in ("base", "talk", "smile", "smiletalk", "sad", "cry", "crytalk", "shock", "blink", "brave", "bravetalk"):
     save(*teru(e), "face_teru_%s.png" % e)
 print("ok")
+
+# ================================================================ 2026-12-15 作り直し：雨女（あめおんな）の顔
+#   ショート第28話（からかさお化け・傘袋）と被るので、悪役を唐傘から雨女に変えた（yt/shorts_overlap.md）
+#   青みがかった灰色の目・半分とじたまぶた・目の下のくま・青白いくちびる・おでこにはりついた、ぬれた前髪
+AINK = (30, 30, 45, 255); IRIS = (90, 120, 160, 255); IRIS2 = (150, 180, 210, 255); LIP = (150, 120, 160, 255)
+def ame(expr):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im); dg = ImageDraw.Draw(g)
+    eyes, mouth = {"base": ("half", "flat"), "talk": ("half", "open"), "angry": ("angry", "flat"), "angrytalk": ("angry", "shout"),
+                   "smug": ("lazy", "smirk"), "smugtalk": ("lazy", "open"), "shock": ("wide", "o"), "shocktalk": ("wide", "open"),
+                   "cry": ("cry", "wavy"), "crytalk": ("cry", "open"), "blink": ("shut", "flat"), "soft": ("soft", "smile"),
+                   "softtalk": ("soft", "open")}[expr]
+    for s in (-1, 1):
+        cx, cy = 512 + s * 165, 390
+        if eyes in ("half", "angry", "lazy", "wide", "cry", "soft"):
+            top = {"half": cy - 30, "angry": cy - 20, "lazy": cy - 10, "wide": cy - 85, "cry": cy - 40, "soft": cy - 35}[eyes]
+            d.ellipse((cx - 80, cy - 95, cx + 80, cy + 95), fill=(255, 255, 255, 255))
+            d.ellipse((cx - 62, cy - 80, cx + 62, cy + 85), fill=IRIS); d.ellipse((cx - 40, cy - 30, cx + 40, cy + 75), fill=IRIS2)
+            d.ellipse((cx - 28, cy - 30, cx + 28, cy + 30), fill=AINK)
+            d.ellipse((cx - 45, cy - 60, cx - 15, cy - 25), fill=(255, 255, 255, 230))
+            if eyes != "wide":                                                         # 半分とじたまぶた（肌の色で上をかくす）
+                d.rectangle((cx - 100, cy - 140, cx + 100, top), fill=(0, 0, 0, 0))
+                im2 = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(im2).rectangle((cx - 100, cy - 140, cx + 100, top), fill=(255, 255, 255, 255))
+                im.paste((0, 0, 0, 0), mask=im2.split()[3])
+            d.line((cx - 92, top + (8 if eyes != "angry" else -10 * s * -1), cx + 92, top - (0 if eyes != "angry" else 22 * s)), fill=AINK, width=16)   # まぶたの線
+            if eyes == "angry": d.line((cx + 95 * s, cy - 125, cx - 70 * s, cy - 72), fill=AINK, width=14)        # 外が高く、内が低い（怒り）
+            elif eyes == "cry": d.line((cx + 80 * s, cy - 80, cx - 60 * s, cy - 115), fill=AINK, width=12)       # 外が低く、内が高い（悲しみ）
+            else: d.arc((cx - 90, cy - 170, cx + 90, cy - 90), 200, 340, fill=AINK, width=10)
+        elif eyes == "shut": d.arc((cx - 70, cy - 30, cx + 70, cy + 40), 20, 160, fill=AINK, width=12)
+        d.arc((cx - 60, cy + 85, cx + 60, cy + 125), 200, 340, fill=(120, 120, 160, 255), width=6)      # 目の下のくま
+        if eyes == "cry":
+            dg.polygon([(cx - 14, cy + 90), (cx + 14, cy + 90), (cx + 24, H), (cx - 24, H)], fill=(140, 200, 255, 210))
+    my = 600
+    if mouth == "flat": d.line((482, my, 542, my + 4), fill=LIP, width=9)
+    elif mouth == "smirk": d.arc((470, my - 30, 560, my + 20), 20, 120, fill=LIP, width=9)
+    elif mouth == "smile": d.arc((470, my - 30, 554, my + 20), 20, 160, fill=LIP, width=9)
+    elif mouth == "open": d.ellipse((478, my - 18, 546, my + 40), fill=(110, 60, 90, 255), outline=AINK, width=6)
+    elif mouth == "o": d.ellipse((492, my - 10, 532, my + 34), fill=(110, 60, 90, 255), outline=AINK, width=6)
+    elif mouth == "shout": d.polygon([(450, my - 24), (574, my - 24), (550, my + 64), (474, my + 64)], fill=(110, 60, 90, 255), outline=AINK)
+    elif mouth == "wavy": d.line([(462, my + 10), (487, my), (512, my + 10), (537, my), (562, my + 10)], fill=LIP, width=8)
+    for x0, w in ((300, 40), (380, 30), (600, 34), (690, 42)):                       # ぬれた前髪（おでこにはりつく）
+        d.polygon([(x0, 0), (x0 + w, 0), (x0 + w * 0.7, 210), (x0 + w * 0.4, 260), (x0 + w * 0.2, 200)], fill=(18, 18, 28, 255))
+    if expr in ("angry", "angrytalk"): dg.ellipse((250, 140, 774, 560), fill=(80, 120, 255, 55))
+    if expr in ("shock", "shocktalk", "cry", "crytalk"):
+        for k in range(3): dg.line((250 + k * 30, 150, 250 + k * 30, 270), fill=(90, 110, 200, 150), width=10)
+    return im, g
+for e in ("base", "talk", "angry", "angrytalk", "smug", "smugtalk", "shock", "shocktalk", "cry", "crytalk", "blink", "soft", "softtalk"):
+    save(*ame(e), "face_ame_%s.png" % e)
+print("ame ok")

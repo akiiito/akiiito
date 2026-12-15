@@ -116,25 +116,23 @@ for pn, arms in KIT_POSES.items():
     o = sph(nm + "_tail", 0.12, EARK, (0.9, 1.0, 2.6)); o.parent = tail; o.location = (0, -0.18, 0.22); o.rotation_euler = (math.radians(-35), 0, 0)
     o = sph(nm + "_tailtip", 0.07, TAILW, (1.0, 1.0, 1.4)); o.parent = tail; o.location = (0, -0.34, 0.5)
     KIT[pn] = r_
-# ---- 子だぬき：小さい・丸い耳・頭に葉っぱ・しましまのしっぽ（化けるのが下手で、出たまま）
-TC = {"blazer": (0.98, 0.78, 0.25), "pants": (0.35, 0.3, 0.45), "shirt": (0.98, 0.98, 0.98), "skin": (1.0, 0.9, 0.82)}
-TAN_POSES = {"idle": None,
+# ---- 一つ目小僧（ひとつめこぞう）：2026-12-15 作り直し。子だぬきはショート第32話（化け狸）と被るので変えた（yt/shorts_overlap.md）
+#      小さい・つるつるの頭・紺の着物・顔のまん中に大きな目がひとつ（顔の絵）
+KC = {"blazer": (0.24, 0.32, 0.6), "pants": (0.2, 0.26, 0.48), "shirt": (0.98, 0.97, 0.92), "skin": (1.0, 0.88, 0.78)}
+KOZO_POSES = {"idle": None,
              "hold": {"R": ((-0.16, 0.2, 1.1), (-0.04, 0.3, 1.2)), "L": ((0.16, 0.2, 1.1), (0.04, 0.3, 1.2))},             # 小銭を両手で
-             "cry": {"R": ((-0.2, 0.2, 1.3), (-0.07, 0.17, 1.55)), "L": ((0.2, 0.2, 1.3), (0.07, 0.17, 1.55))},              # 目をこする
-             "give": {"R": ((-0.2, 0.26, 1.25), (-0.12, 0.5, 1.35))},                                                    # 葉っぱを差し出す
+             "cry": {"R": ((-0.2, 0.2, 1.3), (-0.07, 0.17, 1.55)), "L": ((0.2, 0.2, 1.3), (0.07, 0.17, 1.55))},              # 目をこする・目をかくす
+             "give": {"R": ((-0.2, 0.26, 1.25), (-0.12, 0.5, 1.35))},                                                    # 折りづるを差し出す
              "happy": {"R": ((-0.3, 0.08, 1.42), (-0.38, 0.12, 1.72)), "L": ((0.3, 0.08, 1.42), (0.38, 0.12, 1.72))}}
-TAN = {}
-BROWN = mat("tan_brown", (0.55, 0.38, 0.22)); DARKB = mat("tan_dark", (0.25, 0.17, 0.1)); LEAFM = mat("leaf_m", (0.3, 0.7, 0.25))
-for pn, arms in TAN_POSES.items():
-    nm = "tan_" + pn
-    r_ = T.boy(nm, (0, 0, 0), hair=(0.45, 0.3, 0.18), face="yota", arms=arms)[0]; recolor(r_, TC, hair_gloss=False)
-    for sd in (-1, 1):
-        o = sph(nm + "_ear", 0.05, BROWN, (1.0, 0.6, 1.0)); o.parent = r_; o.location = (0.11 * sd, -0.02, 1.7)
-    o = sph(nm + "_leaf", 0.07, LEAFM, (0.6, 1.2, 0.15)); o.parent = r_; o.location = (0, 0.02, 1.73); o.rotation_euler = (0.2, 0.3, 0.5)
-    tail = empty(nm + "_tailroot"); tail.parent = r_; tail.location = (0, -0.15, 0.85)
-    for k in range(4):
-        o = sph(nm + "_tail", 0.085 - k * 0.006, BROWN if k % 2 == 0 else DARKB, (1, 1, 0.8)); o.parent = tail; o.location = (0, -0.06 - 0.07 * k, -0.05 + 0.08 * k)
-    TAN[pn] = r_
+KOZO = {}
+SASH = mat("kozo_obi", (0.85, 0.75, 0.35))
+for pn, arms in KOZO_POSES.items():
+    nm = "kozo_" + pn
+    r_ = T.boy(nm, (0, 0, 0), hair=(1.0, 0.88, 0.78), face="yota", arms=arms)[0]; recolor(r_, KC, hair_gloss=False)
+    for o in list(r_.children):
+        if o.name.startswith((nm + "_hair", nm + "_tuft", nm + "_bang")): o.hide_render = True; o.name = "hidden_" + o.name   # つるつるの頭
+    o = cyl(nm + "_obi", 0.16, 0.06, SASH, 24); o.parent = r_; o.location = (0, 0.0, 1.0); o.scale = (1.0, 0.75, 1.0)
+    KOZO[pn] = r_
 # ---- 小物：いなり寿司・レシート・お札・木の葉のお札・カルトン（お金を置く皿）・10円玉・偽札チェックの光のペン・葉っぱ
 def inari(name):
     e = empty(name)
@@ -144,7 +142,7 @@ INARI = inari("prop_inari")
 RECEIPT = ST.bx("prop_receipt", (0, 0, 0), (0.07, 0.16, 0.002), mat("receipt_m", (0.98, 0.98, 0.97)), 0.0005)
 BILL = ST.bx("prop_bill", (0, 0, 0), (0.16, 0.076, 0.002), mat("bill_m", (0.86, 0.8, 0.62)), 0.0005)
 o = ST.bx("prop_bill_mark", (0, 0, 0), (0.05, 0.05, 0.0025), mat("bill_mark", (0.7, 0.55, 0.35))); o.parent = BILL; o.location = (0.04, 0, 0.0)
-LEAFBILL = sph("prop_leafbill", 0.06, LEAFM, (0.75, 1.6, 0.06)); bpy.ops.object.transform_apply(scale=True)   # 形を焼きこむ（置く時に scale が消えるため）
+COIN100 = cyl("prop_coin100", 0.0113, 0.0017, mat("c100_m", (0.85, 0.86, 0.88), gloss=0.8), 24)   # 100円玉（化け狐が子どもに「両替」してわたす。2026-12-15）
 TRAY = ST.bx("prop_tray", (0, 0, 0), (0.24, 0.16, 0.015), mat("tray_m", (0.2, 0.35, 0.7), gloss=0.3), 0.005)
 COINS = []
 for k in range(12):
@@ -152,7 +150,13 @@ for k in range(12):
 UVPEN = empty("prop_uvpen")
 o = cyl("prop_uv_body", 0.012, 0.14, mat("uv_body", (0.25, 0.2, 0.35), gloss=0.5), 12); o.parent = UVPEN; o.location = (0, 0, 0.07)
 o = cyl("prop_uv_tip", 0.013, 0.02, ST.emat("uv_tip", (0.6, 0.3, 1.0), 6.0), 12); o.parent = UVPEN; o.location = (0, 0, 0.15)
-SMALLLEAF = sph("prop_smallleaf", 0.035, LEAFM, (0.6, 1.3, 0.1)); bpy.ops.object.transform_apply(scale=True)
+CRANE = empty("prop_crane")                                               # ありがとうの折りづる（赤い折り紙。2026-12-15：葉っぱから変えた）
+CRM = mat("crane_m", (0.88, 0.2, 0.25))
+o = ST.bx("prop_crane_body", (0, 0, 0), (0.035, 0.05, 0.025), CRM, 0.002); o.parent = CRANE; o.rotation_euler = (0, 0, math.radians(45))
+for sd in (-1, 1):
+    o = ST.bx("prop_crane_wing", (0, 0, 0), (0.06, 0.03, 0.003), CRM, 0.001); o.parent = CRANE; o.location = (0.035 * sd, 0, 0.012); o.rotation_euler = (0, math.radians(-25 * sd), 0)
+o = ST.bx("prop_crane_neck", (0, 0, 0), (0.008, 0.045, 0.008), CRM, 0.001); o.parent = CRANE; o.location = (0, 0.045, 0.02); o.rotation_euler = (math.radians(35), 0, 0)
+o = ST.bx("prop_crane_tail", (0, 0, 0), (0.008, 0.045, 0.008), CRM, 0.001); o.parent = CRANE; o.location = (0, -0.045, 0.02); o.rotation_euler = (math.radians(-35), 0, 0)
 FAN = empty("prop_fan")                                                   # 扇子（化け狐が口をかくす）
 for k in range(7):
     o = ST.bx("prop_fan_rib", (0, 0, 0), (0.025, 0.002, 0.16), mat("fan_m", (0.95, 0.88, 0.75) if k % 2 else (0.75, 0.2, 0.3)), 0.001); o.parent = FAN
@@ -167,13 +171,15 @@ bpy.ops.mesh.primitive_uv_sphere_add(radius=0.09, segments=24, ring_count=12); o
 o.scale = (1, 1, 0.7); o.data.materials.append(mat("dome_m", (0.08, 0.08, 0.1), gloss=0.9)); o.parent = DOME; bpy.ops.object.shade_smooth()
 o = cyl("cam_dome_base", 0.11, 0.02, mat("dome_b", (0.92, 0.92, 0.92)), 24); o.parent = DOME; o.location = (0, 0, 0.06)
 DOME.location = (0.9, 2.2, ST.ZC - 0.07)
-# ---- 次回予告：1本足の唐傘（シルエット）
+# ---- 次回予告：長いぬれた髪の、着物の女の人。頭の上に小さな雨雲（雨女のシルエット。2026-12-15：唐傘から変えた）
 TALL = empty("tall")
-bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.6, radius2=0.02, depth=0.7); o = bpy.context.object; o.name = "tall_umb"; o.parent = TALL; o.location = (0, 0, 1.55)
-o = cyl("tall_leg", 0.03, 1.2, mat("sil_black", (0.02, 0.02, 0.03)), 8); o.parent = TALL; o.location = (0, 0, 0.6)
-o = sph("tall_eye", 0.08, mat("sil_eye", (0.9, 0.2, 0.2)), (1, 0.4, 1)); o.parent = TALL; o.location = (0, 0.36, 1.45)
+bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.3, radius2=0.15, depth=1.3); o = bpy.context.object; o.name = "tall_body"; o.parent = TALL; o.location = (0, 0, 0.65)
+o = sph("tall_head", 0.12, mat("sil_black", (0.02, 0.02, 0.03)), (1, 1, 1.1)); o.parent = TALL; o.location = (0, 0, 1.45)
+o = sph("tall_hair", 0.13, mat("sil_black", (0.02, 0.02, 0.03)), (1.15, 0.6, 2.4)); o.parent = TALL; o.location = (0, -0.05, 1.18)
+for k, (x, r) in enumerate(((-0.12, 0.11), (0.03, 0.14), (0.16, 0.1))):
+    o = sph("tall_eye", r, mat("sil_cloud", (0.35, 0.38, 0.48)), (1.2, 1.0, 0.75)); o.parent = TALL; o.location = (x, 0, 1.95)
 for o in objs(TALL):
-    if o.name == "tall_eye": continue
+    if o.name.startswith("tall_eye"): continue
     if o.type == "MESH":
         o.data.materials.clear(); o.data.materials.append(mat("sil_black", (0.02, 0.02, 0.03)))
 PROPS = [o for o in bpy.data.objects if o.name.startswith("prop_")]
@@ -202,9 +208,9 @@ def blob(name, r):
     bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.object; o.name = name; o.scale = (r, r, 1)
     m, _ = T.decal_mat(name + "_m", A("kb6_blob.png")); AN.set_spec(m, flat=True); o.data.materials.append(m); o.visible_shadow = False
     AN.NO_LINE.add(name); AN.DYN_SCALE.add(name); return o
-BLOBS = {k: blob("blob_" + k, 0.45 if k != "tan" else 0.3) for k in ("rei", "shin", "kit", "tan")}
+BLOBS = {k: blob("blob_" + k, 0.45 if k != "kozo" else 0.3) for k in ("rei", "shin", "kit", "kozo")}
 for o in bpy.data.objects:
-    if o.type == "MESH" and o.name.startswith(("rei_", "shin_", "kit_", "tan_", "tall")): o.visible_shadow = False
+    if o.type == "MESH" and o.name.startswith(("rei_", "shin_", "kit_", "kozo_", "tall")): o.visible_shadow = False
 for o in bpy.data.objects:
     if o.type == "MESH" and o.name.startswith(("ceil", "wL", "wR", "wB", "sky", "hous", "tube", "fronttop", "sign", "outside", "pole", "fridgebody")): o.visible_shadow = False
 AN.DYN_SCALE.update({o.name for o in PROPS})
@@ -217,7 +223,7 @@ AN.bake_scale(LINE_OBJS)
 def lw(o):
     n = o.name
     if n.startswith(("rei_", "shin_", "kit_")): return 0.0045
-    if n.startswith("tan_"): return 0.006
+    if n.startswith("kozo_"): return 0.006
     if n.startswith("tall"): return 0.0
     if n.startswith("prop_"): return 0.003
     if n.startswith(("shelfitems", "bottles", "cigs", "gtag", "grail")): return 0.0025
@@ -230,7 +236,7 @@ def set_face(m, path):
 REI_FACE = {pn: bpy.data.materials["rei_%s_facemat" % pn] for pn in REI}
 SHIN_FACE = {pn: bpy.data.materials["shin_%s_facemat" % pn] for pn in SHIN}
 KIT_FACE = {pn: bpy.data.materials["kit_%s_facemat" % pn] for pn in KIT}
-TAN_FACE = {pn: bpy.data.materials["tan_%s_facemat" % pn] for pn in TAN}
+KOZO_FACE = {pn: bpy.data.materials["kozo_%s_facemat" % pn] for pn in KOZO}
 TUBE_EM = [n for n in bpy.data.materials["tube6"].node_tree.nodes if n.type == "EMISSION"]
 
 # ================================================================ カメラ
@@ -239,7 +245,7 @@ cam.data.sensor_fit = "HORIZONTAL"; cam.data.sensor_width = 36; cam.data.clip_st
 def aim(o, p, look):
     o.location = p; o.rotation_euler = (look - p).to_track_quat("-Z", "Y").to_euler()
 
-HEAD_Z = {"rei": 1.44, "shin": 1.57, "kit": 1.44, "tan": 1.57, "tall": 1.44}   # モデルの中での頭の高さ
+HEAD_Z = {"rei": 1.44, "shin": 1.57, "kit": 1.44, "kozo": 1.57, "tall": 1.44}   # モデルの中での頭の高さ
 def vec2(p): return V((p[0], p[1], 0))
 def char_M(who, c):
     p = vec2(c["p"]); lk = c.get("look", (p.x, p.y - 1))
@@ -278,12 +284,12 @@ def stage(sp):
             r_.matrix_world = char_M("kit", c); set_face(KIT_FACE[pn], AY("face_kitsune_%s.png" % c.get("face", "base")))
             for o in objs(bpy.data.objects["kit_%s_tailroot" % pn]):
                 if o.type == "MESH": o.hide_render = not c.get("tail", False)
-    c = STATE.get("tan")
-    for pn, r_ in TAN.items():
+    c = STATE.get("kozo")
+    for pn, r_ in KOZO.items():
         on = c is not None and c.get("pose", "idle") == pn; show(r_, on)
         if on:
             c.setdefault("scale", 0.74)
-            r_.matrix_world = char_M("tan", c); set_face(TAN_FACE[pn], AY("face_tanuki_%s.png" % c.get("face", "base")))
+            r_.matrix_world = char_M("kozo", c); set_face(KOZO_FACE[pn], AY("face_kozo_%s.png" % c.get("face", "base")))
     # 小物
     def place_prop(o, where, rot=0):
         if where is None: show(o, False); return
@@ -300,10 +306,10 @@ def stage(sp):
     place_prop(INARI, pr.get("inari"))
     place_prop(RECEIPT, pr.get("receipt"))
     place_prop(BILL, pr.get("bill"), -70 if isinstance(pr.get("bill"), str) else 0)
-    place_prop(LEAFBILL, pr.get("leafbill"), -70 if isinstance(pr.get("leafbill"), str) else 0)
+    place_prop(COIN100, pr.get("coin100"), -70 if isinstance(pr.get("coin100"), str) else 0)
     place_prop(TRAY, pr.get("tray"))
     place_prop(UVPEN, pr.get("uvpen"), -60)
-    place_prop(SMALLLEAF, pr.get("smallleaf"), -60)
+    place_prop(CRANE, pr.get("crane"), 0)
     place_prop(MANUAL, pr.get("manual"), -50)
     place_prop(FAN, pr.get("fan"), 70)
     cn = pr.get("coins")
@@ -358,7 +364,7 @@ def stage(sp):
 def meta(sp):
     out = {"chars": {}, "imp": 0.0, "focus": False, "speed": False}
     bpy.context.view_layer.update()
-    for who in ("rei", "shin", "kit", "tan", "tall"):
+    for who in ("rei", "shin", "kit", "kozo", "tall"):
         h = head_world(who)
         if h is None: continue
         v = world_to_camera_view(sc, cam, h)

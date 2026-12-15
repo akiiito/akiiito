@@ -90,3 +90,40 @@ for e in ("base", "talk", "smug", "smugtalk", "angry", "angrytalk", "shock", "sh
 for e in ("base", "talk", "blink", "smile", "smiletalk", "shock", "cry", "crytalk", "sad"):
     save(*tanuki(e), "face_tanuki_%s.png" % e)
 print("ok")
+
+# ================================================================ 2026-12-15 作り直し：一つ目小僧（ひとつめこぞう）の顔
+#   子だぬき・葉っぱのお金は、ショート第32話（化け狸「おつりです」）と被るので、子どもの客を一つ目小僧に変えた（yt/shorts_overlap.md）
+#   まん中に大きな目がひとつ・太いまゆ・小さな口・ほっぺの赤み（子ども）
+KINK = (35, 28, 30, 255); KIRIS = (120, 70, 40, 255)
+def kozo(expr):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im); dg = ImageDraw.Draw(g)
+    eye, mouth = {"base": ("open", "smile"), "talk": ("open", "open"), "smile": ("happy", "smile"), "smiletalk": ("happy", "open"),
+                  "shock": ("wide", "o"), "shocktalk": ("wide", "open"), "sad": ("sad", "wavy"), "sadtalk": ("sad", "open"),
+                  "cry": ("cry", "wavy"), "crytalk": ("cry", "open"), "blink": ("shut", "smile")}[expr]
+    cx, cy = 512, 370
+    if eye in ("open", "wide", "sad", "cry"):
+        r = 150 if eye == "wide" else 132
+        d.ellipse((cx - r, cy - r * 0.95, cx + r, cy + r * 0.95), fill=(255, 255, 255, 255), outline=KINK, width=10)
+        pr = 62 if eye != "wide" else 44
+        d.ellipse((cx - pr - 10, cy - pr, cx + pr - 10, cy + pr + 10), fill=KIRIS); d.ellipse((cx - pr * 0.55 - 10, cy - pr * 0.5, cx + pr * 0.55 - 10, cy + pr * 0.6), fill=KINK)
+        d.ellipse((cx - 50, cy - 45, cx - 18, cy - 13), fill=(255, 255, 255, 255)); d.ellipse((cx + 8, cy + 20, cx + 24, cy + 36), fill=(255, 255, 255, 255))
+        if eye == "sad" or eye == "cry": d.line((cx - 170, cy - 150, cx + 170, cy - 190), fill=KINK, width=20)
+        else: d.arc((cx - 170, cy - 250, cx + 170, cy - 120), 210, 330, fill=KINK, width=22)
+        if eye == "cry":
+            dg.polygon([(cx + 40, cy + 110), (cx + 70, cy + 110), (cx + 90, H), (cx + 20, H)], fill=(140, 200, 255, 210))
+            dg.polygon([(cx - 70, cy + 110), (cx - 40, cy + 110), (cx - 20, H), (cx - 90, H)], fill=(140, 200, 255, 210))
+    elif eye == "happy": d.arc((cx - 120, cy - 60, cx + 120, cy + 110), 200, 340, fill=KINK, width=18); d.arc((cx - 170, cy - 250, cx + 170, cy - 120), 210, 330, fill=KINK, width=22)
+    elif eye == "shut": d.line((cx - 110, cy + 10, cx + 110, cy + 10), fill=KINK, width=16)
+    for s in (-1, 1): dg.ellipse((cx + s * 230 - 60, cy + 140, cx + s * 230 + 60, cy + 190), fill=(255, 130, 130, 140))
+    my = 600
+    if mouth == "smile": d.arc((462, my - 40, 562, my + 30), 20, 160, fill=KINK, width=10)
+    elif mouth == "open": d.chord((462, my - 30, 562, my + 60), 0, 180, fill=(150, 50, 50, 255), outline=KINK, width=8)
+    elif mouth == "o": d.ellipse((490, my - 10, 534, my + 40), fill=(150, 50, 50, 255), outline=KINK, width=7)
+    elif mouth == "wavy": d.line([(462, my + 10), (487, my), (512, my + 10), (537, my), (562, my + 10)], fill=KINK, width=9)
+    if expr in ("shock", "shocktalk", "cry", "crytalk", "sad", "sadtalk"):
+        for k in range(3): dg.line((240 + k * 30, 140, 240 + k * 30, 260), fill=(90, 110, 200, 140), width=10)
+    return im, g
+for e in ("base", "talk", "smile", "smiletalk", "shock", "shocktalk", "sad", "sadtalk", "cry", "crytalk", "blink"):
+    save(*kozo(e), "face_kozo_%s.png" % e)
+print("kozo ok")

@@ -98,61 +98,55 @@ def clear_mat(name, col, alpha, m=None):
     except Exception: pass
     return m
 
-# ---- 猫又（ねこまた）：黒い着物に金の帯・銀色の髪・ねこの耳・しっぽが２本（いつも見えている）
-NC = {"blazer": (0.12, 0.1, 0.14), "skirt": (0.12, 0.1, 0.14), "shirt": (0.95, 0.9, 0.85), "ribbon": (0.95, 0.75, 0.3), "skin": (1.0, 0.92, 0.88)}
-NEKO_POSES = {"idle": None,
+# ---- 川獺（かわうそ）：2026-12-15 作り直し。猫又はショート第33話と被るので変えた（yt/shorts_overlap.md）
+#      茶色の着物に水色の帯・こげ茶の髪・小さな丸い耳・太くて先の細いしっぽ（川に住む、魚の好きな妖怪）
+NC = {"blazer": (0.45, 0.3, 0.2), "skirt": (0.45, 0.3, 0.2), "shirt": (0.95, 0.9, 0.82), "ribbon": (0.45, 0.75, 0.85), "skin": (1.0, 0.9, 0.82)}
+KAWA_POSES = {"idle": None,
               "slam": {"R": ((-0.2, 0.26, 1.02), (-0.16, 0.46, 0.98)), "L": ((0.2, 0.26, 1.02), (0.16, 0.46, 0.98))},     # カウンターに手（弁当をたたきつける）
               "point": {"R": ((-0.22, 0.24, 1.2), (-0.18, 0.52, 1.3))},
               "paw": {"R": ((-0.22, 0.2, 1.35), (-0.16, 0.3, 1.52)), "L": ((0.22, 0.2, 1.35), (0.16, 0.3, 1.52))},       # ねこの手（ひっかくポーズ）
               "hold": {"R": ((-0.16, 0.24, 1.1), (-0.04, 0.36, 1.16)), "L": ((0.16, 0.24, 1.1), (0.04, 0.36, 1.16))},
               "cry": {"R": ((-0.2, 0.2, 1.3), (-0.07, 0.17, 1.55)), "L": ((0.2, 0.2, 1.3), (0.07, 0.17, 1.55))}}
-NEKO = {}
-EARN = mat("neko_ear", (0.85, 0.85, 0.9)); EARNI = mat("neko_earin", (1.0, 0.75, 0.8)); TAILN = mat("neko_tail", (0.82, 0.82, 0.88)); TAILT = mat("neko_tailtip", (0.2, 0.18, 0.22))
-for pn, arms in NEKO_POSES.items():
-    nm = "neko_" + pn
-    r_, _ = T.girl(nm, (0, 0, 0), hair=(0.82, 0.82, 0.88), face="toki", ponytail=False, arms=arms); recolor(r_, NC)
+KAWA = {}
+EARN = mat("kawa_ear", (0.4, 0.26, 0.17)); EARNI = mat("kawa_earin", (0.85, 0.65, 0.55)); TAILN = mat("kawa_tail", (0.42, 0.28, 0.18))
+for pn, arms in KAWA_POSES.items():
+    nm = "kawa_" + pn
+    r_, _ = T.girl(nm, (0, 0, 0), hair=(0.28, 0.18, 0.12), face="toki", ponytail=False, arms=arms); recolor(r_, NC)
     H.upgrade(r_, nm, [m for o in r_.children if o.name.startswith(nm + "_hair") for m in o.data.materials][0], seed=11)
     for o in list(r_.children):
         if o.name.startswith((nm + "_skirt", nm + "_sock", nm + "_leg")): o.hide_render = True; o.name = "hidden_" + o.name
     bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.25, radius2=0.15, depth=0.8, location=(0, 0, 0.44), end_fill_type="NOTHING")   # 着物のすそ
     o = bpy.context.object; o.name = nm + "_kimono"; o.scale = (1.0, 0.85, 1.0); bpy.ops.object.shade_smooth()
     o.data.materials.append(bpy.data.materials[nm + "_blazer"]); o.modifiers.new("sol", "SOLIDIFY").thickness = 0.006; o.parent = r_
-    o = cyl(nm + "_obi", 0.165, 0.08, mat("neko_obi", (0.95, 0.75, 0.3)), 24); o.parent = r_; o.location = (0, 0, 0.86); o.scale = (1.0, 0.85, 1.0)
-    o = sph(nm + "_bell", 0.03, mat("neko_bell", (0.98, 0.82, 0.2), gloss=0.8)); o.parent = r_; o.location = (0, 0.12, 1.3)   # 首の鈴
-    for sd in (-1, 1):                                                 # ねこの耳（丸みのある三角）
-        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.065, radius2=0.008, depth=0.13); o = bpy.context.object; o.name = nm + "_ear"
-        o.data.materials.append(EARN); o.parent = r_; o.location = (0.1 * sd, -0.01, 1.6); o.rotation_euler = (math.radians(-8), math.radians(18 * sd), 0)
-        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.04, radius2=0.004, depth=0.09); o = bpy.context.object; o.name = nm + "_earin"
-        o.data.materials.append(EARNI); o.parent = r_; o.location = (0.1 * sd, 0.012, 1.595); o.rotation_euler = (math.radians(-8), math.radians(18 * sd), 0)
-        cu_ = bpy.data.curves.new(nm + "_tailc", "CURVE"); cu_.dimensions = "3D"; cu_.bevel_depth = 0.035; cu_.bevel_resolution = 3
-        sp_ = cu_.splines.new("POLY"); sp_.points.add(11)                 # しっぽ（２本・体の後ろで、ゆるく曲がって上を向く）
-        for k in range(12):
-            a = k / 11; sp_.points[k].co = (sd * (0.06 + 0.16 * math.sin(a * 1.7)), -0.2 - 0.1 * math.sin(a * 2.6), 0.62 + 0.62 * a, 1)
-            sp_.points[k].radius = 1.0 - 0.45 * a
-        o = bpy.data.objects.new(nm + "_tail", cu_); bpy.context.collection.objects.link(o); cu_.materials.append(TAILN)
-        bpy.context.view_layer.objects.active = o
-        for x in bpy.context.selected_objects: x.select_set(False)
-        o.select_set(True); bpy.ops.object.convert(target="MESH"); bpy.ops.object.shade_smooth(); o.parent = r_
-    NEKO[pn] = r_
-# ---- 子だぬき（第3話の再登場）：小さい・丸い耳・頭に葉っぱ・しましまのしっぽ
-TC = {"blazer": (0.98, 0.78, 0.25), "pants": (0.35, 0.3, 0.45), "shirt": (0.98, 0.98, 0.98), "skin": (1.0, 0.9, 0.82)}
-TAN_POSES = {"idle": None,
+    o = cyl(nm + "_obi", 0.165, 0.08, mat("kawa_obi", (0.45, 0.75, 0.85)), 24); o.parent = r_; o.location = (0, 0, 0.86); o.scale = (1.0, 0.85, 1.0)
+    for sd in (-1, 1):                                                 # 小さな丸い耳
+        o = sph(nm + "_ear", 0.045, EARN, (1.0, 0.55, 0.9)); o.parent = r_; o.location = (0.125 * sd, -0.02, 1.6)
+        o = sph(nm + "_earin", 0.026, EARNI, (1.0, 0.4, 0.8)); o.parent = r_; o.location = (0.127 * sd, 0.0, 1.6)
+    cu_ = bpy.data.curves.new(nm + "_tailc", "CURVE"); cu_.dimensions = "3D"; cu_.bevel_depth = 0.06; cu_.bevel_resolution = 3
+    sp_ = cu_.splines.new("POLY"); sp_.points.add(11)                     # 太いしっぽ（後ろで、床の近くから、ゆるく上を向く）
+    for k in range(12):
+        a = k / 11; sp_.points[k].co = (0.05 * math.sin(a * 2.0), -0.2 - 0.22 * a, 0.62 - 0.35 * math.sin(a * 1.6) + 0.25 * a * a, 1)
+        sp_.points[k].radius = 1.0 - 0.75 * a
+    o = bpy.data.objects.new(nm + "_tail", cu_); bpy.context.collection.objects.link(o); cu_.materials.append(TAILN)
+    bpy.context.view_layer.objects.active = o
+    for x in bpy.context.selected_objects: x.select_set(False)
+    o.select_set(True); bpy.ops.object.convert(target="MESH"); bpy.ops.object.shade_smooth(); o.parent = r_
+    KAWA[pn] = r_
+# ---- 一つ目小僧（第3話の再登場）：小さい・つるつるの頭・紺の着物・顔のまん中に大きな目がひとつ（2026-12-15：子だぬきから変えた）
+KC = {"blazer": (0.24, 0.32, 0.6), "pants": (0.2, 0.26, 0.48), "shirt": (0.98, 0.97, 0.92), "skin": (1.0, 0.88, 0.78)}
+KOZO_POSES = {"idle": None,
              "hold": {"R": ((-0.16, 0.2, 1.1), (-0.04, 0.3, 1.2)), "L": ((0.16, 0.2, 1.1), (0.04, 0.3, 1.2))},
              "cry": {"R": ((-0.2, 0.2, 1.3), (-0.07, 0.17, 1.55)), "L": ((0.2, 0.2, 1.3), (0.07, 0.17, 1.55))},
              "happy": {"R": ((-0.3, 0.08, 1.42), (-0.38, 0.12, 1.72)), "L": ((0.3, 0.08, 1.42), (0.38, 0.12, 1.72))}}
-TAN = {}
-BROWN = mat("tan_brown", (0.55, 0.38, 0.22)); DARKB = mat("tan_dark", (0.25, 0.17, 0.1)); LEAFM = mat("leaf_m", (0.3, 0.7, 0.25))
-for pn, arms in TAN_POSES.items():
-    nm = "tan_" + pn
-    r_ = T.boy(nm, (0, 0, 0), hair=(0.45, 0.3, 0.18), face="yota", arms=arms)[0]; recolor(r_, TC, hair_gloss=False)
-    for sd in (-1, 1):
-        o = sph(nm + "_ear", 0.05, BROWN, (1.0, 0.6, 1.0)); o.parent = r_; o.location = (0.11 * sd, -0.02, 1.7)
-    o = sph(nm + "_leaf", 0.07, LEAFM, (0.6, 1.2, 0.15)); o.parent = r_; o.location = (0, 0.02, 1.73); o.rotation_euler = (0.2, 0.3, 0.5)
-    tail = empty(nm + "_tailroot"); tail.parent = r_; tail.location = (0, -0.15, 0.85)
-    for k in range(4):
-        o = sph(nm + "_tail", 0.085 - k * 0.006, BROWN if k % 2 == 0 else DARKB, (1, 1, 0.8)); o.parent = tail; o.location = (0, -0.06 - 0.07 * k, -0.05 + 0.08 * k)
-    TAN[pn] = r_
-
+KOZO = {}
+SASH = mat("kozo_obi", (0.85, 0.75, 0.35))
+for pn, arms in KOZO_POSES.items():
+    nm = "kozo_" + pn
+    r_ = T.boy(nm, (0, 0, 0), hair=(1.0, 0.88, 0.78), face="yota", arms=arms)[0]; recolor(r_, KC, hair_gloss=False)
+    for o in list(r_.children):
+        if o.name.startswith((nm + "_hair", nm + "_tuft", nm + "_bang")): o.hide_render = True; o.name = "hidden_" + o.name   # つるつるの頭
+    o = cyl(nm + "_obi", 0.16, 0.06, SASH, 24); o.parent = r_; o.location = (0, 0.0, 1.0); o.scale = (1.0, 0.75, 1.0)
+    KOZO[pn] = r_
 # ---- 小物：焼き魚弁当（ふた・魚・ごはん）・半分食べた弁当・はかり・返品の伝票の束・いなり寿司・お箸・小皿・お金
 def bento(name, half=False):
     e = empty(name)
@@ -238,9 +232,9 @@ def blob(name, r):
     bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.object; o.name = name; o.scale = (r, r, 1)
     m, _ = T.decal_mat(name + "_m", A("kb6_blob.png")); AN.set_spec(m, flat=True); o.data.materials.append(m); o.visible_shadow = False
     AN.NO_LINE.add(name); AN.DYN_SCALE.add(name); return o
-BLOBS = {k: blob("blob_" + k, {"tan": 0.3}.get(k, 0.45)) for k in ("rei", "shin", "neko", "tan")}
+BLOBS = {k: blob("blob_" + k, {"kozo": 0.3}.get(k, 0.45)) for k in ("rei", "shin", "kawa", "kozo")}
 for o in bpy.data.objects:
-    if o.type == "MESH" and o.name.startswith(("rei_", "shin_", "neko_", "tan_", "tall")): o.visible_shadow = False
+    if o.type == "MESH" and o.name.startswith(("rei_", "shin_", "kawa_", "kozo_", "tall")): o.visible_shadow = False
 for o in bpy.data.objects:
     if o.type == "MESH" and o.name.startswith(("ceil", "wL", "wR", "wB", "sky", "hous", "tube", "fronttop", "sign", "outside", "pole", "fridgebody")): o.visible_shadow = False
 AN.DYN_SCALE.update({o.name for o in PROPS})
@@ -253,15 +247,15 @@ AN.bake_scale(LINE_OBJS)
 def lw(o):
     n = o.name
     if n.startswith(("rei_", "shin_")): return 0.0045
-    if n.startswith("neko_"): return 0.0045
-    if n.startswith("tan_"): return 0.006
+    if n.startswith("kawa_"): return 0.0045
+    if n.startswith("kozo_"): return 0.006
     if n.startswith("tall"): return 0.0
     if n.startswith("prop_"): return 0.003
     if n.startswith(("shelfitems", "bottles", "cigs", "gtag", "grail")): return 0.0025
     return 0.006
 AN.apply(STAGE, LINE_OBJS, by_name=lw)
-NEKO_FACE = {pn: bpy.data.materials["neko_%s_facemat" % pn] for pn in NEKO}
-TAN_FACE = {pn: bpy.data.materials["tan_%s_facemat" % pn] for pn in TAN}
+KAWA_FACE = {pn: bpy.data.materials["kawa_%s_facemat" % pn] for pn in KAWA}
+KOZO_FACE = {pn: bpy.data.materials["kozo_%s_facemat" % pn] for pn in KOZO}
 def face_node(m): return [n for n in m.node_tree.nodes if n.type == "TEX_IMAGE"][0]
 def set_face(m, path):
     try: face_node(m).image = bpy.data.images.load(path, check_existing=True)
@@ -276,7 +270,7 @@ cam.data.sensor_fit = "HORIZONTAL"; cam.data.sensor_width = 36; cam.data.clip_st
 def aim(o, p, look):
     o.location = p; o.rotation_euler = (look - p).to_track_quat("-Z", "Y").to_euler()
 
-HEAD_Z = {"rei": 1.44, "shin": 1.57, "neko": 1.44, "tan": 1.57, "tall": 0.95}   # モデルの中での頭の高さ
+HEAD_Z = {"rei": 1.44, "shin": 1.57, "kawa": 1.44, "kozo": 1.57, "tall": 0.95}   # モデルの中での頭の高さ
 def vec2(p): return V((p[0], p[1], 0))
 def char_M(who, c):
     p = vec2(c["p"]); lk = c.get("look", (p.x, p.y - 1))
@@ -309,12 +303,12 @@ def stage(sp):
     for pn, r_ in SHIN.items():
         on = c is not None and c.get("pose", "idle") == pn; show(r_, on)
         if on: r_.matrix_world = char_M("shin", c); set_face(SHIN_FACE[pn], A("face_yota_%s.png" % c.get("face", "base")))
-    for key, RIG, FACE, fname in (("neko", NEKO, NEKO_FACE, "nekomata"), ("tan", TAN, TAN_FACE, "tanuki")):
+    for key, RIG, FACE, fname in (("kawa", KAWA, KAWA_FACE, "kawauso"), ("kozo", KOZO, KOZO_FACE, "kozo")):
         c = STATE.get(key)
         for pn, r_ in RIG.items():
             on = c is not None and c.get("pose", "idle") == pn; show(r_, on)
             if on:
-                if key == "tan": c.setdefault("scale", 0.74)
+                if key == "kozo": c.setdefault("scale", 0.74)
                 r_.matrix_world = char_M(key, c); set_face(FACE[pn], AY("face_%s_%s.png" % (fname, c.get("face", "base"))))
     # 小物
     def place_prop(o, where, rot=0):
@@ -362,9 +356,9 @@ def stage(sp):
     for o in CEIL: o.data.energy = 70 * lv
     for nd in TUBE_EM: nd.inputs[1].default_value = 3.0 * max(0.05, lv)
     HOT.data.energy = 40 * max(lv, 0.3)
-    bc = STATE.get("neko")
+    bc = STATE.get("kawa")
     if bc and mode in ("curse", "dark", "dim", "uv"):
-        GLOW.location = char_M("neko", bc) @ V((0, 0.4, 1.3))
+        GLOW.location = char_M("kawa", bc) @ V((0, 0.4, 1.3))
         GLOW.data.color = (0.55, 0.42, 0.75); GLOW.data.energy = {"curse": 260, "dark": 200}.get(mode, 60)
     else: GLOW.data.energy = 0
     BG.inputs["Strength"].default_value = {"dark": 0.3, "curse": 0.5}.get(mode, 1.0)
@@ -381,7 +375,7 @@ def stage(sp):
 def meta(sp):
     out = {"chars": {}, "imp": 0.0, "focus": False, "speed": False}
     bpy.context.view_layer.update()
-    for who in ("rei", "shin", "neko", "tan", "tall"):
+    for who in ("rei", "shin", "kawa", "kozo", "tall"):
         h = head_world(who)
         if h is None: continue
         v = world_to_camera_view(sc, cam, h)

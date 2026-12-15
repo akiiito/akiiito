@@ -188,6 +188,33 @@ for pn, wet in (("dry", False), ("wet", True)):
     fm, _ = T.decal_mat(nm + "_facem", AY("face_teru_base.png")); dc = sphere_decal("dec_" + nm, fm, 0.13, 55, 35); dc.parent = root
     TERU[pn], TERU_FACE[pn], TERU_STR[pn] = root, fm, s_
 
+# ---- 雨女（あめおんな）：2026-12-15 作り直し。唐傘はショート第28話と被るので、悪役を雨女に変えた（yt/shorts_overlap.md）
+#      長いぬれた黒髪・うす青の着物・青白い肌。頭の上に、いつも小さな雨雲（どこへ行っても雨がついてくる）
+AME_C = {"blazer": (0.66, 0.75, 0.86), "skirt": (0.28, 0.34, 0.5), "ribbon": (0.42, 0.52, 0.74), "skin": (0.95, 0.93, 0.96)}
+AME_POSES = {"idle": None,
+             "point": {"R": ((-0.25, 0.16, 1.22), (-0.46, 0.4, 1.26))},
+             "wring": {"R": ((-0.24, 0.1, 1.2), (-0.2, 0.12, 0.98)), "L": ((0.24, 0.1, 1.2), (0.18, 0.1, 1.0))},     # 髪をしぼる
+             "cross": {"R": ((-0.2, 0.16, 1.12), (0.05, 0.22, 1.16)), "L": ((0.2, 0.16, 1.12), (-0.05, 0.24, 1.12))},  # 腕を組む
+             "cry": {"R": ((-0.22, 0.2, 1.3), (-0.06, 0.2, 1.42)), "L": ((0.22, 0.2, 1.3), (0.06, 0.2, 1.42))},        # 顔をおおう
+             "give": {"R": ((-0.18, 0.24, 1.2), (-0.1, 0.44, 1.3)), "L": ((0.18, 0.24, 1.2), (0.1, 0.44, 1.3))}}
+AME, AME_CLOUD = {}, {}
+WETHAIR = mat("ame_wethair", (0.05, 0.05, 0.09), gloss=0.8); CLOUDM = mat("ame_cloud", (0.5, 0.53, 0.62)); STREAK = mat("ame_streak", (0.6, 0.78, 1.0), gloss=0.9)
+DRIPM = mat("ame_drip", (0.6, 0.8, 1.0), gloss=0.9)
+for pn, arms in AME_POSES.items():
+    nm = "ame_" + pn
+    r_, _ = T.girl(nm, (0, 0, 0), hair=(0.05, 0.05, 0.09), face="toki", ponytail=False, arms=arms); recolor(r_, AME_C)
+    o = sph(nm + "_longhair", 0.135, WETHAIR, (1.0, 0.42, 2.5)); o.parent = r_; o.location = (0, -0.1, 1.15)
+    for sd in (-1, 1):
+        o = ST.bx(nm + "_strand", (0, 0, 0), (0.05, 0.06, 0.42), WETHAIR, 0.02); o.parent = r_; o.location = (0.155 * sd, 0.0, 1.26)
+    for k in range(5):
+        o = sph(nm + "_hdrip", 0.016, DRIPM, (1, 1, 1.6)); o.parent = r_; o.location = (-0.14 + 0.07 * k, -0.11, 0.74 - 0.03 * (k % 2))
+    cl = []
+    for k, (x, z, r) in enumerate(((-0.12, 2.02, 0.12), (0.02, 2.07, 0.15), (0.15, 2.01, 0.11))):
+        o = sph(nm + "_cloud", r, CLOUDM, (1.2, 1.0, 0.75)); o.parent = r_; o.location = (x, 0.0, z); cl.append(o)
+    for k in range(7):
+        o = cyl(nm + "_streak", 0.004, 0.16, STREAK, 6); o.parent = r_; o.location = (-0.18 + 0.06 * k, 0.03 * (k % 3) - 0.03, 1.82 - 0.05 * (k % 2)); cl.append(o)
+    AME[pn], AME_CLOUD[pn] = r_, cl
+
 # ---- 小物
 VINYL = empty("prop_vinyl")                                          # 開いたビニール傘（後日談）
 bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.5, radius2=0.02, depth=0.3); o = bpy.context.object; o.name = "prop_vinyl_c"
@@ -196,6 +223,8 @@ o = cyl("prop_vinyl_h", 0.012, 0.85, mat("vinyl_h", (0.95, 0.95, 0.95)), 8); o.p
 TAPE = empty("prop_tape")
 bpy.ops.mesh.primitive_torus_add(major_radius=0.035, minor_radius=0.013); o = bpy.context.object; o.name = "prop_tape_roll"
 o.data.materials.append(TAPEM); o.parent = TAPE; o.rotation_euler = (math.pi / 2, 0, 0)
+PHONE = ST.bx("prop_phone", (0, 0, 0), (0.07, 0.008, 0.14), mat("phone_m", (0.08, 0.08, 0.1), gloss=0.6), 0.008)     # 雨雲レーダーのスマホ（2026-12-15）
+o = ST.bx("prop_phone_scr", (0, 0, 0), (0.06, 0.004, 0.12), ST.emat("phone_scr", (0.6, 0.8, 1.0), 1.2)); o.parent = PHONE; o.location = (0, 0.004, 0)
 BAGHAND = ST.bx("prop_baghand", (0, 0, 0), (0.09, 0.01, 0.3), BAGM, 0.004)        # 手に持った傘袋
 DROPS = empty("prop_drops")                                           # ずぶぬれの水しずく（頭のまわり）
 for k in range(9):
@@ -286,9 +315,9 @@ def blob(name, r):
     bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.object; o.name = name; o.scale = (r, r, 1)
     m, _ = T.decal_mat(name + "_m", A("kb6_blob.png")); AN.set_spec(m, flat=True); o.data.materials.append(m); o.visible_shadow = False
     AN.NO_LINE.add(name); AN.DYN_SCALE.add(name); return o
-BLOBS = {k: blob("blob_" + k, {"kasa": 0.4, "teru": 0.18}.get(k, 0.45)) for k in ("rei", "shin", "kasa", "teru")}
+BLOBS = {k: blob("blob_" + k, {"kasa": 0.4, "teru": 0.18}.get(k, 0.45)) for k in ("rei", "shin", "kasa", "teru", "ame")}
 for o in bpy.data.objects:
-    if o.type == "MESH" and o.name.startswith(("rei_", "shin_", "kasa_", "teru_", "tall", "dec_", "lost_", "sale_", "forgot")): o.visible_shadow = False
+    if o.type == "MESH" and o.name.startswith(("rei_", "shin_", "kasa_", "teru_", "ame_", "tall", "dec_", "lost_", "sale_", "forgot")): o.visible_shadow = False
 for o in bpy.data.objects:
     if o.type == "MESH" and o.name.startswith(("ceil", "wL", "wR", "wB", "sky", "hous", "tube", "fronttop", "sign", "outside", "pole", "fridgebody")): o.visible_shadow = False
 AN.DYN_SCALE.update({o.name for o in PROPS})
@@ -302,6 +331,7 @@ def lw(o):
     n = o.name
     if n.startswith(("rei_", "shin_")): return 0.0045
     if n.startswith(("kasa_", "teru_")): return 0.006
+    if n.startswith("ame_"): return 0.0045 if "_cloud" in n or "_streak" not in n else 0.0
     if n.startswith("tall"): return 0.0
     if n.startswith("prop_"): return 0.003
     if n.startswith(("shelfitems", "bottles", "cigs", "gtag", "grail")): return 0.0025
@@ -313,6 +343,7 @@ def set_face(m, path):
     try: face_node(m).image = bpy.data.images.load(path, check_existing=True)
     except IndexError: pass
 REI_FACE = {pn: bpy.data.materials["rei_%s_facemat" % pn] for pn in REI}
+AME_FACE = {pn: bpy.data.materials["ame_%s_facemat" % pn] for pn in AME}
 SHIN_FACE = {pn: bpy.data.materials["shin_%s_facemat" % pn] for pn in SHIN}
 TUBE_EM = [n for n in bpy.data.materials["tube6"].node_tree.nodes if n.type == "EMISSION"]
 
@@ -322,7 +353,7 @@ cam.data.sensor_fit = "HORIZONTAL"; cam.data.sensor_width = 36; cam.data.clip_st
 def aim(o, p, look):
     o.location = p; o.rotation_euler = (look - p).to_track_quat("-Z", "Y").to_euler()
 
-HEAD_Z = {"rei": 1.44, "shin": 1.57, "kasa": 1.25, "teru": 0.0, "tall": 1.44}   # モデルの中での頭の高さ
+HEAD_Z = {"rei": 1.44, "shin": 1.57, "ame": 1.44, "kasa": 1.25, "teru": 0.0, "tall": 1.44}   # モデルの中での頭の高さ
 def vec2(p): return V((p[0], p[1], 0))
 def char_M(who, c):
     p = vec2(c["p"]); lk = c.get("look", (p.x, p.y - 1))
@@ -363,6 +394,12 @@ def stage(sp):
             for t in KASA_TAPE[pn]: t.hide_render = not c.get("tape", False)
             if KASA_BAG[pn] is not None:
                 for o in [KASA_BAG[pn]] + [x for x in objs(r_) if x.name.startswith("kasa_%s_bagtie" % pn)]: o.hide_render = not c.get("bag", False)
+    c = STATE.get("ame")
+    for pn, r_ in AME.items():
+        on = c is not None and c.get("pose", "idle") == pn; show(r_, on)
+        if on:
+            r_.matrix_world = char_M("ame", c); set_face(AME_FACE[pn], AY("face_ame_%s.png" % c.get("face", "base")))
+            for o in AME_CLOUD[pn]: o.hide_render = not c.get("cloud", True)
     c = STATE.get("teru")
     for pn, r_ in TERU.items():
         on = c is not None and c.get("pose", "dry") == pn; show(r_, on)
@@ -386,6 +423,7 @@ def stage(sp):
     place_prop(VINYL, pr.get("vinyl"))
     place_prop(TAPE, pr.get("tape"))
     place_prop(BAGHAND, pr.get("baghand"))
+    place_prop(PHONE, pr.get("phone"))
     place_prop(TISSUE, pr.get("tissue"))
     place_prop(DROPS, pr.get("drops"))
     place_prop(TRAY, pr.get("tray"))
@@ -419,9 +457,9 @@ def stage(sp):
     for o in CEIL: o.data.energy = 70 * lv
     for nd in TUBE_EM: nd.inputs[1].default_value = 3.0 * max(0.05, lv)
     HOT.data.energy = 40 * max(lv, 0.3)
-    bc = STATE.get("kasa")
+    bk = "ame" if STATE.get("ame") else "kasa"; bc = STATE.get(bk)
     if bc and mode in ("curse", "dark", "dim", "uv"):
-        GLOW.location = char_M("kasa", bc) @ V((0, 0.6, 1.3))
+        GLOW.location = char_M(bk, bc) @ V((0, 0.6, 1.3))
         GLOW.data.color = (0.55, 0.42, 0.75); GLOW.data.energy = {"curse": 260, "dark": 200}.get(mode, 60)
     else: GLOW.data.energy = 0
     BG.inputs["Strength"].default_value = {"dark": 0.3, "curse": 0.5}.get(mode, 1.0)
@@ -438,7 +476,7 @@ def stage(sp):
 def meta(sp):
     out = {"chars": {}, "imp": 0.0, "focus": False, "speed": False}
     bpy.context.view_layer.update()
-    for who in ("rei", "shin", "kasa", "teru", "tall"):
+    for who in ("rei", "shin", "kasa", "ame", "teru", "tall"):
         h = head_world(who)
         if h is None: continue
         v = world_to_camera_view(sc, cam, h)

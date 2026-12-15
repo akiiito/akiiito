@@ -171,16 +171,17 @@ o = cyl("wallclock_rim", 0.215, 0.025, mat("clock_rim", (0.2, 0.2, 0.22)), 32); 
 o = ST.bx("wallclock_h", (0, 0, 0), (0.025, 0.01, 0.11), mat("clock_hand", (0.1, 0.1, 0.1))); o.parent = CLOCK; o.location = (0.035, -0.025, 0.03); o.rotation_euler = (0, math.radians(60), 0)
 o = ST.bx("wallclock_m", (0, 0, 0), (0.018, 0.01, 0.16), mat("clock_hand", (0.1, 0.1, 0.1))); o.parent = CLOCK; o.location = (0, -0.03, 0.075)
 CLOCK.location = (-0.9, 4.42, 2.1)
-# ---- 次回予告：しっぽが２本の猫（猫又のシルエット）
+# ---- 次回予告：小さな丸い耳と、太いしっぽの、着物の女の人（川獺のシルエット）
+#      2026-12-15：最初は猫又（しっぽが２本）だったが、ショート第33話（猫又）と被るので、第6話の客を川獺に変えた（yt/shorts_overlap.md）
 TALL = empty("tall"); SIL = mat("sil_black", (0.02, 0.02, 0.03))
-o = sph("tall_body", 0.3, SIL, (0.8, 0.7, 1.4)); o.parent = TALL; o.location = (0, 0, 0.6)
-o = sph("tall_head", 0.22, SIL, (1.1, 1, 0.95)); o.parent = TALL; o.location = (0, 0, 1.25)
+bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.28, radius2=0.15, depth=1.25); o = bpy.context.object; o.name = "tall_body"
+o.data.materials.append(SIL); o.parent = TALL; o.location = (0, 0, 0.63)
+o = sph("tall_head", 0.13, SIL, (1, 1, 1.1)); o.parent = TALL; o.location = (0, 0, 1.42)
 for sd in (-1, 1):
-    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.08, radius2=0.0, depth=0.18); o = bpy.context.object; o.name = "tall_ear"
-    o.data.materials.append(SIL); o.parent = TALL; o.location = (0.13 * sd, 0, 1.47); o.rotation_euler = (0, math.radians(15 * sd), math.radians(45))
-    o = sph("tall_eye", 0.035, mat("sil_eye", (0.95, 0.85, 0.2)), (1.3, 0.4, 0.8)); o.parent = TALL; o.location = (0.08 * sd, 0.2, 1.28)
-    for k in range(14):                                                 # しっぽ（２本・ゆるく曲がる）
-        o = sph("tall_tail", 0.045, SIL, (1, 1, 1)); o.parent = TALL; o.location = (sd * (0.22 + 0.16 * math.sin(k / 13 * 2.2)), -0.22, 0.25 + 0.075 * k)
+    o = sph("tall_ear", 0.05, SIL, (1, 0.6, 0.9)); o.parent = TALL; o.location = (0.12 * sd, 0, 1.55)
+    o = sph("tall_eye", 0.022, mat("sil_eye", (0.95, 0.85, 0.6)), (1.0, 0.4, 1.0)); o.parent = TALL; o.location = (0.05 * sd, 0.12, 1.44)
+for k in range(12):                                                     # 太いしっぽ（１本・先が細い）
+    a = k / 11; o = sph("tall_tail", 0.11 - 0.07 * a, SIL, (1, 1, 1)); o.parent = TALL; o.location = (0.25 + 0.25 * a, -0.15, 0.15 + 0.35 * math.sin(a * 2.2))
 
 PROPS = [o for o in bpy.data.objects if o.name.startswith("prop_")]
 for o in PROPS:
