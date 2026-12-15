@@ -28,7 +28,7 @@ NONE_WIN = WINNERS in ("なし", "")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("KB35_WINNERS が未設定：第34話の予告を当てた人をユーザーに聞いて入れる（いなければ「なし」）")
 # 絵を止める所（描いた絵の時刻, 秒数）：当てた人がいれば、狼男の「…カップ麺、ひとつ」とレイの「…肉まんも、いかがですか」のあいだ（レイのアップ）で 1.6秒止めて、レイの声で一言返す
-HOLDS = [(1.85, 1.6)] if (WINNERS and not NONE_WIN) else []
+HOLDS = [(1.90, 1.6)]   # 1.85 だと止まる絵が切りかえ前の狼男（1.79秒のコマ）になった if (WINNERS and not NONE_WIN) else []
 def sh(t): return t + sum(h for a, h in HOLDS if t >= a)
 for _k in [k for k in dir(TM) if k.isupper()]:
     globals()[_k] = sh(getattr(TM, _k))
@@ -220,6 +220,7 @@ def build_ui(path):
     for st_, en, text, _, _, who in R.LINES:
         nxt = min([s2 for s2 in starts if s2 > st_] + [END])
         y_ = 1130 if st_ >= TAG - 0.01 else 1060   # 決め台詞：C2 の文字（その上）と重ねない
+        if st_ >= TAG - 0.01: en = min(en, NEXT - 0.05)   # 予告カードの下に透けて残らないよう、予告の前に消す
         if HIT1 - 0.4 <= st_ < KO + 0.3 or CHOICE <= st_ < HANBUN - 0.01: y_ = 760                        # 満ち欠けのカード（下）と重ねない
         if HANBUN - 0.01 <= st_ < HANBUN + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。本能のカードが出る前に消す
         # 止めた絵はレイのアップなので、字幕に名前はつけない
