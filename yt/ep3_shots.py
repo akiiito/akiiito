@@ -33,7 +33,7 @@ shot("s_shin_talk", ("cu", "shin", (1.4, 2.4), 1.0, -0.1, 0.0, 38, -0.1), rei=re
 shot("s_door_kozo", ("xyz", (1.45, -2.2, 1.2), (1.5, -5.0, 0.9), 34), kozo=kozo("base", p=(1.5, -4.9), look=(1.5, 2.0)))
 shot("s_kozo_enter", ("cu", "kozo", (1.6, 2.0), 1.1, 0.15, 0.25, 32, -0.25), kozo=kozo("smiletalk", "happy", p=(1.5, -1.5), look=(1.6, 2.0)))
 shot("s_shin_shock", ("cu", "shin", KOZO0, 0.95, 0.12, 0.0, 38, -0.08), rei=rei(look=KOZO0), shin=shin("shock", "flail", look=KOZO0), kozo=kozo(p=KOZO0))
-shot("s_kozo_tail", ("xyz", (2.6, 0.9, 1.1), (1.62, 2.0, 0.7), 32), kozo=kozo("shock", "cry", p=KOZO0, look=(1.0, 2.6)), rei=rei(look=KOZO0))
+shot("s_kozo_tail", ("cu", "kozo", (1.3, 0.9), 0.85, 0.0, 0.05, 36, 0.0), rei=rei(look=KOZO0), kozo=kozo("shock", "cry", p=KOZO0, look=(1.3, 0.9)))   # 目を両手でかくす
 shot("s_rei_cu", ("cu", "rei", KOZO0, 0.95, 0.1, -0.02, 42, -0.1), rei=rei(look=KOZO0), shin=shin(look=KOZO0))
 shot("s_kozo_cu", ("cu", "kozo", (1.3, 0.9), 0.8, -0.1, 0.05, 36, 0.0), rei=rei(look=KOZO0), kozo=kozo("talk", p=KOZO0, look=(1.3, 0.9)))
 shot("s_kozo_coins", ("cu", "kozo", (1.3, 0.9), 1.0, 0.12, 0.05, 36, -0.35), props={"coins": "kozo:hold"}, rei=rei(look=KOZO0), kozo=kozo("talk", "hold", p=KOZO0, look=(1.3, 0.9)))
@@ -87,7 +87,7 @@ shot("s_shin_bow", ("cu", "shin", (2.0, 1.9), 1.0, -0.1, -0.05, 38, -0.2), shin=
 shot("s_kozo_give", ("xyz", (1.2, 0.9, 1.25), (1.9, 1.95, 1.0), 30), props={"crane": "kozo:give"}, kozo=kozo("smiletalk", "give", p=(1.9, 1.75), look=REI0), rei=rei(look=(1.9, 1.75)))
 shot("s_crane_cu", ("cu", "kozo", (1.5, 1.0), 0.95, 0.15, 0.0, 38, -0.35), props={"crane": "kozo:give"}, kozo=kozo("smile", "give", p=(1.9, 1.75), look=(1.5, 1.0)))
 shot("s_kozo_sad", ("cu", "kozo", (1.5, 1.0), 0.8, -0.1, 0.05, 36, 0.0), kozo=kozo("sad", p=(1.9, 1.75), look=(1.5, 1.0)))
-shot("s_rei_pocket", ("cu", "rei", (1.9, 1.95), 1.0, 0.12, 0.0, 36, -0.3), light="normal", props={"crane": (1.25, 2.62, 1.02, 30)}, rei=rei(look=(1.9, 1.95)))
+shot("s_rei_pocket", ("cu", "rei", (1.9, 1.95), 1.0, 0.12, 0.0, 36, -0.3), light="normal", props={"crane": "rei:give"}, rei=rei("base", "give", look=(1.9, 1.95)))
 shot("s_kit_later", ("cu", "kit", REI0, 1.0, 0.15, 0.0, 36, -0.25), props={"coins": (1.62, 2.4, 1.03)}, kit=kit("blink", "slam", bow=15))
 shot("s_rei_tag2", ("cu", "rei", (1.6, 1.5), 1.0, -0.1, -0.03, 42, -0.08), rei=rei(look=(1.6, -1)), shin=shin(look=REI0))
 # ---------------------------------------------------------------- 予告・エンド

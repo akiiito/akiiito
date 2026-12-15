@@ -20,14 +20,14 @@ def crop_face(name, who, wpx, zoom=1.0):
 
 def main():
     out = Image.new("RGB", (W, H), (10, 8, 18))
-    left = crop_face("s_kasa_cu_angry", "kasa", 700, 1.05)
+    left = crop_face("s_ame_cu_angry", "ame", 700, 1.0)
     left = Image.blend(left, Image.new("RGB", left.size, (70, 20, 100)), 0.22)
-    right = crop_face("s_rei_cu_kasa", "rei", 640, 1.0)
+    right = crop_face("s_rei_cu_ame", "rei", 640, 1.0)
     out.paste(left, (0, 0)); out.paste(right, (W - 640, 0))
     d = ImageDraw.Draw(out)
     d.polygon([(610, 0), (700, 0), (650, H), (560, H)], fill=(10, 10, 16))
     d.polygon([(630, 0), (680, 0), (630, H), (580, H)], fill=(255, 210, 60))
-    t1 = G.vtext("傘を、\n貸せと\n言っとるんじゃ！", M.font(M.FONT_D, 86), (255, 235, 90), (120, 0, 30), 11, pitch=0.98)
+    t1 = G.vtext("雨がやむまで、\n帰らない\nわよ！", M.font(M.FONT_D, 86), (255, 235, 90), (120, 0, 30), 11, pitch=0.98)
     out.paste(t1, (12, 12), t1)
     t2 = G.vtext("…いいえ。\n販売して\nおります", M.font(M.FONT_D, 70), (255, 255, 255), (10, 60, 30), 10, pitch=0.98)
     out.paste(t2, (W - t2.width - 12, 20), t2)

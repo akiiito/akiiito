@@ -146,6 +146,9 @@ for pn, arms in KOZO_POSES.items():
     for o in list(r_.children):
         if o.name.startswith((nm + "_hair", nm + "_tuft", nm + "_bang")): o.hide_render = True; o.name = "hidden_" + o.name   # つるつるの頭
     o = cyl(nm + "_obi", 0.16, 0.06, SASH, 24); o.parent = r_; o.location = (0, 0.0, 1.0); o.scale = (1.0, 0.75, 1.0)
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.24, radius2=0.155, depth=0.75, location=(0, 0, 0.6), end_fill_type="NOTHING")   # 着物のすそ（足をかくす）
+    o = bpy.context.object; o.name = nm + "_kimono"; o.scale = (1.0, 0.8, 1.0); bpy.ops.object.shade_smooth()
+    o.data.materials.append(bpy.data.materials[nm + "_blazer"]); o.modifiers.new("sol", "SOLIDIFY").thickness = 0.006; o.parent = r_
     KOZO[pn] = r_
 # ---- 小物：焼き魚弁当（ふた・魚・ごはん）・半分食べた弁当・はかり・返品の伝票の束・いなり寿司・お箸・小皿・お金
 def bento(name, half=False):
