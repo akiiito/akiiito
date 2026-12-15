@@ -176,10 +176,11 @@ CLOCK.location = (-0.9, 4.42, 2.1)
 TALL = empty("tall"); SIL = mat("sil_black", (0.02, 0.02, 0.03))
 bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.28, radius2=0.15, depth=1.25); o = bpy.context.object; o.name = "tall_body"
 o.data.materials.append(SIL); o.parent = TALL; o.location = (0, 0, 0.63)
-o = sph("tall_head", 0.13, SIL, (1, 1, 1.1)); o.parent = TALL; o.location = (0, 0, 1.42)
+o = sph("tall_head", 0.13, SIL, (1, 1, 1.1)); o.parent = TALL; o.location = (0, 0, 1.36)
+o = sph("tall_hair", 0.14, SIL, (1.1, 0.7, 1.6)); o.parent = TALL; o.location = (0, -0.04, 1.28)
 for sd in (-1, 1):
-    o = sph("tall_ear", 0.05, SIL, (1, 0.6, 0.9)); o.parent = TALL; o.location = (0.12 * sd, 0, 1.55)
-    o = sph("tall_eye", 0.022, mat("sil_eye", (0.95, 0.85, 0.6)), (1.0, 0.4, 1.0)); o.parent = TALL; o.location = (0.05 * sd, 0.12, 1.44)
+    o = sph("tall_ear", 0.032, SIL, (1, 0.6, 0.9)); o.parent = TALL; o.location = (0.13 * sd, 0, 1.46)
+    o = sph("tall_eye", 0.022, mat("sil_eye", (0.95, 0.85, 0.6)), (1.0, 0.4, 1.0)); o.parent = TALL; o.location = (0.05 * sd, 0.12, 1.38)
 for k in range(12):                                                     # 太いしっぽ（１本・先が細い）
     a = k / 11; o = sph("tall_tail", 0.11 - 0.07 * a, SIL, (1, 1, 1)); o.parent = TALL; o.location = (0.25 + 0.25 * a, -0.15, 0.15 + 0.35 * math.sin(a * 2.2))
 
