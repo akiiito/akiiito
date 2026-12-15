@@ -1,5 +1,5 @@
 """
-yt/ep9_script.py ― YouTube 長編 第9話「この店、暗すぎる！」の脚本（コマ・台詞・演出）
+yt/ep9_script.py ― YouTube 長編 第9話「明かりを、消せ！」の脚本（コマ・台詞・演出）
   who: rei（レイ）/ shin（シン）/ nare（シンの心の声）/ choc（提灯お化け＝「この店は暗すぎる」と怒る客）/ tomei（透明人間＝第1・7話の再登場）
   盛り上がりの型（R1〜R16）は yt/reference_notes.md、どこに入れたかは yt/ep9.md §2。
   ※ショート第23話（停電）・第34話の予告（お札の、はねる客）とは別。今回は「停電」も「お札」も使わない。決め手は、ろうそく一本。
@@ -18,7 +18,7 @@ PANELS = [
     PN("card:hook", L("nare", "（この夜、先輩は、\nろうそく一本で、\n勝った）", "このよる、せんぱいは、ろうそく、いっぽんで、かった"),
        card=dict(kind="hook"), cam="still", sfx=[SFX("ko_bell", 0, 1.4, 0.6)], hold=0.6),
     PN("card:title", L("rei", "深夜２時のコンビニ。\n異形接客マニュアル", "しんやにじの、コンビニ。いぎょうせっきゃくマニュアル"),
-       L("rei", "長編、第9話。\nこの店、暗すぎる", "ちょうへん、だいきゅうわ。このみせ、くらすぎる"),
+       L("rei", "長編、第9話。\n明かりを、消せ", "ちょうへん、だいきゅうわ。あかりを、けせ"),
        cam="still", card=dict(kind="title"), sfx=[SFX("chime", -1, 0.1)], bgm="title", minlen=3.4, hold=0.5, pre=0.6),
     PN("card:before", cam="still", card=dict(kind="small", text="―― その、30分前"), minlen=1.6, hold=0.0, bgm="night"),
 
@@ -96,7 +96,7 @@ PANELS = [
 
     # ================================================================ ROUND 3「見えない客」→ 悪役がいちばん勝ち誇る（R3）
     PN("s_choc_tomei", L("choc", "…ん？\nなんじゃ、すみっこの、\n帽子とメガネだけの客は", "ん？なんじゃ、すみっこの、ぼうしと、メガネだけの、きゃくは"),
-       ui=[HUD(True), ROUND("ROUND 3")], cam="in", fx=["gloom"], sfx=[SFX("round", -1, 0.1)], bgm="tense", chapter="ROUND 3　見えない客"),
+       ui=[HUD(True), ROUND("ROUND 3")], cam="in", fx=["gloom"], sfx=[SFX("round", -1, 0.1)], bgm="tense", chapter="ROUND 3　照らす価値"),
     PN("s_tomei_cry", L("tomei", "あ、あの…\nぼくは、\n透明人間で…", "あ、あの。ぼくは、とうめいにんげんで", "small"), cam="in_slow", fx=["soft"]),
     PN("s_choc_tomei", L("choc", "とうめい？\nひひっ！夜道で、\nだれにも、見えん客か！", "とうめい？ひひっ！よみちで、だれにも、みえん、きゃくか！", "shout"),
        ui=[MOVE("choc", "提灯お化けの技", "見えん客いじり", 0), HIT("rei", 25, None, 0, 2.6)], cam="zoom_fast", fx=["gloom"], sfx=[SFX("laugh_sting", 0, 1.4), SFX("hit", 0, 2.6)]),
@@ -186,7 +186,7 @@ PANELS = [
 ]
 CAST = {"rei": "レイ", "shin": "シン", "nare": "シン（心の声）", "choc": "提灯お化け", "tomei": "透明人間"}
 META = dict(
-    title="この店、暗すぎる",
+    title="明かりを、消せ",
     full_shots={"s_hook_choc", "s_store_wide", "s_door_tomei", "s_tomei_wait", "s_door_choc", "s_choc_enter", "s_choc_full", "s_choc_counter", "s_choc_rack",
                 "s_rei_ext", "s_rei_stop", "s_choc_tomei", "s_rei_eyes", "s_choc_stub", "s_memory_road", "s_rei_candle", "s_choc_lit", "s_rei_point",
                 "s_pair", "s_choc_coins", "s_street_walk", "s_street_cu", "s_tomei_wave", "s_next_sil", "s_endcard"},
@@ -194,7 +194,7 @@ META = dict(
     icons={"shin": "s_shin_cu", "tomei": "s_tomei_cu"},
     hook=("深夜2時のコンビニに来た", "「暗すぎる」と怒る提灯お化け", "― 見えない常連さんが笑われ、先輩店員が、3回 K.O. するまで ―"), hook_still="s_hook_choc", title_still="s_store_wide",
     moves=["防犯のご案内", "消火器のご用意", "火加減のご指摘", "奥義　夜道のご案内"],
-    next="入り口を\nふさいで\n動かない客が来る",
+    next="うしろの口でも\n注文する客が来る",
     insets={
         "soldout": ("paper", "（売り場の札）", "懐中電灯\n\nただいま\n品切れ中"),
         "manual1": ("paper", "（マニュアル　第12条）", "店内の照明は、\n防犯・安全のため、\n24時間、消さないこと。"),

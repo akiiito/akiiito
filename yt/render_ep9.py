@@ -212,11 +212,14 @@ STREET = empty("prop_street")
 o = cyl("prop_street_pole", 0.09, 5.0, mat("spole_m", (0.45, 0.45, 0.48)), 12); o.parent = STREET; o.location = (0, 0, 2.5)
 o = ST.bx("prop_street_arm", (0, 0, 0), (0.05, 0.6, 0.05), mat("spole_m2", (0.45, 0.45, 0.48))); o.parent = STREET; o.location = (0, 0.3, 4.4)
 o = ST.bx("prop_street_lamp", (0, 0, 0), (0.12, 0.2, 0.05), mat("slamp_off", (0.35, 0.35, 0.38))); o.parent = STREET; o.location = (0, 0.58, 4.36)
-# ---- 次回予告：入り口いっぱいの、大きな四角い影（ぬりかべのシルエット）
+# ---- 次回予告：うしろ姿の、髪の長い女の人。後ろ頭に、もうひとつの口（二口女のシルエット）。ショートでは未使用
 TALL = empty("tall"); SIL = mat("sil_black", (0.02, 0.02, 0.03))
-o = ST.bx("tall_body", (0, 0, 0), (1.5, 0.5, 2.3), SIL, 0.08); o.parent = TALL; o.location = (0, 0, 1.15)
-for sd in (-1, 1):
-    o = sph("tall_eye", 0.04, mat("sil_eye", (0.95, 0.95, 0.7)), (1.3, 0.4, 0.7)); o.parent = TALL; o.location = (0.22 * sd, 0.26, 1.75)
+bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.32, radius2=0.16, depth=1.3); o = bpy.context.object; o.name = "tall_body"
+o.data.materials.append(SIL); o.parent = TALL; o.location = (0, 0, 0.65)
+o = sph("tall_head", 0.13, SIL, (1, 1, 1.12)); o.parent = TALL; o.location = (0, 0, 1.5)
+o = ST.bx("tall_hair", (0, 0, 0), (0.3, 0.08, 0.75), SIL, 0.03); o.parent = TALL; o.location = (0, -0.1, 1.16)
+o = sph("tall_mouth", 0.07, mat("sil_mouth", (0.7, 0.08, 0.12)), (1.5, 0.4, 0.75)); o.parent = TALL; o.location = (0, -0.165, 1.45)
+o = ST.bx("tall_teeth", (0, 0, 0), (0.12, 0.02, 0.018), mat("sil_teeth", (0.96, 0.94, 0.88))); o.parent = TALL; o.location = (0, -0.19, 1.48)
 
 PROPS = [o for o in bpy.data.objects if o.name.startswith("prop_")]
 for o in PROPS:
@@ -290,7 +293,7 @@ cam.data.sensor_fit = "HORIZONTAL"; cam.data.sensor_width = 36; cam.data.clip_st
 def aim(o, p, look):
     o.location = p; o.rotation_euler = (look - p).to_track_quat("-Z", "Y").to_euler()
 
-HEAD_Z = {"rei": 1.44, "shin": 1.57, "choc": 1.3, "tomei": 1.6, "tall": 1.75}   # モデルの中での頭の高さ
+HEAD_Z = {"rei": 1.44, "shin": 1.57, "choc": 1.3, "tomei": 1.6, "tall": 1.5}   # モデルの中での頭の高さ
 def vec2(p): return V((p[0], p[1], 0))
 def char_M(who, c):
     p = vec2(c["p"]); lk = c.get("look", (p.x, p.y - 1))

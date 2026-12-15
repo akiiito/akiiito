@@ -85,6 +85,6 @@ shot("s_tomei_wave", ("cu", "tomei", (1.6, -1.6), 0.9, 0.0, 0.0, 34, 0.0), tomei
 shot("s_choc_later", ("cu", "choc", REI0, 1.74, 0.15, 0.0, 36, -0.05), choc=choc("blink", "shy"))
 shot("s_rei_tag2", ("cu", "rei", (1.6, 1.5), 1.0, -0.1, -0.03, 42, -0.08), rei=rei(look=(1.6, -1)), shin=shin(look=REI0))
 # ---------------------------------------------------------------- 予告・エンド
-shot("s_next_sil", ("xyz", (1.45, -2.3, 1.4), (1.5, -6.0, 1.3), 30), light="night", tall=dict(p=(1.5, -5.4), look=(1.5, 0)))
+shot("s_next_sil", ("xyz", (1.45, -2.4, 1.45), (1.5, -6.0, 1.35), 32), light="night", tall=dict(p=(1.5, -5.3), look=(1.5, -12.0)))
 shot("s_endcard", ("xyz", (1.9, -0.6, 1.6), (2.0, 3.0, 1.25), 28),
      rei=rei("blink", p=(1.6, 3.25), look=(1.6, 0), bow=30), shin=shin("blink", p=(2.62, 3.3), look=(2.6, 0), bow=30))
