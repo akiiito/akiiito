@@ -1,0 +1,24 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: hero,IPAPGothic,66,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,1,0,1,7,3,5,30,30,0,1
+Style: narr,IPAPGothic,62,&H00FFFFFF,&H00FFFFFF,&H00301018,&H96000000,-1,0,0,0,100,100,2,0,1,7,3,5,30,30,0,1
+Style: shout,IPAPGothic,78,&H0040E6FF,&H0040E6FF,&H00200818,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: resolve,IPAPGothic,80,&H00FFFFFF,&H00FFFFFF,&H003C14DC,&H96000000,-1,0,0,0,100,100,1,0,1,8,3,5,30,30,0,1
+Style: count,IPAPGothic,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1
+Style: shape,IPAPGothic,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 14,0:00:02.30,0:00:06.25,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H00&\bord0\shad0}m 30 60 l 690 60 l 690 340 l 30 340{\p0}
+Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,108)\fs34\c&H30E0FF&\3c&H000000&\bord3}前回の「次の客は、だれ？」の答え
+Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,175)\fs64\c&H90C0E0&\3c&H203050&\bord6}狼男
+Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,238)\fs30\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}当てた人：コマッピー
+Dialogue: 15,0:00:02.30,0:00:06.25,count,,0,0,0,,{\an5\pos(360,280)\fs30\c&HFFFFFF&\3c&H000000&\bord4\fscx135\fscy135\t(0,140,\fscx100\fscy100)}emu._.0503・kkeeiikkoo840296
+Dialogue: 15,0:00:02.60,0:00:06.25,count,,0,0,0,,{\an5\pos(360,318)\fs24\c&HC0C0C0&\3c&H000000&\bord2\fad(150,0)}おめでとうございます
