@@ -20,7 +20,7 @@ def crop_face(name, who, wpx, zoom=1.0):
 
 def main():
     out = Image.new("RGB", (W, H), (10, 8, 18))
-    left = crop_face("s_kit_angry", "kit", 700, 1.05)
+    left = crop_face("s_kit_angry", "kit", 700, 0.7)
     left = Image.blend(left, Image.new("RGB", left.size, (70, 20, 100)), 0.22)
     right = crop_face("s_rei_cu_kit", "rei", 640, 1.0)
     out.paste(left, (0, 0)); out.paste(right, (W - 640, 0))
@@ -29,7 +29,7 @@ def main():
     d.polygon([(630, 0), (680, 0), (630, H), (580, H)], fill=(255, 210, 60))
     t1 = G.vtext("レシートの\n金額が、\nちがうでしょ！", M.font(M.FONT_D, 86), (255, 235, 90), (120, 0, 30), 11, pitch=0.98)
     out.paste(t1, (12, 12), t1)
-    t2 = G.vtext("…いいえ。\n198円です", M.font(M.FONT_D, 70), (255, 255, 255), (10, 60, 30), 10, pitch=0.98)
+    t2 = G.vtext("…いいえ。\n百九十八円\nです", M.font(M.FONT_D, 70), (255, 255, 255), (10, 60, 30), 10, pitch=0.98)
     out.paste(t2, (W - t2.width - 12, 20), t2)
     M.outlined(d, (470, 650), "K.O.", M.font(M.FONT_D, 90), (235, 40, 40), (255, 255, 255), 8)
     out.save(os.path.join(HERE, "thumb_ep3.png"))

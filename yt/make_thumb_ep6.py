@@ -1,6 +1,6 @@
 """
 yt/make_thumb_ep6.py ― 長編 第6話のサムネ（1280x720）
-  R1：左に悪役（猫又）と、いちばんひどい一言を大きな縦書きで。右に無表情のレイと返しの一言。
+  R1：左に悪役（川獺。2026-12-15 に猫又から変えた）と、いちばんひどい一言を大きな縦書きで。右に無表情のレイと返しの一言。
   python3 yt/make_thumb_ep6.py → yt/thumb_ep6.png
 """
 import os, sys
@@ -20,9 +20,9 @@ def crop_face(name, who, wpx, zoom=1.0):
 
 def main():
     out = Image.new("RGB", (W, H), (10, 8, 18))
-    left = crop_face("s_neko_cu_angry", "neko", 700, 1.05)
+    left = crop_face("s_kawa_cu_angry", "kawa", 700, 0.85)
     left = Image.blend(left, Image.new("RGB", left.size, (70, 20, 100)), 0.22)
-    right = crop_face("s_rei_cu_neko", "rei", 640, 1.0)
+    right = crop_face("s_rei_cu_kawa", "rei", 640, 1.0)
     out.paste(left, (0, 0)); out.paste(right, (W - 640, 0))
     d = ImageDraw.Draw(out)
     d.polygon([(610, 0), (700, 0), (650, H), (560, H)], fill=(10, 10, 16))

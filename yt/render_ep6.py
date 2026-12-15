@@ -111,8 +111,7 @@ KAWA = {}
 EARN = mat("kawa_ear", (0.4, 0.26, 0.17)); EARNI = mat("kawa_earin", (0.85, 0.65, 0.55)); TAILN = mat("kawa_tail", (0.42, 0.28, 0.18))
 for pn, arms in KAWA_POSES.items():
     nm = "kawa_" + pn
-    r_, _ = T.girl(nm, (0, 0, 0), hair=(0.28, 0.18, 0.12), face="toki", ponytail=False, arms=arms); recolor(r_, NC)
-    H.upgrade(r_, nm, [m for o in r_.children if o.name.startswith(nm + "_hair") for m in o.data.materials][0], seed=11)
+    r_, _ = T.girl(nm, (0, 0, 0), hair=(0.3, 0.19, 0.12), face="toki", ponytail=False, arms=arms); recolor(r_, NC)   # 髪は、こげ茶のまま（銀の髪のつやは使わない）
     for o in list(r_.children):
         if o.name.startswith((nm + "_skirt", nm + "_sock", nm + "_leg")): o.hide_render = True; o.name = "hidden_" + o.name
     bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.25, radius2=0.15, depth=0.8, location=(0, 0, 0.44), end_fill_type="NOTHING")   # 着物のすそ
@@ -120,8 +119,8 @@ for pn, arms in KAWA_POSES.items():
     o.data.materials.append(bpy.data.materials[nm + "_blazer"]); o.modifiers.new("sol", "SOLIDIFY").thickness = 0.006; o.parent = r_
     o = cyl(nm + "_obi", 0.165, 0.08, mat("kawa_obi", (0.45, 0.75, 0.85)), 24); o.parent = r_; o.location = (0, 0, 0.86); o.scale = (1.0, 0.85, 1.0)
     for sd in (-1, 1):                                                 # 小さな丸い耳
-        o = sph(nm + "_ear", 0.045, EARN, (1.0, 0.55, 0.9)); o.parent = r_; o.location = (0.125 * sd, -0.02, 1.6)
-        o = sph(nm + "_earin", 0.026, EARNI, (1.0, 0.4, 0.8)); o.parent = r_; o.location = (0.127 * sd, 0.0, 1.6)
+        o = sph(nm + "_ear", 0.03, EARN, (1.0, 0.55, 0.85)); o.parent = r_; o.location = (0.15 * sd, -0.03, 1.55)
+        o = sph(nm + "_earin", 0.017, EARNI, (1.0, 0.4, 0.75)); o.parent = r_; o.location = (0.152 * sd, -0.015, 1.55)
     cu_ = bpy.data.curves.new(nm + "_tailc", "CURVE"); cu_.dimensions = "3D"; cu_.bevel_depth = 0.06; cu_.bevel_resolution = 3
     sp_ = cu_.splines.new("POLY"); sp_.points.add(11)                     # 太いしっぽ（後ろで、床の近くから、ゆるく上を向く）
     for k in range(12):
