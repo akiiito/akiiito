@@ -41,7 +41,7 @@ shot("s_futa_stop", ("cu", "futa", REI0, 0.95, 0.1, 0.0, 38, -0.05), light="dim"
 shot("s_futa_cry", ("cu", "futa", REI0, 0.9, -0.1, 0.0, 40, -0.05), futa=futa("crytalk", "cry"))
 shot("s_futa_sad", ("cu", "futa", REI0, 0.9, 0.1, 0.0, 40, -0.05), futa=futa("sadtalk"))
 shot("s_futa_eat", ("cu", "futa", REI0, 0.9, 0.1, 0.0, 40, -0.05), props={"oni": "futa:mouth"}, futa=futa("eat", "eat", back="sleep"))
-shot("s_futa_smile", ("cu", "futa", REI0, 0.9, -0.1, 0.0, 40, -0.05), props={"oni": "futa:hold"}, futa=futa("smiletalk", "hold", look=KOZO_W, back="sleep"))
+shot("s_futa_smile", ("cu", "futa", KOZO_W, 0.9, -0.1, 0.0, 40, -0.05), props={"oni": "futa:hold"}, futa=futa("smiletalk", "hold", look=KOZO_W, back="sleep"))
 shot("s_futa_later", ("cu", "futa", REI0, 0.95, 0.15, 0.0, 38, -0.1), futa=futa("smiletalk", tied=True))
 # ---------------------------------------------------------------- 第1幕：一つ目小僧
 shot("s_store_wide", ("xyz", (-0.6, -1.4, 2.25), (1.9, 2.9, 1.2), 26), rei=rei(look=KOZO0), shin=shin(look=REI0), kozo=kozo("smile", p=KOZO0))
