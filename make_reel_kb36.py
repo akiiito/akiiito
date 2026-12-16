@@ -1,0 +1,371 @@
+"""
+make_reel_kb36.py ― 『深夜2時のコンビニ ―異形接客マニュアル―』第36話「ご自宅用ですか」（ミイラ）
+  1) --voice で声（kb36_voice.npy / kb36_lines.json）。台詞の途中に0.5秒以上の無音があれば知らせる
+  2) create_kb36.py → post_kb6.py --src frames_KB36 --dst frames_KB36_post で絵
+  3) 引数なしで 絵＋声＋効果音＋BGM＋UI＋字幕 → kb_ep36.mp4（--ui なら音と字幕だけ）
+  型C 接客一本・L0。尺25.0秒・0秒目に一番おかしい絵（2026-12-13 ユーザー指示）。§19 C5（夜勤あるある：ご自宅用ですか／プレゼント用ですか）＋F1・F2。
+  冒頭で第35話の予告（ミイラ）を回収。絶対事項：バトル・レシート（3.5秒以上）・予告の「当てた人は、次の話で紹介します」。
+  当てた人：環境変数 KB36_WINNERS（ユーザーに聞いた名前。何人もいれば「／」で区切る。いなければ「なし」）。未設定のまま本番は作らない。
+"""
+import os, sys, json, subprocess, wave, math
+import numpy as np
+import make_reel as R
+import s_sfx as X
+import s_bgm as B
+import s_hit as K
+import make_reel_kb11 as K11
+from kb_lines import KB36 as LINES0
+from kb36_timing import *
+import kb36_timing as TM
+import kb_brand
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FPS, SR = 24, R.SR
+TAIL = 0.0
+# 第35話の予告（ミイラ）を当てた人（ユーザーに聞いて入れる。作らない）
+WINNERS = os.environ.get("KB36_WINNERS")
+NONE_WIN = WINNERS in ("なし", "")
+if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
+    sys.exit("KB36_WINNERS が未設定：第35話の予告を当てた人をユーザーに聞いて入れる（いなければ「なし」）")
+# 絵を止める所（描いた絵の時刻, 秒数）：当てた人がいれば、ミイラの「…ラップ、ひとつ」とレイの「…ご自宅用ですか」のあいだ（レイのアップ）で 1.6秒止めて、レイの声で一言返す
+# 1.90：レイのアップに切りかわったあとのコマ（1.875秒）が止まる（第35話：1.85 だと切りかえ前のコマになった）
+HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN) else []
+def sh(t): return t + sum(h for a, h in HOLDS if t >= a)
+for _k in [k for k in dir(TM) if k.isupper()]:
+    globals()[_k] = sh(getattr(TM, _k))
+DUR = END
+R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2)); add = R.add
+HOLD = bool(HOLDS); HOLD_AT = HOLDS[0][0] if HOLD else 0.0
+HOLD_LINES = [(HOLD_AT + 0.3, HOLD_AT + 1.45, "…よく、\\N見てますね", "よく、みてますね", "normal", "rei")] if HOLD else []
+MUM_VOICE = int(os.environ.get("MUM_VOICE", "1310138978"))         # 阿井田 茂（Far）：包帯ごしの、こもった声
+R.VV_CAST.update({
+    "rei": (888753763, 888753763, -0.03, 1.05, 0.7),        # レイ：低めで淡々
+    "shin": (2051283137, 2051283137, 0.0, 1.3, 1.4),        # 新人くん：あわてる
+    "mum": (MUM_VOICE, MUM_VOICE, -0.03, 0.9, 0.9),          # ミイラ：ゆっくり、ひくく
+})
+R.VOICE.update({"rei": (0, 0, 1.1, 0.03), "shin": (0, 0, 1.1, 0.03), "mum": (0, 0, 1.1, 0.03)})
+R.SPK_REF_TEXT[:] = ["いらっしゃいませ", "温めますか", "レシートはご利用ですか", "またお越しくださいませ", "ご自宅用ですか"]
+R.LINES = sorted([(sh(a), sh(b)) + tuple(r) for a, b, *r in LINES0] + HOLD_LINES, key=lambda l: l[0])
+R.RETAKE_MIN, R.RETAKES = 0.66, 24
+R.VV_READ[:0] = [("ラップ", "らっぷ"), ("ご自宅用", "ごじたくよう"), ("自分用", "じぶんよう"), ("包んじゃった", "つつんじゃった"), ("お包み", "おつつみ")]
+R.VV_READ += [("深夜", "しんや")]
+VOICE_NPY = os.path.join(HERE, "kb36_voice.npy"); LINES_JSON = os.path.join(HERE, "kb36_lines.json")
+if HOLD:   # 止めを入れた版の声は別ファイル（描画用の kb36_lines.json を変えない）
+    VOICE_NPY = os.path.join(HERE, "kb36_reel_voice.npy"); LINES_JSON = os.path.join(HERE, "kb36_reel_lines.json")
+
+STY = (
+    "Style: shape,{f},20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1\n"
+    "Style: rei,{f},70,&H00FFFFFF,&H00FFFFFF,&H00205020,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1\n"
+    "Style: shin,{f},70,&H00A0F0FF,&H00A0F0FF,&H00103050,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1\n"
+    "Style: mum,{f},70,&H00A8D8E8,&H00A8D8E8,&H00304050,&H00000000,-1,0,0,0,100,100,1,0,1,8,0,5,16,16,0,1\n"
+    "Style: count,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1\n")
+
+# ---- 接客バトル：ミイラ × レイ（絶対事項：毎話バトル）
+FIGHT = FIGHT0; HUD0 = FIGHT - 0.6; HUD_END = RECEIPT - 0.05
+D1 = MAKI + 1.0; D2 = SUNA + 0.6                          # 包帯ムチ・砂あらしの瞬間（create_kb36 と同じ）
+def ramp(t, t0, d): return min(1.0, max(0.0, (t - t0) / d))
+def hp_mum(t):
+    return 100 - 33 * ramp(t, HIT1, 0.3) - 33 * ramp(t, HIT2, 0.3) - 34 * ramp(t, HIT3, 0.3)
+def hp_rei(t):
+    return 100 - 30 * ramp(t, D1, 0.3) - 35 * ramp(t, D2, 0.3)
+
+# ---- レシート（絶対事項）：K.O. のあと、決め台詞の前。表示 3.5秒以上・全行そろって 2.5秒以上
+RECEIPT_ROWS = [("深夜2時のコンビニ", 36, "&H202020&"), ("2:36　担当 レイ", 22, "&H404040&"),
+                ("ラップ ×1　　　　　　 ¥298", 26, "&H202020&"), ("ギフト包装 ×1　　　　 ¥0", 26, "&H202020&"),
+                ("――――――――――――", 22, "&H606060&"),
+                ("合計　¥298", 42, "&H202020&"), ("おつり　¥2", 28, "&H202020&"),
+                ("お客さま　包装済み", 28, "&H2020C0&")]
+RECEIPT_SHOW = (3.85, 2.66)
+_last = RECEIPT + 0.35 + 0.12 * (len(RECEIPT_ROWS) - 1)
+assert abs(RECEIPT_SHOW[0] - ((TAG - 0.15) - RECEIPT)) < 0.02 and abs(RECEIPT_SHOW[1] - ((TAG - 0.15) - _last)) < 0.02, "RECEIPT_SHOW を実際の時刻に合わせる"
+assert RECEIPT_SHOW[0] >= 3.5 and RECEIPT_SHOW[1] >= 2.5
+
+OVER = []   # (png, x, y, t0, t1)：ASS の座標（720x1280）で中心を指定
+def has_emoji(s): return any(ord(c) > 0xFFFF or 0x2600 <= ord(c) <= 0x27BF for c in s)
+def name_png(text, fs):
+    """白文字・黒ふちの1行を、色の絵文字つきで画像にする（1080x1920 用に 1.5倍）"""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    px, bd = int(fs * 1.5), 6
+    fj = ImageFont.truetype("/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf", px)
+    fsym = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", int(px * 0.8))
+    fe = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109)
+    H_ = int(px * 1.5); parts = []
+    for ch in text:
+        if ord(ch) > 0xFFFF:
+            im = Image.new("RGBA", (160, 160)); ImageDraw.Draw(im).text((10, 10), ch, font=fe, embedded_color=True)
+            im = im.crop(im.getbbox()); h = int(px * 0.9); im = im.resize((max(1, int(im.width * h / im.height)), h), Image.LANCZOS)
+            ring = Image.new("RGBA", (im.width + 8, im.height + 8)); a = Image.new("L", ring.size); a.paste(im.getchannel("A"), (4, 4))
+            ring.paste((255, 255, 255, 255), (0, 0), a.filter(ImageFilter.MaxFilter(7))); ring.alpha_composite(im, (4, 4))   # 黒いハートが暗いカードに消えないよう白いふち
+            parts.append(("img", ring, ring.width + 4))
+        else:
+            f = fsym if 0x2600 <= ord(ch) <= 0x27BF else fj
+            parts.append(("txt", (ch, f), int(f.getlength(ch))))
+    W_ = sum(w for _, _, w in parts) + 2 * bd + 8
+    out = Image.new("RGBA", (W_, H_)); d = ImageDraw.Draw(out); x = bd + 4
+    for kind, v, w in parts:
+        if kind == "img": out.alpha_composite(v, (x, (H_ - v.height) // 2))
+        else:
+            ch, f = v; d.text((x, H_ // 2), ch, font=f, fill=(255, 255, 255, 255), stroke_width=bd, stroke_fill=(0, 0, 0, 255), anchor="lm")
+        x += w
+    path = os.path.join(HERE, "kb36_name.png"); out.save(path); return path
+
+def build_ui(path):
+    ev = []
+    def E(t0, t1, style, text, layer=5):
+        if t1 > t0: ev.append("Dialogue: %d,%s,%s,%s,,0,0,0,,%s" % (layer, R.ts(t0), R.ts(t1), style, text))
+    def S(t0, t1, draw, col, alpha="&H00&", layer=4, extra=""):
+        E(t0, t1, "shape", r"{\an7\pos(0,0)\p1\1c%s\1a%s\bord0\shad0%s}%s{\p0}" % (col, alpha, extra, draw), layer)
+    def rect(x0, y0, x1, y1): return "m %d %d l %d %d l %d %d l %d %d" % (x0, y0, x1, y0, x1, y1, x0, y1)
+    def para(x0, y0, x1, y1, k=14): return "m %d %d l %d %d l %d %d l %d %d" % (x0 + k, y0, x1 + k, y0, x1, y1, x0, y1)
+    pop = r"\fscx135\fscy135\t(0,140,\fscx100\fscy100)"
+    T = lambda x, y, fs, col, txt, t0, t1, layer=13, ex="", bord=5, oc="&H000000&": E(t0, t1, "count", r"{\an5\pos(%d,%d)\fs%d\c%s\3c%s\bord%d%s}%s" % (x, y, fs, col, oc, bord, ex, txt), layer)
+    def NOTE(x, y, txt, t0, t1, fs=40):
+        w = int(fs * 0.95 * len(txt)) + 40
+        S(t0, t1, rect(x - w // 2, y - fs // 2 - 14, x + w // 2, y + fs // 2 + 14), "&H20E0FF&", "&H00&", 15, pop + r"\fad(60,120)")
+        T(x, y, fs, "&H101010&", txt, t0, t1, 16, pop + r"\fad(60,120)", 0)
+    def move(t0, t1, small, name, col):
+        S(t0, t1, para(0, 300, 620, 410, 30), "&H000000&", "&H40&", 12, r"\move(-620,0,0,0,0,120)\fad(0,150)")
+        E(t0, t1, "count", r"{\an4\move(-300,325,30,325,0,120)\fs30\c&HFFFFFF&\3c&H000000&\bord3\i1\fad(0,150)}%s" % small, 13)
+        E(t0, t1, "count", r"{\an4\move(-300,375,30,375,0,120)\fs%d\c%s\3c&H000000&\bord6\i1\fad(0,150)}%s" % (min(50, int(640 / max(1, len(name)))), col, name), 13)
+    def emove(t0, t1, small, name, y0=840):
+        S(t0, t1, para(100, y0, 720, y0 + 110, 30), "&H302010&", "&H30&", 12, r"\move(620,0,0,0,0,120)\fad(0,150)")
+        E(t0, t1, "count", r"{\an6\move(1020,%d,690,%d,0,120)\fs30\c&HFFFFFF&\3c&H000000&\bord3\i1\fad(0,150)}%s" % (y0 + 25, y0 + 25, small), 13)
+        E(t0, t1, "count", r"{\an6\move(1020,%d,690,%d,0,120)\fs%d\c&HFFF0E8&\3c&H000000&\bord6\i1\fad(0,150)}%s" % (y0 + 75, y0 + 75, min(50, int(560 / max(1, len(name)))), name), 13)
+    def flash(t0, col="&HFFFFFF&"):
+        S(t0, t0 + 0.25, rect(0, 0, 720, 1280), col, "&H60&", 19, r"\fad(0,220)")
+    def dmg(x, y, txt, t0, col="&H3030FF&"):
+        T(x, y, 54, col, txt, t0, t0 + 0.8, 18, r"\move(%d,%d,%d,%d,0,800)\t(500,800,\alpha&HFF&)" % (x, y, x, y - 60), 5)
+    def bar(x0, x1, y0, y1, hpf, t0, t1, col):
+        t = t0; step = 1 / 24
+        while t < t1 - 1e-6:
+            u = min(t1, t + step); hk = max(0.0, hpf(t)); low = hk <= 40
+            S(t, u, para(x0 - 4, y0 - 4, x1 + 4, y1 + 4), "&H101010&", "&H20&", 11)
+            if hk > 0: S(t, u, para(x0, y0, x0 + (x1 - x0) * hk / 100, y1), ("&H3030F0&" if int(t * 6) % 2 else "&H2020C0&") if low else col, "&H00&", 12)
+            t = u
+    # ---- 冒頭：0秒目から見出し（説明から入らない）→ 前回の答え（第35話の予告の回収）
+    A0 = 1.6
+    S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
+    T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
+    T(360, 200, 56, "&HA8D8E8&", "ほどけてる客", 0.0, A0, 11, "", 6, "&H304050&")
+    A1 = HUD0 - 0.05
+    S(A0, A1, rect(30, 60, 690, 340), "&H000000&", "&H28&", 14, pop)
+    T(360, 108, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", A0, A1, 15, pop, 3)
+    T(360, 175, 64, "&HA8D8E8&", "ミイラ", A0 + 0.2, A1, 15, pop, 6, "&H304050&")
+    if NONE_WIN:   # 当てた人がいない（ユーザー確認）
+        T(360, 250, 34, "&HFFFFFF&", "当てた人：なし", A0 + 0.5, A1, 15, pop, 4)
+        T(360, 300, 24, "&HC0C0C0&", "次の公開までに当てた人は、動画で紹介します", A0 + 0.7, A1, 15, r"\fad(150,0)", 2)
+    else:
+        names = [w for w in WINNERS.split("／") if w]
+        if len(names) == 1 and has_emoji(WINNERS):   # 絵文字入りの名前（ユーザー指示：絵文字も入れる）→ 画像にして重ねる（ASS は色の絵文字を描けない）
+            OVER.append((name_png("当てた人：" + WINNERS, 32 if len(WINNERS) > 16 else 38), 360, 250, A0 + 0.7, A1))
+            T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+        elif len(names) == 1:
+            T(360, 250, 32 if len(WINNERS) > 16 else 38, "&HFFFFFF&", "当てた人：" + WINNERS, A0 + 0.7, A1, 15, pop, 4)
+            T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+        else:   # 何人もいるとき：2行に分ける
+            T(360, 238, 30, "&HFFFFFF&", "当てた人：" + names[0], A0 + 0.7, A1, 15, pop, 4)
+            T(360, 280, 30 if len("・".join(names[1:])) <= 30 else 24, "&HFFFFFF&", "・".join(names[1:]), A0 + 0.7, A1, 15, pop, 4)
+            T(360, 318, 24, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+    NOTE(360, 1200, "※ミイラ＝包帯でぐるぐる巻きにされた、大昔の人", JIBUN + 0.1, JIBUN + 1.0, 28)
+    # ---- 接客バトル（HUD）
+    bar(210, 700, 70, 102, hp_mum, HUD0, HUD_END, "&HA8D8E8&")
+    T(120, 86, 22, "&HA8D8E8&", "ミイラ", HUD0, HUD_END, 13, "", 3)
+    T(585, 125, 22, "&HFFFFFF&", "ほどけかけの客", HUD0, HUD_END, 13, "", 2)
+    bar(210, 560, 150, 172, hp_rei, HUD0, HUD_END, "&HF0C040&")
+    T(112, 161, 24, "&HFFFFFF&", "レイ", HUD0, HUD_END, 13, "", 3)
+    T(360, 760, 64, "&HFFFFFF&", "ROUND 1", FIGHT - 0.6, FIGHT, 17, pop + r"\i1", 6)
+    T(360, 770, 150, "&H30C0FF&", "FIGHT!", FIGHT, FIGHT + 0.6, 17, r"\i1\frz6\fscx220\fscy220\t(0,90,\fscx100\fscy100)\t(450,600,\alpha&HFF&)", 9, "&H000060&")
+    emove(MAKI + 0.1, SHIN2 - 0.1, "ミイラの技", "包帯ムチ")
+    flash(D1, "&HE0E0E0&"); dmg(470, 200, "-30", D1)
+    emove(SUNA + 0.1, HOUSOU - 0.1, "ミイラの技", "砂あらし")
+    flash(D2, "&HE0E0E0&"); dmg(470, 200, "-35", D2)
+    T(360, 660, 90, "&H3030FF&", "PINCH", D2 + 0.2, HOUSOU - 0.05, 17, pop + r"\i1\frz-5", 7, "&HFFFFFF&")
+    # ---- 反撃：プレゼント用に、お包みします（接客技㉑）。中身は画面のカード（小物には書かない）
+    T(360, 700, 96, "&H30E0FF&", "COUNTER", HOUSOU + 0.1, HOUSOU + 0.9, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 8, "&H003060&")
+    move(HOUSOU + 0.1, KO - 0.05, "接客技㉑", "プレゼント用に、お包みします", "&HFFC060&")
+    C0, C1 = HIT1 - 0.35, KO + 0.3
+    S(C0, C1, rect(110, 900, 610, 1190), "&HF4F6F6&", "&H00&", 14, pop)
+    S(C0, C1, rect(110, 900, 610, 960), "&H405060&", "&H00&", 15, pop)
+    T(360, 930, 32, "&HFFFFFF&", "ギフト包装", C0, C1, 16, pop, 0)
+    rows = [("1　くるくる（包む）", "&H202020&", HIT1), ("2　きゅっ（リボン）", "&H202020&", HIT2), ("3　ぺたっ（シール）", "&H2020C0&", HIT3)]
+    for k, (txt, col, h) in enumerate(rows):
+        T(360, 1005 + 62 * k, 40, col, txt, h, C1, 16, pop, 0)
+        flash(h, "&HC0F0FF&"); dmg(430, 130, "-33" if k < 2 else "-34", h, "&H30E0FF&")
+        T(600, 260, 44, "&H30E0FF&", "%d HIT" % (k + 1), h, (rows[k + 1][2] if k < 2 else KO + 1.0), 17, pop + r"\i1", 5)
+    T(360, 560, 190, "&H2020F0&", "K.O.", KO + 0.15, KO + 1.1, 18, r"\fscx135\fscy135\t(0,140,\fscx100\fscy100)\i1\frz8\fad(0,200)", 10, "&HFFFFFF&")   # シールを貼った絵の0.6秒あと
+    # ---- レシート（絶対事項）
+    R0, R1 = RECEIPT, TAG - 0.15
+    S(R0, R1, rect(150, 70, 570, 640), "&HF8FAFA&", "&H00&", 13, r"\move(0,-560,0,0,0,400)\fad(0,200)")
+    y = 120
+    for k, (txt, fs, col) in enumerate(RECEIPT_ROWS):
+        t0 = R0 + 0.35 + 0.12 * k
+        E(t0, R1, "count", r"{\an5\pos(360,%d)\fs%d\c%s\bord0\fad(80,200)}%s" % (y, fs, col, txt), 14)
+        y += {36: 50, 22: 42, 26: 52, 42: 66, 28: 56}[fs]
+    # ---- §19 C5：決め台詞のあと、夜勤あるある「ご自宅用？ プレゼント用？」（固定コメントでレイが返す）
+    S(TAG + 0.9, NEXT - 0.05, rect(40, 940, 680, 1060), "&H000000&", "&H30&", 14, pop)
+    T(360, 978, 32, "&HFFFFFF&", "レジで聞かれたら、どっち？", TAG + 0.9, NEXT - 0.05, 15, pop, 3)
+    T(360, 1025, 42, "&H30E0FF&", "ご自宅用？　プレゼント用？", TAG + 1.0, NEXT - 0.05, 15, pop, 4)
+    # ---- §19 F1＋F2：次の客の影（決め台詞のあと）。予告カードは一番下（ドアの外の影にかけない）
+    S(NEXT, END, rect(40, 920, 680, 1235), "&H000000&", "&H30&", 14, pop)
+    T(360, 975, 44, "&HE0E0FF&", "次の夜――", NEXT, END, 15, pop, 4)
+    T(360, 1050, 44, "&HFFFFFF&", "頭の平らな、大きな客", NEXT + 0.2, END, 15, pop, 5)
+    T(360, 1125, 36, "&H30E0FF&", "ヒント：首にボルト", NEXT + 0.6, END, 15, r"\fad(150,0)", 3)
+    T(360, 1190, 32, "&HFFFFFF&", "当てた人は、次の話で紹介します", NEXT + 0.9, END, 15, r"\fad(150,0)", 3)   # 絶対事項（毎話）
+    # ---- 字幕
+    starts = sorted(l[0] for l in R.LINES)
+    for st_, en, text, _, _, who in R.LINES:
+        nxt = min([s2 for s2 in starts if s2 > st_] + [END])
+        y_ = 1130 if st_ >= TAG - 0.01 else 1060   # 決め台詞：C5 の文字（その上）と重ねない
+        if st_ >= TAG - 0.01: en = min(en, NEXT - 0.05)   # 予告カードの下に透けて残らないよう、予告の前に消す
+        if HIT1 - 0.4 <= st_ < KO + 0.3: y_ = 760                        # 満ち欠けのカード（下）と重ねない
+        if HOUSOU - 0.01 <= st_ < HOUSOU + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。ギフト包装のカードが出る前に消す
+        # 止めた絵はレイのアップなので、字幕に名前はつけない
+        E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 9)
+    T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, NEXT, 16, r"\fad(200,0)", 2)
+    head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
+    open(path, "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
+
+# ---------------------------------------------------------------- 効果音・BGM
+tone, sweep, bigthud = K11.tone, K11.sweep, K11.bigthud
+def mx(*a):
+    out = np.zeros(max(len(x) for x in a))
+    for x in a: out[:len(x)] += x
+    return out
+def printer(sec=0.8):
+    tt = R.tt(sec); return R.bp(R.noise(sec), 1500, 6000) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 28 * tt))) * 0.4 * np.minimum(1, (sec - tt) / 0.05)
+def pon(f=900):
+    """ぽわん（化ける・もどる）"""
+    return mx(tone(f, 0.25, 0.08) * 0.3, tone(f * 1.5, 0.25, 0.06) * 0.15)
+def unravel(sec=0.9):
+    """しゅるしゅる（包帯がほどける）"""
+    tt = R.tt(sec); return R.bp(R.noise(sec), 2500, 8000) * (0.6 + 0.4 * np.sin(2 * np.pi * 18 * tt)) * 0.45 * np.minimum(1, (sec - tt) / 0.15)
+def moan(sec=0.8, f0=140):
+    """ウゥゥ（ひくいうなり）"""
+    tt = R.tt(sec); return np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.04 * np.sin(2 * np.pi * 5 * tt))) / SR) * np.minimum(1, tt / 0.1) * np.minimum(1, (sec - tt) / 0.2) * 0.25
+def whip():
+    """ぴしっ（包帯ムチ）"""
+    return mx(K.whoosh(0.18) * 0.8, np.concatenate([np.zeros(R.n_(0.15)), R.bp(R.noise(0.05), 2000, 9000) * 0.9]))
+def sand(sec=1.4):
+    """ざああ（砂あらし）"""
+    tt = R.tt(sec); return R.bp(R.noise(sec), 800, 5000) * np.minimum(1, tt / 0.3) * np.minimum(1, (sec - tt) / 0.3) * 0.5
+def clunk():
+    """物が、ごとん"""
+    return mx(R.lp(R.kick(180, 90, 0.12, 0.03), 1500) * 0.8, tone(1500, 0.12, 0.03) * 0.15)
+def paper(sec=0.35, seed=3):
+    """がさがさ（包装紙）"""
+    tt = R.tt(sec); return R.bp(R.noise(sec), 1500, 7000) * (np.random.RandomState(seed).rand(len(tt)) > 0.6) * 0.6 * np.minimum(1, (sec - tt) / 0.08)
+def bgm():
+    t = 0.0                                                            # 冒頭：あやしいエジプト風（ゆっくりのチップ）
+    mel0 = ["D4", "D#4", "F#4", "G4", "A4", "G4", "F#4", "D#4"]; k = 0
+    while t < UUU - 0.2:
+        add(B.chip(B.nf(mel0[k % len(mel0)]), 0.14, 0.5), t, 0.03)
+        if k % 2 == 0: add(R.lp(R.kick(90, 55, 0.16, 0.05), 700), t, 0.07)
+        t += 0.32; k += 1
+    beat = 60 / 160; t = FIGHT; k = 0                                  # バトル
+    while t < HOUSOU - 0.3:
+        add(R.lp(R.kick(110, 55, 0.16, 0.05), 900), t, 0.12 if k % 2 == 0 else 0.06)
+        add(B.chip(B.nf(["D5", "D#5", "F#5", "A5", "G5", "F#5"][k % 6]), 0.1, 0.3), t, 0.03)
+        t += beat; k += 1
+    t = HOUSOU + 0.2                                                   # 反撃：しずかに
+    while t < KO - 0.2:
+        add(B.pad([B.nf(n) for n in ("D3", "F#3", "A3", "C4")], 1.0, 900), t, 0.035); t += 0.9
+    t = KO + 0.3; k = 0                                                # プレゼント：オルゴール
+    mel = ["D5", "F#5", "A5", "F#5", "D5", "E5", "F#5", "A4"]
+    while t < TAG - 0.8:
+        add(B.music_box(B.nf(mel[k % len(mel)]), 1.4), t, 0.045); t += 0.45; k += 1
+
+def build_sfx():
+    bgm()
+    add(moan(0.7, 120), 0.0, 0.2)                                                       # 0秒目：ひくいうなり
+    add(unravel(1.0), HODOKE + 0.25, 0.6); add(K.whoosh(0.3), HODOKE + 0.3, 0.3)       # 引っぱる → くるくる
+    for k in range(3): add(K.whoosh(0.2), HODOKE + 0.5 + 0.25 * k, 0.25, 0.5 * (-1) ** k)
+    add(K.hit(1.0), UUU, 0.3)
+    add(K.hit(1.2), FIGHT, 0.45); add(K.whoosh(0.3), FIGHT - 0.1, 0.3)
+    add(whip(), MAKI + 0.2, 0.5); add(whip(), MAKI + 0.45, 0.45, 0.3)                   # 包帯ムチ
+    add(K.hit(1.2), D1, 0.4)
+    add(sand(1.5), SUNA, 0.5)                                                           # 砂あらし
+    for k in range(9): add(clunk(), SUNA + 0.5 + 0.07 * k, 0.3, 0.4 * (-1) ** k)       # 棚から物が落ちる
+    add(K.hit(1.2), D2, 0.4)
+    add(paper(0.5, 1), HOUSOU + 0.1, 0.5)
+    add(paper(0.4, 5), HIT1, 0.7); add(K.hit(1.0), HIT1, 0.3)                          # くるくる
+    add(K.hit(1.0), HIT2, 0.3); add(tone(1320, 0.3, 0.1) * 0.4, HIT2, 0.3)             # きゅっ
+    add(K.hit(1.0), HIT3, 0.3); add(pon(900), HIT3, 0.4)                               # ぺたっ
+    add(bigthud(), KO, 0.3); add(K11.ko_bell(), KO, 0.3)
+    add(printer(0.8), RECEIPT + 0.3, 0.5); add(printer(0.6), RECEIPT + 1.2, 0.4)
+
+def gap_check(voice, lines):
+    """台詞の途中に 0.5秒以上の無音（途切れ。読点の間は0.4秒台まで出るので0.5秒から）があれば、その台詞を返す（第26話の「急いでんだよ」の反省）"""
+    bad = []
+    env = np.abs(voice).max(axis=1) if voice.ndim == 2 else np.abs(voice)
+    w = int(SR * 0.02)
+    for st_, en, text, _, _, who in lines:
+        seg = env[R.n_(st_):R.n_(en)]
+        if len(seg) < w * 4: continue
+        fr = np.array([seg[i:i + w].max() for i in range(0, len(seg) - w, w)])
+        on = np.where(fr > 0.02)[0]
+        if len(on) < 2: bad.append((st_, text, "無音")); continue
+        inner = fr[on[0]:on[-1] + 1] <= 0.02
+        run = mxrun = 0
+        for v in inner:
+            run = run + 1 if v else 0; mxrun = max(mxrun, run)
+        if mxrun * 0.02 >= 0.5: bad.append((st_, text, "途中の無音 %.2f秒" % (mxrun * 0.02)))
+    return bad
+
+def render_mp4():
+    R.LINES = [tuple(l) for l in json.load(open(LINES_JSON, encoding="utf-8"))]
+    voice = np.load(VOICE_NPY)
+    last_end = max(l[1] for l in R.LINES)
+    assert len(voice) >= R.n_(last_end + 0.1), "声のファイルが短い（%.2f秒 < 最後の台詞 %.2f秒）：--voice で作り直す" % (len(voice) / SR, last_end)
+    voice = np.concatenate([voice, np.zeros((max(0, R.n_(DUR + TAIL + 1) - len(voice)), 2))])
+    R.MIX = np.zeros_like(voice); build_sfx()
+    tg = kb_brand.find(R.LINES)
+    if tg: R.MIX = kb_brand.tagline(R.MIX, SR, tg[0], tg[1])   # 決め台詞の音の型（シリーズ共通）
+    # 決め台詞のあとの音は、共通の処理で消されないよう後から足す（第19話の反省）
+    add(tone(880, 0.8, 0.15), NEXT + 0.1, 0.15)
+    for k in range(4): add(R.lp(R.kick(60, 40, 0.25, 0.08), 400) * 0.8, NEXT + 0.6 + 0.6 * k, 0.35, 0.2)   # ずしん…ずしん…（重い足音）
+    add(tone(110, 2.0, 1.5) * 0.5, NEXT + 0.3, 0.3)                                         # ひくい、ぶうん
+    R.MIX = voice + X.duck(R.MIX, voice)
+    out = R.MIX[: R.n_(DUR + TAIL)].copy()
+    out[-R.n_(0.6):] *= np.linspace(1, 0, R.n_(0.6))[:, None] ** 1.5           # 最後は0.6秒かけて小さくする
+    out = np.tanh(out * 1.1 / max(1e-9, np.percentile(np.abs(out), 99.9))) * 0.8
+    wav = os.path.join(HERE, "kb36_audio.wav")
+    with wave.open(wav, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
+    ass = os.path.join(HERE, "kb36_ui.ass"); build_ui(ass)
+    if "--ui" in sys.argv: print("wrote", wav, ass); return
+    mp4 = os.path.join(HERE, "kb_ep36.mp4")
+    src = os.path.join(HERE, "frames_KB36_post" if os.path.isdir(os.path.join(HERE, "frames_KB36_post")) else "frames_KB36", "%04d.png")
+    if HOLD:
+        cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
+        hold = "[0:v]split=%d%s;" % (n, "".join("[h%d]" % i for i in range(n)))
+        for i in range(n):
+            tr = "trim=start=%.4f" % cuts[i] + (":end=%.4f" % cuts[i + 1] if i + 1 < n else "")
+            pad = ",tpad=stop_mode=clone:stop_duration=%.3f" % HOLDS[i][1] if i + 1 < n else ""
+            hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
+        hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
+    else: hold = "[0:v]"
+    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb36_ui.ass" + ("[u0]" if OVER else "[v]")
+    ins = []
+    for k, (png, x, y, t0, t1) in enumerate(OVER):
+        ins += ["-loop", "1", "-i", png]
+        fc += ";[u%d][%d:v]overlay=x=%d-overlay_w/2:y=%d-overlay_h/2:enable='between(t,%.3f,%.3f)'%s" % (k, k + 2, x * 1.5, y * 1.5, t0, t1, "[u%d]" % (k + 1) if k + 1 < len(OVER) else "[v]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav] + ins + [
+                    "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "slow", "-maxrate", "16M", "-bufsize", "32M",
+                    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=192000,alimiter=limit=0.68:level=false,aresample=48000",
+                    "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-t", "%.3f" % (DUR + TAIL),
+                    "-movflags", "+faststart", mp4], check=True, cwd=HERE)
+    print("wrote", mp4)
+
+def main():
+    if "--voice" in sys.argv:
+        R.build_voice()
+        bad = gap_check(R.MIX, R.LINES)
+        for b in bad: print("GAP", *b)
+        np.save(VOICE_NPY, R.MIX)
+        json.dump([list(l) for l in R.LINES], open(LINES_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("wrote", VOICE_NPY, LINES_JSON, "GAP なし" if not bad else "GAP あり：作り直す"); return
+    render_mp4()
+
+if __name__ == "__main__":
+    main()
