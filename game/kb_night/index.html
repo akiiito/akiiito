@@ -48,7 +48,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .receipt div.l{display:flex;justify-content:space-between;gap:8px}.receipt hr{border:0;border-top:2px dashed #999;margin:8px 0}
 .receipt .tot{font-size:22px;font-weight:900}
 .receipt .type{text-align:center;margin:6px 0 2px}.receipt .type small{display:block;font-size:12px;color:#666}
-.receipt .type b{display:block;font-size:34px;line-height:1.15}.receipt .type span{font-size:18px;font-weight:900}
+.receipt .type b{display:block;font-size:34px;line-height:1.15}
+.receipt .portrait{display:block;width:180px;height:180px;margin:6px auto 4px;border-radius:50%;object-fit:cover;border:4px solid #222;background:#eee}.receipt .type span{font-size:18px;font-weight:900}
 .axis{display:grid;grid-template-columns:3.2em 1fr 3.2em;gap:6px;align-items:center;font-size:12px;margin:4px 0}
 .axis i{display:block;height:8px;background:#ddd;border-radius:4px;overflow:hidden}.axis i u{display:block;height:100%;background:#222}
 .axis span:last-child{text-align:right}.axis .on{font-weight:900}
@@ -335,6 +336,7 @@ const TYPES = {
   INFJ: ["座敷わらし", "静かな見守り役", "動かず全体を感じとり、店を信じて、すっと決める。30年、毎晩そっと来ていた座敷わらしのような、静かな勘。", "…お代は、いただいております"],
   INFP: ["幽霊", "ふわっと夜番", "その場で、ぼんやり全体をながめ、店を信じて、ゆっくり決める。あったかいお茶で成仏しかける、幽霊のおだやかさ。", "…あったかいお茶、どうぞ"],
 };
+const CHARA_IMG = {"レイ": "rei", "シン": "shin", "ターボババア": "baba", "からかさお化け": "kasa", "ぬらりひょん": "nura", "狼男": "wolf", "河童": "kappa", "一反木綿": "ittan", "キョンシー": "kyon", "猫又": "neko", "塗り壁": "nuri", "透明人間": "toumei", "吸血鬼": "vamp", "化け狸": "tanu", "座敷わらし": "zashi", "幽霊": "yurei"};
 const clamp = v => Math.max(0, Math.min(1, v));
 function diagnose() {
   const n = Math.max(1, lg.nights), d = lg.decide.slice().sort((a, b) => a - b), med = d.length ? d[d.length >> 1] : 18;
@@ -360,7 +362,7 @@ function finish() {
   $("resultCard").innerHTML = `<h1${endless ? ' style="color:var(--red)"' : ""}>${endless ? "勤務終了（無限）" : "勤務終了"}</h1>${say("rei", endless ? "…ここまでです。おつかれさまでした" : "…おつかれさまでした。また、深夜2時に")}
     <div class="receipt"><h2>深夜2時のコンビニ</h2><div class="c">${endless ? "無限モード" : "2:59"}　担当 レイ（見回り：あなた）</div>
     ${lines.map(([a, b]) => `<div class="l"><span>${a}</span><span>${b}</span></div>`).join("")}<hr>
-    <div class="type"><small>あなたを店のキャラでたとえると</small><b>${esc(chara)}</b><span>タイプ　${esc(title)}</span></div>${bars}
+    <div class="type"><small>あなたを店のキャラでたとえると</small><img class="portrait" src="chara/${CHARA_IMG[chara]}.jpg" alt="${esc(chara)}" width="180" height="180"><b>${esc(chara)}</b><span>タイプ　${esc(title)}</span></div>${bars}
     <div class="desc">${esc(desc)}</div><div class="like">レイ「${esc(rei)}」</div><hr>
     <div class="l tot"><span>お給料</span><span>${endless ? `肉まん ${Math.max(1, score)}こ` : "肉まん 1こ"}</span></div><div class="red">深夜手当　異界払い</div></div>
     ${endless ? '<div class="rank" id="rankBox"></div>' : ""}
