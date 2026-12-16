@@ -27,8 +27,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .ok{background:#e9f6ee}.ng{background:var(--orange);color:#fff}
 .go{background:var(--green);color:#fff;font-size:20px;min-height:58px;padding:0 34px}
-.sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,10,20,.82);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
-.card{width:min(520px,100%);background:var(--cream);color:var(--ink);border-radius:22px;padding:26px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.sheet{position:fixed;inset:0;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(6,10,20,.82);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.card{margin:auto;flex:none;width:min(520px,100%);background:var(--cream);color:var(--ink);border-radius:22px;padding:26px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .card h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:0 0 6px;color:var(--green);font-weight:900}
 .card .sub{color:#6b5a3e;font-size:15px;margin:0 0 16px}
 .card p{margin:8px 0;font-size:16px}
@@ -45,7 +45,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .receipt{background:#fbfbf8;color:#222;width:min(330px,100%);margin:8px auto 16px;padding:18px 18px 22px;font-size:15px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.25);clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px))}
 .receipt h2{text-align:center;font-size:20px;margin:0 0 2px}.receipt .c{text-align:center;color:#555;font-size:13px;margin-bottom:10px}
 .receipt div.l{display:flex;justify-content:space-between;gap:8px}.receipt hr{border:0;border-top:2px dashed #999;margin:8px 0}
-.receipt .tot{font-size:22px;font-weight:900}.receipt .red{color:var(--red);font-weight:900;text-align:center;margin-top:8px}
+.receipt .tot{font-size:22px;font-weight:900}
+.receipt .type{text-align:center;margin:6px 0 2px}.receipt .type small{display:block;font-size:12px;color:#666}
+.receipt .type b{display:block;font-size:34px;letter-spacing:.08em;line-height:1.1}.receipt .type span{font-size:18px;font-weight:900}
+.axis{display:grid;grid-template-columns:3.2em 1fr 3.2em;gap:6px;align-items:center;font-size:12px;margin:4px 0}
+.axis i{display:block;height:8px;background:#ddd;border-radius:4px;overflow:hidden}.axis i u{display:block;height:100%;background:#222}
+.axis span:last-child{text-align:right}.axis .on{font-weight:900}
+.receipt .desc{font-size:14px;margin:8px 0 4px}.receipt .like{font-size:13px;color:#444}
+.share{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 14px}
+.share a,.share button{font:inherit;font-weight:900;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;text-decoration:none;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.share .x{background:#111}.share .line{background:#06c755}.share .cp{background:#5a6b85}
+#shareTxt{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px solid #ccc;padding:6px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}.receipt .red{color:var(--red);font-weight:900;text-align:center;margin-top:8px}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none;transform:translate(-50%,-50%);display:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.55)}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;z-index:4}
@@ -95,6 +105,9 @@ const ANOM = [
   {id: "bandage", where: "床", what: "包帯が、ドアの外までのびていた"},
 ];
 let st = {night: 1, found: 0, missed: 0, best: 0, t0: 0};
+// 遊び方の記録（夜勤タイプ診断に使う）。最初からやりなおすまで、ためていく
+const newLog = () => ({dist: 0, time: 0, detail: 0, nights: 0, says: 0, decide: []});
+let lg = newLog();
 let cur = null, last = null, playing = false, store = null;
 
 // ---------------------------------------------------------------- 描画
@@ -192,12 +205,14 @@ let tPrev = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now;
   if (playing) {
+    const px = pos.x, py = pos.y;
     let f = -joy.dy, s = joy.dx;
     if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1;
     if (keys.KeyD) s += 1; if (keys.KeyA) s -= 1;
     if (keys.ArrowLeft) yaw -= 1.8 * dt; if (keys.ArrowRight) yaw += 1.8 * dt;
     const sp = 1.7 * dt, sy = Math.sin(yaw), cy = Math.cos(yaw);
     move((sy * f + cy * s) * sp, (cy * f - sy * s) * sp);
+    lg.dist += Math.hypot(pos.x - px, pos.y - py); lg.time += dt; if (Math.abs(pitch) > 0.3) lg.detail += dt;
     const min = Math.floor((now - st.t0) / 4000) % 60; $("clock").textContent = "2:" + String(min).padStart(2, "0");
   }
   if (props.float) props.float.rotation.y += dt * 0.8, props.float.position.y = 1.7 + 0.04 * Math.sin(now / 500);
@@ -266,6 +281,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;",
 function say(who, text) { return `<div class="say"><div class="face ${who}">${who === "rei" ? "レイ" : "シン"}</div><p>${esc(text)}</p></div>`; }
 function report(saidSome) {
   if (!playing) return; playing = false; $("bottom").hidden = true;
+  lg.nights++; lg.says += saidSome ? 1 : 0; lg.decide.push((performance.now() - st.t0) / 1000);
   const right = saidSome === !!cur; let h = ""; voiceStop(); sfx("tap", 0.6);
   if (right) {
     if (cur) st.found++;
@@ -287,15 +303,62 @@ function report(saidSome) {
   $("resultCard").innerHTML = h; $("result").hidden = false; save();
   $("bNext").onclick = () => { voiceStop(); startNight(); }; $("bNext").focus();
 }
+// ---------------------------------------------------------------- 夜勤タイプ診断（16タイプ。遊び方から決める）
+// E 歩き回る／I その場で見る　S 細部を見る／N 全体を見る　T 疑う／F 信じる　J 即決／P じっくり
+const TYPES = {
+  ESTJ: ["巡回の鬼", "歩いて、すみずみまで見て、うたがって、すぐ決める。異界の客がいちばん来てほしくない店員。", "レイ", "…わたしと、同じです"],
+  ESTP: ["現場の勘ばたらき", "歩きながら細かい所をつかんで、あやしければ即報告。まちがえるのも、速い。", "ターボババア", "…急がなくても、店は逃げません"],
+  ESFJ: ["気づかいの見回り", "歩いて、すみずみまで見て、それでも店を信じたい。やさしい新人。", "シン", "…シンさんに、似ています"],
+  ESFP: ["店内散歩の達人", "歩くのが好きで、目に入るもの全部が楽しい。うたがうより、楽しむ。", "からかさお化け", "…床は、ぬらさないでください"],
+  ENTJ: ["夜の指揮官", "店じゅうを歩いて全体を見わたし、うたがわしきは即報告。気づけば店をしきっている。", "ぬらりひょん", "…店長は、別にいます"],
+  ENTP: ["あやしい探検家", "歩き回って、ざっと見て「なんか変」と思ったら押す。勘で生きている。", "狼男", "…まるいものには、気をつけて"],
+  ENFJ: ["見守り番", "歩いて全体を見守り、店を信じて、すっと決める。ていねいな夜勤。", "河童", "…おじぎは、浅めで"],
+  ENFP: ["ふらり夜散歩", "歩くけれど、なんとなく。店を信じて、ゆっくり決める。", "一反木綿", "…巻きつかないでください"],
+  ISTJ: ["防犯カメラ", "その場から動かず、細かく見て、うたがい、即断。ブレない。", "キョンシー", "…まばたきは、してください"],
+  ISTP: ["職人の目", "動かずに細部をじーっと見つめ、うたがいながら、じっくり決める。", "猫又", "…袋には、入らないでください"],
+  ISFJ: ["見つめる新人", "その場で細かく見て、店を信じて、すぐ決める。まじめ。", "塗り壁", "…入口は、ふさがないでください"],
+  ISFP: ["やさしい観察者", "その場で細部をゆっくり味わい、店を信じる。気づいてもらえると、うれしいタイプ。", "透明人間", "…ちゃんと、見えています"],
+  INTJ: ["夜の黒幕", "動かずに全体を見て、うたがい、即決。すべて計算どおり。", "吸血鬼", "…にんにくは、増量しておきます"],
+  INTP: ["考える店番", "動かず全体をながめ、うたがいながら、じっくり考える。だまされない。", "化け狸", "…葉っぱは、お札ではありません"],
+  INFJ: ["静かな予言者", "動かず全体を感じとり、店を信じて、すっと決める。", "座敷わらし", "…お代は、いただいております"],
+  INFP: ["夢見る夜番", "その場で、ぼんやり全体をながめ、店を信じて、ゆっくり決める。", "幽霊", "…あったかいお茶、どうぞ"],
+};
+const clamp = v => Math.max(0, Math.min(1, v));
+function diagnose() {
+  const n = Math.max(1, lg.nights), d = lg.decide.slice().sort((a, b) => a - b), med = d.length ? d[d.length >> 1] : 18;
+  const sc = [clamp(lg.dist / n / 18), clamp(lg.detail / Math.max(1, lg.time) / 0.24), clamp(lg.says / n), clamp(1 - (med - 6) / 24)];
+  const ax = [["E", "I", "歩く", "見る"], ["S", "N", "細部", "全体"], ["T", "F", "疑う", "信じる"], ["J", "P", "即決", "熟考"]];
+  const code = ax.map((a, k) => sc[k] >= 0.5 ? a[0] : a[1]).join("");
+  return {code, sc, ax, t: TYPES[code]};
+}
+const GAME_URL = "https://claude.ai/artifact/Guso919Bg5RUM41rwVWzHz";
 function finish() {
   const lines = [["見回り", "5晩"], ["見つけた異変", st.found + "件"], ["見のがし", st.missed + "件"]];
+  const r = diagnose(), [name, desc, like, rei] = r.t;
+  const bars = r.ax.map((a, k) => { const p = Math.round(r.sc[k] * 100), on = r.sc[k] >= 0.5;
+    return `<div class="axis"><span class="${on ? "on" : ""}">${a[2]}</span><i><u style="width:${p}%"></u></i><span class="${on ? "" : "on"}">${a[3]}</span></div>`; }).join("");
+  const text = `深夜2時のコンビニで夜勤してきた。\n夜勤タイプは【${r.code} ${name}】（似ている：${like}）\n見つけた異変 ${st.found}件・見のがし ${st.missed}件\nあなたは何タイプ？`;
+  const full = text + "\n" + GAME_URL + "\n#深夜2時のコンビニ";
   $("resultCard").innerHTML = `<h1>勤務終了</h1>${say("rei", "…おつかれさまでした。また、深夜2時に")}
     <div class="receipt"><h2>深夜2時のコンビニ</h2><div class="c">2:59　担当 レイ（見回り：あなた）</div>
     ${lines.map(([a, b]) => `<div class="l"><span>${a}</span><span>${b}</span></div>`).join("")}<hr>
+    <div class="type"><small>あなたの夜勤タイプ</small><b>${r.code}</b><span>${esc(name)}</span></div>${bars}
+    <div class="desc">${esc(desc)}</div><div class="like">似ている：${esc(like)}</div><div class="like">レイ「${esc(rei)}」</div><hr>
     <div class="l tot"><span>お給料</span><span>肉まん 1こ</span></div><div class="red">深夜手当　異界払い</div></div>
+    <div class="share">
+      <a class="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(GAME_URL)}&hashtags=${encodeURIComponent("深夜2時のコンビニ")}">Xでシェア</a>
+      <a class="line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(full)}">LINEで送る</a>
+      <button class="cp" id="bCopy">結果をコピー</button>${navigator.share ? '<button class="cp" id="bShare">ほかのアプリで共有</button>' : ""}
+    </div>
+    <textarea id="shareTxt" rows="5" readonly hidden></textarea>
     <p style="font-size:14px;color:#6b5a3e">アニメ本編も、深夜2時に。</p><button class="go" id="bAgain">もう一度、勤務する</button>`;
   $("result").hidden = false; sfx("printer", 0.7); voice("v_end", 0.9);
-  $("bAgain").onclick = () => { st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}; last = null; startNight(); };
+  $("bCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(full); $("bCopy").textContent = "コピーしました"; return; } catch (e) {}
+    const ta = $("shareTxt"); ta.value = full; ta.hidden = false; ta.focus(); ta.select(); $("bCopy").textContent = "下の文を長押しでコピー";
+  };
+  if ($("bShare")) $("bShare").onclick = () => navigator.share({text: full}).catch(() => {});
+  $("bAgain").onclick = () => { st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}; lg = newLog(); last = null; startNight(); };
   save();
 }
 $("bNone").onclick = () => report(false); $("bSome").onclick = () => report(true);
@@ -343,7 +406,7 @@ function boot(prev) {
     $("barTxt").textContent = `店を読みこみ中… ${(e.loaded / 1048576).toFixed(1)} MB`;
   }, fail);
 }
-if (location.hash === "#debug") window.__kb = {scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
+if (location.hash === "#debug") window.__kb = {finish, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
 $("bStart").onclick = () => { audioStart(); $("intro").hidden = true; startNight(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
