@@ -27,12 +27,12 @@ shot("s_hook_back", ("cu", "futa", BEHIND, 0.85, 0.22, 0.05, 32, 0.05), light="d
      rei=rei(), shin=shin("shock", "flail"), futa=futa("shock", back="shout"), kozo=kozo("shock", look=FUTA0))
 shot("s_ushi_cu", ("cu", "futa", BEHIND, 0.62, -0.1, 0.04, 40, 0.06), light="dim", futa=futa("shock", back="grin"))
 shot("s_ushi_shock", ("cu", "futa", BEHIND, 0.62, 0.1, 0.04, 40, 0.06), futa=futa("shock", back="shock"))
-shot("s_ushi_chew", ("cu", "futa", BEHIND, 0.62, -0.1, 0.04, 40, 0.06), light="dim", props={"kara": "futa:tend"}, futa=futa("cry", "stop", back="chew", tendril=True))
+shot("s_ushi_chew", ("cu", "futa", BEHIND, 0.62, -0.1, 0.04, 40, 0.06), light="dim", futa=futa("cry", "stop", back="chew"))
 shot("s_ushi_tied", ("cu", "futa", BEHIND, 0.62, 0.1, 0.04, 40, 0.06), futa=futa("base", tied=True))
 shot("s_ushi_sleep", ("cu", "futa", BEHIND, 0.62, 0.0, 0.04, 40, 0.06), futa=futa("eat", "eat", back="sleep"))
 shot("s_ushi_soft", ("cu", "futa", BEHIND, 0.62, 0.1, 0.04, 40, 0.06), futa=futa("smile", back="smug"))
-shot("s_ushi_gloat", ("cu", "futa", (2.0, 0.5), 0.75, 0.2, 0.08, 36, 0.08), light="curse", props={"oni": "futa:tend"},
-     futa=futa("cry", "stop", p=FUTA_H, look=SHIN0, back="smug", tendril=True))
+shot("s_ushi_gloat", ("cu", "futa", (2.0, 0.5), 0.75, 0.2, 0.08, 36, 0.08), light="curse",
+     futa=futa("cry", "stop", p=FUTA_H, look=SHIN0, back="smug"))
 shot("s_ushi_vs", ("cu", "futa", BEHIND, 0.7, 0.0, 0.04, 40, 0.04), light="curse", futa=futa("sad", back="grin"))
 # ---------------------------------------------------------------- 前の口（二口女の顔）
 shot("s_futa_cu", ("cu", "futa", REI0, 0.9, -0.12, 0.0, 40, -0.05), futa=futa("talk"))
@@ -70,8 +70,8 @@ shot("s_rei_tie", ("cu", "rei", FUTA0, 1.0, -0.15, 0.0, 36, -0.25), props={"tie"
 shot("s_futa_tied", ("cu", "futa", BEHIND, 0.75, 0.12, 0.04, 38, 0.04), futa=futa("shock", tied=True))
 # ---------------------------------------------------------------- ROUND 3
 shot("s_kozo_back", ("cu", "kozo", (1.4, 0.4), 0.95, 0.1, 0.15, 34, -0.2), kozo=kozo("talk", "happy", look=(1.4, 0.4)))
-shot("s_tendril2", ("xyz", (1.3, 0.4, 1.5), (2.0, 1.55, 1.2), 30), light="dim", props={"oni": "futa:tend"},
-     futa=futa("crytalk", "stop", look=KOZO_W, turn=-60, back="grin", tendril=True), kozo=kozo("shock", "hold", look=FUTA0))
+shot("s_tendril2", ("xyz", (1.1, 0.5, 1.6), (2.0, 2.1, 1.3), 30), light="dim", props={"oni": "futa:tend"},
+     futa=futa("crytalk", "stop", back="grin", tendril=True), kozo=kozo("shock", "happy", p=(2.2, 2.1), look=FUTA0))
 shot("s_kozo_cry", ("cu", "kozo", (1.6, 0.6), 0.85, 0.0, 0.05, 36, 0.0), light="dim", kozo=kozo("crytalk", "cry", look=(1.6, 0.6)))
 shot("s_shin_sad", ("cu", "shin", FUTA0, 0.95, 0.1, 0.0, 38, 0.0), light="dim", shin=shin("sad"))
 # ---------------------------------------------------------------- FINAL
