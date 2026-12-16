@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .receipt div.l{display:flex;justify-content:space-between;gap:8px}.receipt hr{border:0;border-top:2px dashed #999;margin:8px 0}
 .receipt .tot{font-size:22px;font-weight:900}
 .receipt .type{text-align:center;margin:6px 0 2px}.receipt .type small{display:block;font-size:12px;color:#666}
-.receipt .type b{display:block;font-size:34px;letter-spacing:.08em;line-height:1.1}.receipt .type span{font-size:18px;font-weight:900}
+.receipt .type b{display:block;font-size:34px;line-height:1.15}.receipt .type span{font-size:18px;font-weight:900}
 .axis{display:grid;grid-template-columns:3.2em 1fr 3.2em;gap:6px;align-items:center;font-size:12px;margin:4px 0}
 .axis i{display:block;height:8px;background:#ddd;border-radius:4px;overflow:hidden}.axis i u{display:block;height:100%;background:#222}
 .axis span:last-child{text-align:right}.axis .on{font-weight:900}
@@ -316,23 +316,24 @@ function report(saidSome) {
 }
 // ---------------------------------------------------------------- 夜勤タイプ診断（16タイプ。遊び方から決める）
 // E 歩き回る／I その場で見る　S 細部を見る／N 全体を見る　T 疑う／F 信じる　J 即決／P じっくり
+// [キャラ, ひとことの肩書き, どこが似ているか, レイのひとこと]（4つの軸の組み合わせは内部だけで使い、画面には出さない）
 const TYPES = {
-  ESTJ: ["巡回の鬼", "歩いて、すみずみまで見て、うたがって、すぐ決める。異界の客がいちばん来てほしくない店員。", "レイ", "…わたしと、同じです"],
-  ESTP: ["現場の勘ばたらき", "歩きながら細かい所をつかんで、あやしければ即報告。まちがえるのも、速い。", "ターボババア", "…急がなくても、店は逃げません"],
-  ESFJ: ["気づかいの見回り", "歩いて、すみずみまで見て、それでも店を信じたい。やさしい新人。", "シン", "…シンさんに、似ています"],
-  ESFP: ["店内散歩の達人", "歩くのが好きで、目に入るもの全部が楽しい。うたがうより、楽しむ。", "からかさお化け", "…床は、ぬらさないでください"],
-  ENTJ: ["夜の指揮官", "店じゅうを歩いて全体を見わたし、うたがわしきは即報告。気づけば店をしきっている。", "ぬらりひょん", "…店長は、別にいます"],
-  ENTP: ["あやしい探検家", "歩き回って、ざっと見て「なんか変」と思ったら押す。勘で生きている。", "狼男", "…まるいものには、気をつけて"],
-  ENFJ: ["見守り番", "歩いて全体を見守り、店を信じて、すっと決める。ていねいな夜勤。", "河童", "…おじぎは、浅めで"],
-  ENFP: ["ふらり夜散歩", "歩くけれど、なんとなく。店を信じて、ゆっくり決める。", "一反木綿", "…巻きつかないでください"],
-  ISTJ: ["防犯カメラ", "その場から動かず、細かく見て、うたがい、即断。ブレない。", "キョンシー", "…まばたきは、してください"],
-  ISTP: ["職人の目", "動かずに細部をじーっと見つめ、うたがいながら、じっくり決める。", "猫又", "…袋には、入らないでください"],
-  ISFJ: ["見つめる新人", "その場で細かく見て、店を信じて、すぐ決める。まじめ。", "塗り壁", "…入口は、ふさがないでください"],
-  ISFP: ["やさしい観察者", "その場で細部をゆっくり味わい、店を信じる。気づいてもらえると、うれしいタイプ。", "透明人間", "…ちゃんと、見えています"],
-  INTJ: ["夜の黒幕", "動かずに全体を見て、うたがい、即決。すべて計算どおり。", "吸血鬼", "…にんにくは、増量しておきます"],
-  INTP: ["考える店番", "動かず全体をながめ、うたがいながら、じっくり考える。だまされない。", "化け狸", "…葉っぱは、お札ではありません"],
-  INFJ: ["静かな予言者", "動かず全体を感じとり、店を信じて、すっと決める。", "座敷わらし", "…お代は、いただいております"],
-  INFP: ["夢見る夜番", "その場で、ぼんやり全体をながめ、店を信じて、ゆっくり決める。", "幽霊", "…あったかいお茶、どうぞ"],
+  ESTJ: ["レイ", "巡回の鬼", "店じゅうを歩いて、すみずみまで見て、うたがって、すぐ決める。どんな客にも顔色ひとつ変えない、レイそのもの。", "…わたしと、同じです"],
+  ESTP: ["ターボババア", "時速100kmの見回り", "歩きながら細かい所をつかんで、あやしければ即報告。急いで来店するターボババアのように、決めるのも、まちがえるのも速い。", "…急がなくても、店は逃げません"],
+  ESFJ: ["シン", "がんばる新人", "歩いて、すみずみまで見て、それでも店を信じたい。おどろきながらも一生けんめいなシンに、そっくり。", "…シンさんより、よく見ています"],
+  ESFP: ["からかさお化け", "店内ではしゃぐ人", "歩き回るのが好きで、目に入るもの全部が楽しい。ぴょんぴょん回るからかさお化けのように、うたがうより楽しむ。", "…床は、ぬらさないでください"],
+  ENTJ: ["ぬらりひょん", "いつの間にか店長", "店じゅうを歩いて全体を見わたし、うたがわしきは即報告。気づけば店をしきっている、ぬらりひょん。", "…店長は、別にいます"],
+  ENTP: ["狼男", "勘で動く人", "歩き回って、ざっと見て「なんか変」と思ったら押す。まるいものに反応する狼男のように、勘で生きている。", "…まるいものには、気をつけて"],
+  ENFJ: ["河童", "ていねいな見回り", "歩いて全体を見守り、店を信じて、すっと決める。おじぎを返さずにいられない河童のように、ていねい。", "…おじぎは、浅めで"],
+  ENFP: ["一反木綿", "ふらりと寄りそう人", "歩くけれど、なんとなく。店を信じて、ゆっくり決める。寒そうな人に巻きつきに行く、一反木綿のやさしさ。", "…巻きつかないでください"],
+  ISTJ: ["キョンシー", "動かない防犯カメラ", "その場から動かず、細かく見て、うたがい、即断。両手をのばしたまま止まるキョンシーのように、ブレない。", "…まばたきは、してください"],
+  ISTP: ["猫又", "じーっと見る職人", "動かずに細部をじーっと見つめ、うたがいながら、じっくり決める。紙袋を見つめる猫又の目。", "…袋には、入らないでください"],
+  ISFJ: ["塗り壁", "まじめな見はり番", "その場で細かく見て、店を信じて、すぐ決める。ドアの前から動かない塗り壁のように、まじめ。", "…入口は、ふさがないでください"],
+  ISFP: ["透明人間", "気づいてほしい観察者", "その場で細部をゆっくり味わい、店を信じる。あいさつされると感動する透明人間のように、気づいてもらえるとうれしい。", "…ちゃんと、見えています"],
+  INTJ: ["吸血鬼", "夜の黒幕", "動かずに全体を見て、うたがい、即決。すべて計算どおりの吸血鬼。ただし、にんにくには弱い。", "…にんにくは、増量しておきます"],
+  INTP: ["化け狸", "だまされない店番", "動かず全体をながめ、うたがいながら、じっくり考える。化かす側の化け狸だから、化かしには引っかからない。", "…葉っぱは、お札ではありません"],
+  INFJ: ["座敷わらし", "静かな見守り役", "動かず全体を感じとり、店を信じて、すっと決める。30年、毎晩そっと来ていた座敷わらしのような、静かな勘。", "…お代は、いただいております"],
+  INFP: ["幽霊", "ふわっと夜番", "その場で、ぼんやり全体をながめ、店を信じて、ゆっくり決める。あったかいお茶で成仏しかける、幽霊のおだやかさ。", "…あったかいお茶、どうぞ"],
 };
 const clamp = v => Math.max(0, Math.min(1, v));
 function diagnose() {
@@ -350,17 +351,17 @@ function finish() {
   if (endless) try { localStorage.setItem("kbnight_best", best); } catch (e) {}
   const lines = endless ? [["連続で見回った夜", score + "晩"], ["見つけた異変", st.found + "件"], ["自己ベスト", best + "晩"]]
                         : [["見回り", "5晩"], ["見つけた異変", st.found + "件"], ["見のがし", st.missed + "件"]];
-  const r = diagnose(), [name, desc, like, rei] = r.t;
+  const r = diagnose(), [chara, title, desc, rei] = r.t;
   const bars = r.ax.map((a, k) => { const p = Math.round(r.sc[k] * 100), on = r.sc[k] >= 0.5;
     return `<div class="axis"><span class="${on ? "on" : ""}">${a[2]}</span><i><u style="width:${p}%"></u></i><span class="${on ? "" : "on"}">${a[3]}</span></div>`; }).join("");
   const head = endless ? `無限モードで、${score}晩つづけて見回った。` : "深夜2時のコンビニで夜勤してきた。";
-  const text = `${head}\n夜勤タイプは【${r.code} ${name}】（似ている：${like}）\n` + (endless ? "あなたは何晩もつ？" : `見つけた異変 ${st.found}件・見のがし ${st.missed}件\nあなたは何タイプ？`);
+  const text = `${head}\nあなたを店のキャラでたとえると【${chara}】タイプ（${title}）\n` + (endless ? "あなたは何晩もつ？" : `見つけた異変 ${st.found}件・見のがし ${st.missed}件\nあなたは何タイプ？`);
   const full = text + "\n" + GAME_URL + "\n#深夜2時のコンビニ";
   $("resultCard").innerHTML = `<h1${endless ? ' style="color:var(--red)"' : ""}>${endless ? "勤務終了（無限）" : "勤務終了"}</h1>${say("rei", endless ? "…ここまでです。おつかれさまでした" : "…おつかれさまでした。また、深夜2時に")}
     <div class="receipt"><h2>深夜2時のコンビニ</h2><div class="c">${endless ? "無限モード" : "2:59"}　担当 レイ（見回り：あなた）</div>
     ${lines.map(([a, b]) => `<div class="l"><span>${a}</span><span>${b}</span></div>`).join("")}<hr>
-    <div class="type"><small>あなたの夜勤タイプ</small><b>${r.code}</b><span>${esc(name)}</span></div>${bars}
-    <div class="desc">${esc(desc)}</div><div class="like">似ている：${esc(like)}</div><div class="like">レイ「${esc(rei)}」</div><hr>
+    <div class="type"><small>あなたを店のキャラでたとえると</small><b>${esc(chara)}</b><span>タイプ　${esc(title)}</span></div>${bars}
+    <div class="desc">${esc(desc)}</div><div class="like">レイ「${esc(rei)}」</div><hr>
     <div class="l tot"><span>お給料</span><span>${endless ? `肉まん ${Math.max(1, score)}こ` : "肉まん 1こ"}</span></div><div class="red">深夜手当　異界払い</div></div>
     ${endless ? '<div class="rank" id="rankBox"></div>' : ""}
     <div class="share">
@@ -372,7 +373,7 @@ function finish() {
     <p style="font-size:14px;color:#6b5a3e">アニメ本編も、深夜2時に。</p>
     <div class="modes"><button class="go" id="bAgain">もう一度（${endless ? "無限" : "5晩"}）</button><button class="go alt" id="bOther">${endless ? "5晩モード" : "無限モード"}へ</button></div>`;
   $("result").hidden = false; sfx("printer", 0.7); voice("v_end", 0.9);
-  if (endless) showRank($("rankBox"), {score, type: r.code});
+  if (endless) showRank($("rankBox"), {score, type: chara});
   $("bCopy").onclick = async () => {
     try { await navigator.clipboard.writeText(full); $("bCopy").textContent = "コピーしました"; return; } catch (e) {}
     const ta = $("shareTxt"); ta.value = full; ta.hidden = false; ta.focus(); ta.select(); $("bCopy").textContent = "下の文を長押しでコピー";
@@ -413,7 +414,7 @@ async function showRank(box, mine) {
       const li = document.createElement("li"); if (d.id === cap.id) li.className = "me";
       const a = document.createElement("span"); a.textContent = (k + 1) + "位";
       const b = document.createElement("span"); b.className = "n"; b.textContent = String(d.name || "名なし").slice(0, 10) + " ";
-      const sm = document.createElement("small"); sm.textContent = typeof d.type === "string" ? d.type.slice(0, 4) : ""; b.appendChild(sm);
+      const sm = document.createElement("small"); sm.textContent = typeof d.type === "string" ? (TYPES[d.type] ? TYPES[d.type][0] : d.type).slice(0, 8) : ""; b.appendChild(sm);
       const c = document.createElement("span"); c.textContent = d.best + "晩";
       li.append(a, b, c); ol.appendChild(li);
     });
