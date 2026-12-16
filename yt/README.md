@@ -111,6 +111,6 @@
 | `yt/ep_voice.py` | 声（AivisSpeech。`EP=N`） |
 | `yt/make_ep.py`（`EP=N`）/ `yt/manga.py` | 組み立て（コマ割り・縦書きの吹き出し・擬音・効果・UI・音・書き出し） |
 | `yt/make_ep1_assets.py` / `yt/assets/` | 貧乏神の顔 |
-| `yt/make_thumb_epN.py`（N=1〜9） | サムネ |
+| `yt/make_thumb_epN.py`（N=1〜10） | サムネ |
 | `yt/fonts/` | M PLUS Rounded 1c・Dela Gothic One（SIL Open Font License） |
-| `yt/kb_yt_epN.mp4` / `yt/thumb_epN.png` / `yt/epN_publish.md`（N=1〜9） | 完成動画・サムネ・タイトル案と概要欄と固定コメント |
+| `yt/kb_yt_epN.mp4` / `yt/thumb_epN.png` / `yt/epN_publish.md`（N=1〜10） | 完成動画・サムネ・タイトル案と概要欄と固定コメント |
