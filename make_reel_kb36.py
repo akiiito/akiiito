@@ -29,14 +29,22 @@ if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("KB36_WINNERS が未設定：第35話の予告を当てた人をユーザーに聞いて入れる（いなければ「なし」）")
 # 絵を止める所（描いた絵の時刻, 秒数）：当てた人がいれば、ミイラの「…ラップ、ひとつ」とレイの「…ご自宅用ですか」のあいだ（レイのアップ）で 1.6秒止めて、レイの声で一言返す
 # 1.90：レイのアップに切りかわったあとのコマ（1.875秒）が止まる（第35話：1.85 だと切りかえ前のコマになった）
-HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN) else []
+WIN_HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN) else []
+# ゲーム紹介（2026-12-17 ユーザー指示「次の話にこのゲーム組み込んで」）：レシートのあと・決め台詞の前で絵を止め、スマホの中で実際のゲーム画面を見せる。
+# 決め台詞のあと3秒以内に予告（§19 F1）を守るため、決め台詞の後ろではなく前に置く
+GAME = os.environ.get("KB36_GAME", "1") == "1"
+GAME_AT, GAME_HOLD = TM.TAG - 0.15, 2.6
+GAME_CLIP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb36_game_clip.mp4")   # game/record_game_clip.js で録画
+HOLDS = WIN_HOLDS + ([(GAME_AT, GAME_HOLD)] if GAME else [])
 def sh(t): return t + sum(h for a, h in HOLDS if t >= a)
 for _k in [k for k in dir(TM) if k.isupper()]:
     globals()[_k] = sh(getattr(TM, _k))
 DUR = END
 R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2)); add = R.add
-HOLD = bool(HOLDS); HOLD_AT = HOLDS[0][0] if HOLD else 0.0
-HOLD_LINES = [(HOLD_AT + 0.3, HOLD_AT + 1.45, "…よく、\\N見てますね", "よく、みてますね", "normal", "rei")] if HOLD else []
+HOLD = bool(HOLDS); HOLD_AT = WIN_HOLDS[0][0] if WIN_HOLDS else 0.0
+HOLD_LINES = [(HOLD_AT + 0.3, HOLD_AT + 1.45, "…よく、\\N見てますね", "よく、みてますね", "normal", "rei")] if WIN_HOLDS else []
+G1 = sh(GAME_AT); G0 = G1 - GAME_HOLD                    # 出来上がりの動画での、ゲーム紹介の時刻
+if GAME: HOLD_LINES += [(G0 + 0.55, G0 + 1.9, "…この店、\\N歩けます", "このみせ、あるけます", "normal", "rei")]
 MUM_VOICE = int(os.environ.get("MUM_VOICE", "1310138978"))         # 阿井田 茂（Far）：包帯ごしの、こもった声
 R.VV_CAST.update({
     "rei": (888753763, 888753763, -0.03, 1.05, 0.7),        # レイ：低めで淡々
@@ -77,7 +85,8 @@ RECEIPT_ROWS = [("深夜2時のコンビニ", 36, "&H202020&"), ("2:36　担当 
                 ("お客さま　包装済み", 28, "&H2020C0&")]
 RECEIPT_SHOW = (3.85, 2.66)
 _last = RECEIPT + 0.35 + 0.12 * (len(RECEIPT_ROWS) - 1)
-assert abs(RECEIPT_SHOW[0] - ((TAG - 0.15) - RECEIPT)) < 0.02 and abs(RECEIPT_SHOW[1] - ((TAG - 0.15) - _last)) < 0.02, "RECEIPT_SHOW を実際の時刻に合わせる"
+REC_END = G0 if GAME else TAG - 0.15
+assert abs(RECEIPT_SHOW[0] - (REC_END - RECEIPT)) < 0.02 and abs(RECEIPT_SHOW[1] - (REC_END - _last)) < 0.02, "RECEIPT_SHOW を実際の時刻に合わせる"
 assert RECEIPT_SHOW[0] >= 3.5 and RECEIPT_SHOW[1] >= 2.5
 
 OVER = []   # (png, x, y, t0, t1)：ASS の座標（720x1280）で中心を指定
@@ -194,13 +203,21 @@ def build_ui(path):
         T(600, 260, 44, "&H30E0FF&", "%d HIT" % (k + 1), h, (rows[k + 1][2] if k < 2 else KO + 1.0), 17, pop + r"\i1", 5)
     T(360, 560, 190, "&H2020F0&", "K.O.", KO + 0.15, KO + 1.1, 18, r"\fscx135\fscy135\t(0,140,\fscx100\fscy100)\i1\frz8\fad(0,200)", 10, "&HFFFFFF&")   # シールを貼った絵の0.6秒あと
     # ---- レシート（絶対事項）
-    R0, R1 = RECEIPT, TAG - 0.15
+    R0, R1 = RECEIPT, REC_END
     S(R0, R1, rect(150, 70, 570, 640), "&HF8FAFA&", "&H00&", 13, r"\move(0,-560,0,0,0,400)\fad(0,200)")
     y = 120
     for k, (txt, fs, col) in enumerate(RECEIPT_ROWS):
         t0 = R0 + 0.35 + 0.12 * k
         E(t0, R1, "count", r"{\an5\pos(360,%d)\fs%d\c%s\bord0\fad(80,200)}%s" % (y, fs, col, txt), 14)
         y += {36: 50, 22: 42, 26: 52, 42: 66, 28: 56}[fs]
+    # ---- ゲーム紹介：止めた絵を暗くして、まん中にスマホ（中に実際のゲーム画面を重ねる）
+    if GAME:
+        S(G0, G1, rect(0, 0, 720, 1280), "&H000000&", "&H50&", 20, r"\fad(120,0)")
+        T(360, 118, 58, "&H30E0FF&", "この店、実は遊べます", G0, G1, 22, pop, 5)
+        T(360, 192, 34, "&HFFFFFF&", "ブラウザゲーム『深夜2時の夜勤』", G0 + 0.1, G1, 22, pop, 3)
+        S(G0, G1, "m 158 238 b 158 226 168 216 180 216 l 540 216 b 552 216 562 226 562 238 l 562 890 b 562 902 552 912 540 912 l 180 912 b 168 912 158 902 158 890", "&H101010&", "&H00&", 21, r"\fad(120,0)")
+        T(360, 962, 34, "&HFFFFFF&", "店を歩いて、異変をさがせ", G0 + 0.2, G1, 22, pop, 3)
+        T(360, 1020, 40, "&H30E0FF&", "▶ プロフィールのリンクから", G0 + 0.3, G1, 22, pop, 4)
     # ---- §19 C5：決め台詞のあと、夜勤あるある「ご自宅用？ プレゼント用？」（固定コメントでレイが返す）
     S(TAG + 0.9, NEXT - 0.05, rect(40, 940, 680, 1060), "&H000000&", "&H30&", 14, pop)
     T(360, 978, 32, "&HFFFFFF&", "レジで聞かれたら、どっち？", TAG + 0.9, NEXT - 0.05, 15, pop, 3)
@@ -218,9 +235,10 @@ def build_ui(path):
         y_ = 1130 if st_ >= TAG - 0.01 else 1060   # 決め台詞：C5 の文字（その上）と重ねない
         if st_ >= TAG - 0.01: en = min(en, NEXT - 0.05)   # 予告カードの下に透けて残らないよう、予告の前に消す
         if HIT1 - 0.4 <= st_ < KO + 0.3: y_ = 760                        # 満ち欠けのカード（下）と重ねない
+        if GAME and G0 - 0.01 <= st_ < G1: y_, en = 1150, min(en, G1 - 0.05)   # ゲーム紹介：スマホと下の文字の下
         if HOUSOU - 0.01 <= st_ < HOUSOU + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。ギフト包装のカードが出る前に消す
         # 止めた絵はレイのアップなので、字幕に名前はつけない
-        E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 9)
+        E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 23 if (GAME and G0 - 0.01 <= st_ < G1) else 9)
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, NEXT, 16, r"\fad(200,0)", 2)
     head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
     open(path, "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
@@ -276,7 +294,8 @@ def bgm():
 
 def build_sfx():
     bgm()
-    add(moan(0.7, 120), 0.0, 0.2)                                                       # 0秒目：ひくいうなり
+    add(moan(0.7, 120), 0.0, 0.2)
+    if GAME: add(tone(1320, 0.5, 0.18) * 0.5, G0 + 0.05, 0.25); add(tone(1046, 0.7, 0.25) * 0.5, G0 + 0.3, 0.25)   # ゲーム紹介：ぴん・ぽーん（ゲームの入店チャイム）                                                       # 0秒目：ひくいうなり
     add(unravel(1.0), HODOKE + 0.25, 0.6); add(K.whoosh(0.3), HODOKE + 0.3, 0.3)       # 引っぱる → くるくる
     for k in range(3): add(K.whoosh(0.2), HODOKE + 0.5 + 0.25 * k, 0.25, 0.5 * (-1) ** k)
     add(K.hit(1.0), UUU, 0.3)
@@ -344,11 +363,19 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb36_ui.ass" + ("[u0]" if OVER else "[v]")
+    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb36_ui.ass" + ("[u0]" if (OVER or GAME) else "[v]")
     ins = []
+    if GAME:   # スマホの画面（ASS の 172..548 x 230..1044 → 1080x1920 で 576x1024 くらい）に、ゲームの録画を重ねる
+        ins += ["-i", GAME_CLIP]; gi = 2
+        fc += ";[%d:v]setpts=PTS-STARTPTS+%.3f/TB,scale=564:1002[gc];[u0][gc]overlay=x=258:y=345:eof_action=pass:enable='between(t,%.3f,%.3f)'%s" % (
+            gi, G0, G0, G1, "[g0]" if OVER else "[v]")
+        OVER_IN = "[g0]"; base = 3
+    else:
+        OVER_IN = "[u0]"; base = 2
     for k, (png, x, y, t0, t1) in enumerate(OVER):
         ins += ["-loop", "1", "-i", png]
-        fc += ";[u%d][%d:v]overlay=x=%d-overlay_w/2:y=%d-overlay_h/2:enable='between(t,%.3f,%.3f)'%s" % (k, k + 2, x * 1.5, y * 1.5, t0, t1, "[u%d]" % (k + 1) if k + 1 < len(OVER) else "[v]")
+        src_ = OVER_IN if k == 0 else "[u%d]" % k
+        fc += ";%s[%d:v]overlay=x=%d-overlay_w/2:y=%d-overlay_h/2:enable='between(t,%.3f,%.3f)'%s" % (src_, k + base, x * 1.5, y * 1.5, t0, t1, "[u%d]" % (k + 1) if k + 1 < len(OVER) else "[v]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", src, "-i", wav] + ins + [
                     "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-preset", "slow", "-maxrate", "16M", "-bufsize", "32M",

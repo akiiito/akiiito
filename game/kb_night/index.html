@@ -488,7 +488,7 @@ function boot(prev) {
     $("barTxt").textContent = `店を読みこみ中… ${(e.loaded / 1048576).toFixed(1)} MB`;
   }, fail);
 }
-if (location.hash === "#debug") window.__kb = {cur: () => cur, finish, begin, setNight: n => { st.night = n; }, setMode: m => { mode = m; }, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
+if (location.hash === "#debug") window.__kb = {cur: () => cur, setCur: a => { cur = a; setAnomaly(a); }, finish, begin, setNight: n => { st.night = n; }, setMode: m => { mode = m; }, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
 $("bStart").onclick = () => { audioStart(); $("intro").hidden = true; begin("five"); };
 $("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("endless"); };
 $("bRank").onclick = () => {
