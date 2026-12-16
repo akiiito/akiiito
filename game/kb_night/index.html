@@ -263,7 +263,8 @@ function boot(prev) {
   if (prev && prev.night) Object.assign(st, prev);
   window.claude?.hot?.snapshot?.(() => ({night: st.night, found: st.found, missed: st.missed}));
   const tl = new THREE.TextureLoader();
-  new THREE.GLTFLoader().load("store.json", g => {
+  // ページの安全設定で data: URL が読めないので、JSON の中の店データを自分でほどいて GLB にしてから渡す
+  const onLoad = g => {
     store = g.scene; restyle(store); scene.add(store); buildProps();
     const poster = byName("poster");
     if (poster) { poster.material = poster.material.clone(); saved.posterMap = poster.material.map; }
@@ -278,10 +279,25 @@ function boot(prev) {
     $("barTxt").textContent = "準備ができました"; $("bar").firstElementChild.style.width = "100%";
     $("bStart").disabled = false; $("bStart").focus();
     requestAnimationFrame(frame);
+  };
+  const fail = err => { console.error(err); $("barTxt").textContent = "店を読みこめませんでした。ページを開きなおしてください"; };
+  const fl = new THREE.FileLoader(); fl.setResponseType("json");
+  fl.load("store.json", j => {
+    try {
+      const b64 = j.buffers[0].uri.split(",")[1], bin = atob(b64), n = bin.length, pad = (4 - n % 4) % 4;
+      delete j.buffers[0].uri;
+      let js = new TextEncoder().encode(JSON.stringify(j)); const jp = (4 - js.length % 4) % 4;
+      const tot = 12 + 8 + js.length + jp + 8 + n + pad, buf = new ArrayBuffer(tot), dv = new DataView(buf), u8 = new Uint8Array(buf);
+      dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, tot, true);
+      dv.setUint32(12, js.length + jp, true); dv.setUint32(16, 0x4E4F534A, true); u8.set(js, 20); u8.fill(0x20, 20 + js.length, 20 + js.length + jp);
+      let o = 20 + js.length + jp; dv.setUint32(o, n + pad, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8;
+      for (let i = 0; i < n; i++) u8[o + i] = bin.charCodeAt(i);
+      new THREE.GLTFLoader().parse(buf, "", onLoad, fail);
+    } catch (err) { fail(err); }
   }, e => {
     const tot = e.total || 4400000; $("bar").firstElementChild.style.width = Math.min(100, 100 * e.loaded / tot) + "%";
     $("barTxt").textContent = `店を読みこみ中… ${(e.loaded / 1048576).toFixed(1)} MB`;
-  }, () => { $("barTxt").textContent = "店を読みこめませんでした。ページを開きなおしてください"; });
+  }, fail);
 }
 if (location.hash === "#debug") window.__kb = {scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
 $("bStart").onclick = () => { $("intro").hidden = true; startNight(); };
