@@ -27,11 +27,13 @@ def tag(d, xy, text, bg, fg=(255, 255, 255)):
 
 def main():
     out = Image.new("RGB", (W, H), (10, 8, 18))
-    left = crop_face("s_ushi_cu", "futa", 700, 0.8)
+    left = crop_face("s_ushi_cu", "futa", 700, 0.85)
     left = Image.blend(left, Image.new("RGB", left.size, (110, 20, 30)), 0.15)
     right = crop_face("s_rei_cu_futa", "rei", 640, 1.0)
     out.paste(left, (0, 0)); out.paste(right, (W - 640, 0))
-    front = crop_face("s_futa_cu_shock", "futa", 230, 1.4).resize((230, 230))       # 前の口（顔）の小窓
+    im, meta = M.still("s_futa_cu_shock"); c = meta["chars"]["futa"]                  # 前の口（顔）の小窓：顔のまわりを正方形で切る
+    cx, cy, half = int(c["x"] * M.W), int(c["y"] * M.H + 0.06 * M.H), int(0.17 * M.H)
+    front = im.crop((cx - half, cy - half, cx + half, cy + half)).resize((230, 230), Image.LANCZOS)
     d = ImageDraw.Draw(out)
     d.rectangle((318, 418, 552, 652), fill=(255, 255, 255)); out.paste(front, (320, 420))
     d.polygon([(610, 0), (700, 0), (650, H), (560, H)], fill=(10, 10, 16))
