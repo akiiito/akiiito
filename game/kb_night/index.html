@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>深夜2時の夜勤</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="アニメ『深夜2時のコンビニ ―異形接客マニュアル―』の店を、一人称で歩き回れるブラウザゲームの試作。店内を見て、いつもとちがう所（異変）があるかを店員レイに報告し、5晩つづけて正しく報告できたら勤務終了。3Dの深夜のコンビニ、異変さがし、間違い探し系のホラーコメディ。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,6 +56,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .share{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 14px}
 .share a,.share button{font:inherit;font-weight:900;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;text-decoration:none;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .share .x{background:#111}.share .line{background:#06c755}.share .cp{background:#5a6b85}
+.modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.go.alt{background:#1d2436}
+.linkb{background:none;box-shadow:none;color:var(--green);text-decoration:underline;font-size:15px;min-height:44px;margin-top:6px}
+.rank{background:#fff;border-radius:14px;padding:12px 14px;margin:6px 0 14px;text-align:left}.rank h3{margin:0 0 6px;font-size:17px;text-align:center}
+.rank ol{margin:0;padding:0;list-style:none;font-size:15px}.rank li{display:grid;grid-template-columns:2.2em 1fr auto;gap:6px;padding:4px 2px;border-bottom:1px dashed #ddd}
+.rank li.me{background:#fff3c4;font-weight:900}.rank li small{color:#777;font-size:12px}.rank .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rform{display:flex;gap:8px;margin-top:10px}.rform input{flex:1;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}
+.rform button{min-height:44px;font-size:16px;background:var(--orange);color:#fff}.rnote{font-size:13px;color:#6b5a3e;margin:6px 0 0;text-align:center}
 #shareTxt{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px solid #ccc;padding:6px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}.receipt .red{color:var(--red);font-weight:900;text-align:center;margin-top:8px}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none;transform:translate(-50%,-50%);display:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.55)}
@@ -63,7 +71,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 
 <div id="view"></div>
-<div class="hud" id="top" hidden><div class="tag" id="nightTag"><b id="night">1</b> 夜目 ／ 5</div><div class="tr"><div class="tag" id="clock">2:00</div><button id="bMute" aria-label="音を消す">♪ 音あり</button></div></div>
+<div class="hud" id="top" hidden><div class="tag" id="nightTag"><b id="night">1</b> 夜目 ／ <span id="goal">5</span></div><div class="tr"><div class="tag" id="clock">2:00</div><button id="bMute" aria-label="音を消す">♪ 音あり</button></div></div>
 <div class="hud" id="bottom" hidden>
   <div id="hint">左で歩く・右で見まわす（PC：WASD／矢印・ドラッグ）</div>
   <div class="row"><button class="ok" id="bNone">異常なし</button><button class="ng" id="bSome">異常あり</button></div>
@@ -78,10 +86,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="say"><div class="face rei">レイ</div><p>…今夜から、店内の見回りを、お願いします。</p></div>
     <div class="rule"><b>其の一</b>　店の中を歩いて、いつもとちがう所がないか見る</div>
     <div class="rule"><b>其の二</b>　「異常なし」か「異常あり」を、レイに報告する</div>
-    <div class="rule"><b>其の三</b>　5晩つづけて正しく報告できたら、勤務終了</div>
+    <div class="rule"><b>其の三</b>　5晩つづけて正しく報告できたら、勤務終了<br><b>無限モード</b>　まちがえるまで、夜は終わらない。何晩つづくか、ランキングで競う</div>
     <p style="font-size:14px;color:#6b5a3e">1晩目は、いつもの店です。よく覚えておいてください。</p>
     <div id="bar"><i></i></div><div id="barTxt">店を読みこみ中…</div>
-    <button class="go" id="bStart" disabled>勤務をはじめる</button>
+    <div class="modes"><button class="go" id="bStart" disabled>5晩モード</button><button class="go alt" id="bEndless" disabled>無限モード</button></div>
+    <button class="linkb" id="bRank">無限モードのランキングを見る</button>
   </div>
 </div>
 <div class="sheet" id="result" hidden><div class="card" id="resultCard"></div></div>
@@ -104,7 +113,7 @@ const ANOM = [
   {id: "shadow", where: "ドアの外", what: "大きな影が、こちらを見ていた"},
   {id: "bandage", where: "床", what: "包帯が、ドアの外までのびていた"},
 ];
-let st = {night: 1, found: 0, missed: 0, best: 0, t0: 0};
+let st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}, mode = "five";
 // 遊び方の記録（夜勤タイプ診断に使う）。最初からやりなおすまで、ためていく
 const newLog = () => ({dist: 0, time: 0, detail: 0, nights: 0, says: 0, decide: []});
 let lg = newLog();
@@ -285,15 +294,17 @@ function report(saidSome) {
   const right = saidSome === !!cur; let h = ""; voiceStop(); sfx("tap", 0.6);
   if (right) {
     if (cur) st.found++;
-    sfx("ok", 0.8); if (st.night < GOAL) voice(cur ? "v_good" : "v_ok", 0.35);
+    sfx("ok", 0.8); if (mode === "endless" || st.night < GOAL) voice(cur ? "v_good" : "v_ok", 0.35);
     h += `<h1>${st.night} 夜目　クリア</h1>` + say("rei", cur ? "…よく、見てますね" : "…問題ありません。次の夜です");
     if (cur) h += `<div class="reveal">異変：<b>${esc(cur.where)}</b>　${esc(cur.what)}</div>`;
     st.night++;
-    if (st.night > GOAL) return finish();
+    if (mode === "five" && st.night > GOAL) return finish();
     h += `<button class="go" id="bNext">${st.night} 夜目へ</button>`;
   } else {
     st.missed++;
-    sfx("ng", 0.9); sfx("reveal", 0.7); voice(cur ? "v_miss" : "v_none", 0.5); voice("v_retry", 0.25);
+    sfx("ng", 0.9); sfx("reveal", 0.7); voice(cur ? "v_miss" : "v_none", 0.5);
+    if (mode === "endless") return finish();
+    voice("v_retry", 0.25);
     h += `<h1 style="color:var(--red)">報告ミス</h1>` + say("shin", cur ? "ええっ！ 見のがしてました！" : "なにも、なかったのに…！");
     h += `<div class="reveal">${cur ? `異変：<b>${esc(cur.where)}</b>　${esc(cur.what)}` : "この夜は、いつもの店でした"}</div>`;
     h += say("rei", "…1晩目から、やりなおしです");
@@ -332,34 +343,102 @@ function diagnose() {
   return {code, sc, ax, t: TYPES[code]};
 }
 const GAME_URL = "https://claude.ai/artifact/Guso919Bg5RUM41rwVWzHz";
+const getBest = () => { try { return +localStorage.getItem("kbnight_best") || 0; } catch (e) { return 0; } };
 function finish() {
-  const lines = [["見回り", "5晩"], ["見つけた異変", st.found + "件"], ["見のがし", st.missed + "件"]];
+  const endless = mode === "endless", score = st.night - 1;        // 無限モード：まちがえる前までに、正しく報告できた夜の数
+  const best = endless ? Math.max(getBest(), score) : 0;
+  if (endless) try { localStorage.setItem("kbnight_best", best); } catch (e) {}
+  const lines = endless ? [["連続で見回った夜", score + "晩"], ["見つけた異変", st.found + "件"], ["自己ベスト", best + "晩"]]
+                        : [["見回り", "5晩"], ["見つけた異変", st.found + "件"], ["見のがし", st.missed + "件"]];
   const r = diagnose(), [name, desc, like, rei] = r.t;
   const bars = r.ax.map((a, k) => { const p = Math.round(r.sc[k] * 100), on = r.sc[k] >= 0.5;
     return `<div class="axis"><span class="${on ? "on" : ""}">${a[2]}</span><i><u style="width:${p}%"></u></i><span class="${on ? "" : "on"}">${a[3]}</span></div>`; }).join("");
-  const text = `深夜2時のコンビニで夜勤してきた。\n夜勤タイプは【${r.code} ${name}】（似ている：${like}）\n見つけた異変 ${st.found}件・見のがし ${st.missed}件\nあなたは何タイプ？`;
+  const head = endless ? `無限モードで、${score}晩つづけて見回った。` : "深夜2時のコンビニで夜勤してきた。";
+  const text = `${head}\n夜勤タイプは【${r.code} ${name}】（似ている：${like}）\n` + (endless ? "あなたは何晩もつ？" : `見つけた異変 ${st.found}件・見のがし ${st.missed}件\nあなたは何タイプ？`);
   const full = text + "\n" + GAME_URL + "\n#深夜2時のコンビニ";
-  $("resultCard").innerHTML = `<h1>勤務終了</h1>${say("rei", "…おつかれさまでした。また、深夜2時に")}
-    <div class="receipt"><h2>深夜2時のコンビニ</h2><div class="c">2:59　担当 レイ（見回り：あなた）</div>
+  $("resultCard").innerHTML = `<h1${endless ? ' style="color:var(--red)"' : ""}>${endless ? "勤務終了（無限）" : "勤務終了"}</h1>${say("rei", endless ? "…ここまでです。おつかれさまでした" : "…おつかれさまでした。また、深夜2時に")}
+    <div class="receipt"><h2>深夜2時のコンビニ</h2><div class="c">${endless ? "無限モード" : "2:59"}　担当 レイ（見回り：あなた）</div>
     ${lines.map(([a, b]) => `<div class="l"><span>${a}</span><span>${b}</span></div>`).join("")}<hr>
     <div class="type"><small>あなたの夜勤タイプ</small><b>${r.code}</b><span>${esc(name)}</span></div>${bars}
     <div class="desc">${esc(desc)}</div><div class="like">似ている：${esc(like)}</div><div class="like">レイ「${esc(rei)}」</div><hr>
-    <div class="l tot"><span>お給料</span><span>肉まん 1こ</span></div><div class="red">深夜手当　異界払い</div></div>
+    <div class="l tot"><span>お給料</span><span>${endless ? `肉まん ${Math.max(1, score)}こ` : "肉まん 1こ"}</span></div><div class="red">深夜手当　異界払い</div></div>
+    ${endless ? '<div class="rank" id="rankBox"></div>' : ""}
     <div class="share">
       <a class="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(GAME_URL)}&hashtags=${encodeURIComponent("深夜2時のコンビニ")}">Xでシェア</a>
       <a class="line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(full)}">LINEで送る</a>
       <button class="cp" id="bCopy">結果をコピー</button>${navigator.share ? '<button class="cp" id="bShare">ほかのアプリで共有</button>' : ""}
     </div>
     <textarea id="shareTxt" rows="5" readonly hidden></textarea>
-    <p style="font-size:14px;color:#6b5a3e">アニメ本編も、深夜2時に。</p><button class="go" id="bAgain">もう一度、勤務する</button>`;
+    <p style="font-size:14px;color:#6b5a3e">アニメ本編も、深夜2時に。</p>
+    <div class="modes"><button class="go" id="bAgain">もう一度（${endless ? "無限" : "5晩"}）</button><button class="go alt" id="bOther">${endless ? "5晩モード" : "無限モード"}へ</button></div>`;
   $("result").hidden = false; sfx("printer", 0.7); voice("v_end", 0.9);
+  if (endless) showRank($("rankBox"), {score, type: r.code});
   $("bCopy").onclick = async () => {
     try { await navigator.clipboard.writeText(full); $("bCopy").textContent = "コピーしました"; return; } catch (e) {}
     const ta = $("shareTxt"); ta.value = full; ta.hidden = false; ta.focus(); ta.select(); $("bCopy").textContent = "下の文を長押しでコピー";
   };
   if ($("bShare")) $("bShare").onclick = () => navigator.share({text: full}).catch(() => {});
-  $("bAgain").onclick = () => { st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}; lg = newLog(); last = null; startNight(); };
+  $("bAgain").onclick = () => begin(mode);
+  $("bOther").onclick = () => begin(endless ? "five" : "endless");
   save();
+}
+function begin(m) {
+  mode = m; st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}; lg = newLog(); last = null;
+  $("goal").textContent = m === "endless" ? "∞" : String(GOAL); voiceStop(); startNight();
+}
+
+// ---------------------------------------------------------------- 無限モードのランキング（このページの共有データ）
+// ranks/<見ている人のid> に1人1件：{name, best, type, at}。だれでも読めて、書けるのは自分の分だけ
+const cap = {db: null, user: null, id: null};
+const capReady = (async () => {
+  const c = window.claude; if (!c || !c.use) return;
+  try {
+    const [db, user] = await Promise.all([c.use("db"), c.use("user")]); cap.db = db; cap.user = user;
+    if (user) cap.id = await user.id();
+  } catch (e) {}
+})();
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({code: "timeout"}), ms))]);
+async function showRank(box, mine) {
+  box.innerHTML = '<h3>無限モード ランキング</h3><ol><li><span></span><span class="n">読みこみ中…</span><span></span></li></ol><p class="rnote"></p>';
+  const ol = box.querySelector("ol"), note = box.querySelector(".rnote");
+  try { await withTimeout(capReady, 12000); } catch (e) {}
+  if (!cap.db) { ol.innerHTML = ""; note.textContent = "このページの開き方では、ランキングを使えません（ログインして開くと見られます）"; return; }
+  let rows = [];
+  const load = async () => {
+    const q = await withTimeout(cap.db.collection("ranks").orderBy("best", "desc").limit(30).get(), 10000);
+    rows = q.docs.map(d => ({id: d.id, ...d.data()})).filter(d => typeof d.best === "number");
+    ol.innerHTML = "";
+    if (!rows.length) { ol.innerHTML = '<li><span></span><span class="n">まだだれもいません</span><span></span></li>'; return; }
+    rows.slice(0, 20).forEach((d, k) => {
+      const li = document.createElement("li"); if (d.id === cap.id) li.className = "me";
+      const a = document.createElement("span"); a.textContent = (k + 1) + "位";
+      const b = document.createElement("span"); b.className = "n"; b.textContent = String(d.name || "名なし").slice(0, 10) + " ";
+      const sm = document.createElement("small"); sm.textContent = typeof d.type === "string" ? d.type.slice(0, 4) : ""; b.appendChild(sm);
+      const c = document.createElement("span"); c.textContent = d.best + "晩";
+      li.append(a, b, c); ol.appendChild(li);
+    });
+  };
+  try { await load(); } catch (e) { ol.innerHTML = ""; note.textContent = "ランキングを読みこめませんでした"; return; }
+  if (!mine) return;
+  const mineRow = rows.find(d => d.id === cap.id);
+  const can = cap.user && cap.id ? await cap.user.can("data.write").catch(() => null) : false;
+  if (!cap.id || can === false) { note.textContent = "このページは見るだけの共有なので、ランキングへの登録はできません"; return; }
+  if (mineRow && mineRow.best >= mine.score) { note.textContent = `あなたの記録：${mineRow.best}晩（今回は更新ならず）`; return; }
+  const form = document.createElement("div"); form.className = "rform";
+  const inp = document.createElement("input"); inp.maxLength = 10; inp.placeholder = "ニックネーム"; inp.setAttribute("aria-label", "ニックネーム");
+  try { inp.value = (mineRow && mineRow.name) || localStorage.getItem("kbnight_name") || ""; } catch (e) {}
+  const btn = document.createElement("button"); btn.textContent = "登録";
+  form.append(inp, btn); box.appendChild(form);
+  note.textContent = `${mine.score}晩で登録できます。本名ではなく、ニックネームを入れてください`;
+  btn.onclick = async () => {
+    const name = inp.value.trim().slice(0, 10); if (!name) { inp.focus(); return; }
+    btn.disabled = true;
+    try {
+      await cap.db.doc("ranks/" + cap.id).set({name, best: mine.score, type: mine.type, at: Date.now()});
+      try { localStorage.setItem("kbnight_name", name); } catch (e) {}
+      form.remove(); note.textContent = "登録しました"; await load();
+    } catch (e) { btn.disabled = false; note.textContent = e && e.code === "invalid_argument" ? "このページでは登録できません（見るだけの共有）" : "登録できませんでした。もう一度おしてください"; }
+  };
 }
 $("bNone").onclick = () => report(false); $("bSome").onclick = () => report(true);
 addEventListener("keydown", e => { if (!playing) return; if (e.code === "KeyN") report(false); if (e.code === "KeyY") report(true); });
@@ -384,7 +463,7 @@ function boot(prev) {
     const near = P(1.0, 0.8, 2.8); const ctr = m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrixWorld); }; tubes.sort((a, b) => ctr(a).distanceTo(near) - ctr(b).distanceTo(near));
     saved.tube = tubes[0] || null; if (saved.tube) saved.tubeMat = saved.tube.material;
     $("barTxt").textContent = "準備ができました"; $("bar").firstElementChild.style.width = "100%";
-    $("bStart").disabled = false; $("bStart").focus();
+    $("bStart").disabled = false; $("bEndless").disabled = false; $("bStart").focus();
     requestAnimationFrame(frame);
   };
   const fail = err => { console.error(err); $("barTxt").textContent = "店を読みこめませんでした。ページを開きなおしてください"; };
@@ -406,8 +485,13 @@ function boot(prev) {
     $("barTxt").textContent = `店を読みこみ中… ${(e.loaded / 1048576).toFixed(1)} MB`;
   }, fail);
 }
-if (location.hash === "#debug") window.__kb = {finish, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
-$("bStart").onclick = () => { audioStart(); $("intro").hidden = true; startNight(); };
+if (location.hash === "#debug") window.__kb = {cur: () => cur, finish, begin, setNight: n => { st.night = n; }, setMode: m => { mode = m; }, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
+$("bStart").onclick = () => { audioStart(); $("intro").hidden = true; begin("five"); };
+$("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("endless"); };
+$("bRank").onclick = () => {
+  $("resultCard").innerHTML = '<div class="rank" id="rankBox"></div><button class="go" id="bClose">もどる</button>'; $("result").hidden = false;
+  $("bClose").onclick = () => { $("result").hidden = true; }; showRank($("rankBox"), null);
+};
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
 </script>
