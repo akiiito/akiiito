@@ -33,7 +33,7 @@ WIN_HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN) else []
 # ゲーム紹介（2026-12-17 ユーザー指示「次の話にこのゲーム組み込んで」）：レシートのあと・決め台詞の前で絵を止め、スマホの中で実際のゲーム画面を見せる。
 # 決め台詞のあと3秒以内に予告（§19 F1）を守るため、決め台詞の後ろではなく前に置く
 GAME = os.environ.get("KB36_GAME", "1") == "1"
-GAME_AT, GAME_HOLD = TM.TAG - 0.15, 2.6
+GAME_AT, GAME_HOLD = TM.TAG - 0.15, 4.7   # 歩く場面2.58秒＋結果のレシート（キャラ診断）2.1秒
 GAME_CLIP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb36_game_clip.mp4")   # game/record_game_clip.js で録画
 HOLDS = WIN_HOLDS + ([(GAME_AT, GAME_HOLD)] if GAME else [])
 def sh(t): return t + sum(h for a, h in HOLDS if t >= a)
@@ -44,7 +44,8 @@ R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2)); add = R.add
 HOLD = bool(HOLDS); HOLD_AT = WIN_HOLDS[0][0] if WIN_HOLDS else 0.0
 HOLD_LINES = [(HOLD_AT + 0.3, HOLD_AT + 1.45, "…よく、\\N見てますね", "よく、みてますね", "normal", "rei")] if WIN_HOLDS else []
 G1 = sh(GAME_AT); G0 = G1 - GAME_HOLD                    # 出来上がりの動画での、ゲーム紹介の時刻
-if GAME: HOLD_LINES += [(G0 + 0.55, G0 + 1.9, "…この店、\\N歩けます", "このみせ、あるけます", "normal", "rei")]
+if GAME: HOLD_LINES += [(G0 + 0.55, G0 + 1.9, "…この店、\\N歩けます", "このみせ、あるけます", "normal", "rei"),
+                       (G0 + 2.75, G0 + 4.4, "…あなたは、\\Nどのキャラですか", "あなたは、どのきゃらですか", "normal", "rei")]
 MUM_VOICE = int(os.environ.get("MUM_VOICE", "1310138978"))         # 阿井田 茂（Far）：包帯ごしの、こもった声
 R.VV_CAST.update({
     "rei": (888753763, 888753763, -0.03, 1.05, 0.7),        # レイ：低めで淡々
@@ -216,7 +217,8 @@ def build_ui(path):
         T(360, 118, 58, "&H30E0FF&", "この店、実は遊べます", G0, G1, 22, pop, 5)
         T(360, 192, 34, "&HFFFFFF&", "ブラウザゲーム『深夜2時の夜勤』", G0 + 0.1, G1, 22, pop, 3)
         S(G0, G1, "m 158 238 b 158 226 168 216 180 216 l 540 216 b 552 216 562 226 562 238 l 562 890 b 562 902 552 912 540 912 l 180 912 b 168 912 158 902 158 890", "&H101010&", "&H00&", 21, r"\fad(120,0)")
-        T(360, 962, 34, "&HFFFFFF&", "店を歩いて、異変をさがせ", G0 + 0.2, G1, 22, pop, 3)
+        T(360, 962, 34, "&HFFFFFF&", "店を歩いて、異変をさがせ", G0 + 0.2, G0 + 2.58, 22, pop, 3)
+        T(360, 962, 34, "&HFFFFFF&", "最後に、あなたを店のキャラでたとえます", G0 + 2.62, G1, 22, pop, 3)
         T(360, 1020, 40, "&H30E0FF&", "▶ プロフィールのリンクから", G0 + 0.3, G1, 22, pop, 4)
     # ---- §19 C5：決め台詞のあと、夜勤あるある「ご自宅用？ プレゼント用？」（固定コメントでレイが返す）
     S(TAG + 0.9, NEXT - 0.05, rect(40, 940, 680, 1060), "&H000000&", "&H30&", 14, pop)
