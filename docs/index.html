@@ -1,7 +1,17 @@
+<!doctype html>
+<html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>深夜2時の夜勤</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="description" content="アニメ『深夜2時のコンビニ』の店を歩いて、異変をさがすブラウザゲーム。最後に、あなたを店のキャラでたとえます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="深夜2時の夜勤 ― 店を歩いて、異変をさがせ">
+<meta property="og:description" content="アニメ『深夜2時のコンビニ』の店を歩いて、異変をさがすブラウザゲーム。最後に、あなたを店のキャラでたとえます。">
+<meta property="og:url" content="https://akiiito.github.io/akiiito/">
+<meta property="og:image" content="https://akiiito.github.io/akiiito/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="chara/rei.jpg">
 <meta name="claude:search" content="アニメ『深夜2時のコンビニ ―異形接客マニュアル―』の店を、一人称で歩き回れるブラウザゲームの試作。店内を見て、いつもとちがう所（異変）があるかを店員レイに報告し、5晩つづけて正しく報告できたら勤務終了。3Dの深夜のコンビニ、異変さがし、間違い探し系のホラーコメディ。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -345,7 +355,7 @@ function diagnose() {
   const code = ax.map((a, k) => sc[k] >= 0.5 ? a[0] : a[1]).join("");
   return {code, sc, ax, t: TYPES[code]};
 }
-const GAME_URL = "https://claude.ai/artifact/Guso919Bg5RUM41rwVWzHz";
+const GAME_URL = "https://akiiito.github.io/akiiito/";
 const getBest = () => { try { return +localStorage.getItem("kbnight_best") || 0; } catch (e) { return 0; } };
 function finish() {
   const endless = mode === "endless", score = st.night - 1;        // 無限モード：まちがえる前までに、正しく報告できた夜の数
@@ -390,30 +400,54 @@ function begin(m) {
   $("goal").textContent = m === "endless" ? "∞" : String(GOAL); voiceStop(); startNight();
 }
 
-// ---------------------------------------------------------------- 無限モードのランキング（このページの共有データ）
-// ranks/<見ている人のid> に1人1件：{name, best, type, at}。だれでも読めて、書けるのは自分の分だけ
-const cap = {db: null, user: null, id: null};
-const capReady = (async () => {
-  const c = window.claude; if (!c || !c.use) return;
-  try {
-    const [db, user] = await Promise.all([c.use("db"), c.use("user")]); cap.db = db; cap.user = user;
-    if (user) cap.id = await user.id();
-  } catch (e) {}
-})();
+// ---------------------------------------------------------------- 無限モードのランキング
+// 置き場所は2通り：
+//  ・GitHub Pages など普通のサイト → Firebase（だれでも見られる。登録したい人だけ Google でログイン）
+//  ・claude.ai の中 → そのページの共有データ
+// ranks/<その人のid> に1人1件：{name, best, type, at}。書けるのは自分の分だけ（Firestore のルールで守る）
+// Firebase の設定。Firebase コンソールの「ウェブアプリの設定」をそのまま貼る（公開してよい値）。null のあいだは「準備中」
+const FIREBASE = null;
+const FB_VER = "10.12.2";
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({code: "timeout"}), ms))]);
+let backendP = null;
+function getBackend() {
+  return backendP ||= (async () => {
+    const c = window.claude;
+    if (c && c.use) {                                          // claude.ai の中
+      const [db, user] = await Promise.all([c.use("db"), c.use("user")]);
+      const id = user ? await user.id() : null;
+      return {kind: "claude", id: () => id, needLogin: false,
+        canWrite: async () => !!(id && await user.can("data.write").catch(() => null) !== false),
+        list: async () => (await db.collection("ranks").orderBy("best", "desc").limit(30).get()).docs.map(d => ({id: d.id, ...d.data()})),
+        save: (uid, v) => db.doc("ranks/" + uid).set({...v, at: Date.now()})};
+    }
+    if (!FIREBASE) return null;
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A, Au, F] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(base + f)));
+    const app = A.initializeApp(FIREBASE), auth = Au.getAuth(app), db = F.getFirestore(app);
+    await auth.authStateReady();
+    return {kind: "firebase", id: () => auth.currentUser ? auth.currentUser.uid : null, needLogin: true,
+      canWrite: async () => !!auth.currentUser,
+      login: async () => (await Au.signInWithPopup(auth, new Au.GoogleAuthProvider())).user.uid,
+      logout: () => Au.signOut(auth),
+      list: async () => (await F.getDocs(F.query(F.collection(db, "ranks"), F.orderBy("best", "desc"), F.limit(30)))).docs.map(d => ({id: d.id, ...d.data()})),
+      save: (uid, v) => F.setDoc(F.doc(db, "ranks", uid), {...v, at: F.serverTimestamp()})};
+  })().catch(e => { backendP = null; throw e; });
+}
+const inApp = () => /Line\/|Instagram|FBAN|FBAV|TikTok|YouTube|; wv\)/i.test(navigator.userAgent);
 async function showRank(box, mine) {
   box.innerHTML = '<h3>無限モード ランキング</h3><ol><li><span></span><span class="n">読みこみ中…</span><span></span></li></ol><p class="rnote"></p>';
   const ol = box.querySelector("ol"), note = box.querySelector(".rnote");
-  try { await withTimeout(capReady, 12000); } catch (e) {}
-  if (!cap.db) { ol.innerHTML = ""; note.textContent = "このページの開き方では、ランキングを使えません（ログインして開くと見られます）"; return; }
+  let be = null;
+  try { be = await withTimeout(getBackend(), 15000); } catch (e) {}
+  if (!be) { ol.innerHTML = ""; note.textContent = FIREBASE || window.claude ? "ランキングを読みこめませんでした" : "ランキングは準備中です"; return; }
   let rows = [];
   const load = async () => {
-    const q = await withTimeout(cap.db.collection("ranks").orderBy("best", "desc").limit(30).get(), 10000);
-    rows = q.docs.map(d => ({id: d.id, ...d.data()})).filter(d => typeof d.best === "number");
+    rows = (await withTimeout(be.list(), 10000)).filter(d => typeof d.best === "number");
     ol.innerHTML = "";
     if (!rows.length) { ol.innerHTML = '<li><span></span><span class="n">まだだれもいません</span><span></span></li>'; return; }
     rows.slice(0, 20).forEach((d, k) => {
-      const li = document.createElement("li"); if (d.id === cap.id) li.className = "me";
+      const li = document.createElement("li"); if (d.id === be.id()) li.className = "me";
       const a = document.createElement("span"); a.textContent = (k + 1) + "位";
       const b = document.createElement("span"); b.className = "n"; b.textContent = String(d.name || "名なし").slice(0, 10) + " ";
       const sm = document.createElement("small"); sm.textContent = typeof d.type === "string" ? (TYPES[d.type] ? TYPES[d.type][0] : d.type).slice(0, 8) : ""; b.appendChild(sm);
@@ -422,22 +456,47 @@ async function showRank(box, mine) {
     });
   };
   try { await load(); } catch (e) { ol.innerHTML = ""; note.textContent = "ランキングを読みこめませんでした"; return; }
-  if (!mine) return;
-  const mineRow = rows.find(d => d.id === cap.id);
-  const can = cap.user && cap.id ? await cap.user.can("data.write").catch(() => null) : false;
-  if (!cap.id || can === false) { note.textContent = "このページは見るだけの共有なので、ランキングへの登録はできません"; return; }
+  if (!mine) {
+    if (be.kind === "firebase" && be.id()) addLogout();
+    note.textContent = note.textContent || (be.kind === "firebase" ? "無限モードを遊んだあとに、登録できます（登録したい人だけ）" : "");
+    return;
+  }
+  function addLogout() {
+    const o = document.createElement("button"); o.className = "linkb"; o.textContent = "ログアウト";
+    o.onclick = async () => { await be.logout(); o.remove(); showRank(box, mine); }; box.appendChild(o);
+  }
+  if (be.kind === "firebase" && !be.id()) {                    // ログインは、登録したい人だけ
+    const lb = document.createElement("button"); lb.className = "go"; lb.textContent = "Googleでログインして登録"; box.appendChild(lb);
+    note.textContent = `${mine.score}晩。ランキングに名前をのせたい人だけ、ログインしてください（のせるのはニックネームだけです）`;
+    lb.onclick = async () => {
+      lb.disabled = true;
+      try { await be.login(); lb.remove(); showRank(box, mine); }
+      catch (e) {
+        lb.disabled = false;
+        const c = e && e.code || "";
+        note.textContent = c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "ログインをやめました"
+          : inApp() || c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment"
+            ? "アプリの中のブラウザではログインできないことがあります。右上のメニューから「ブラウザで開く」を選んでください"
+            : "ログインできませんでした。もう一度おしてください";
+      }
+    };
+    return;
+  }
+  const id = be.id(), mineRow = rows.find(d => d.id === id);
+  if (!(await be.canWrite())) { note.textContent = "このページは見るだけの共有なので、ランキングへの登録はできません"; return; }
+  if (be.kind === "firebase") addLogout();
   if (mineRow && mineRow.best >= mine.score) { note.textContent = `あなたの記録：${mineRow.best}晩（今回は更新ならず）`; return; }
   const form = document.createElement("div"); form.className = "rform";
   const inp = document.createElement("input"); inp.maxLength = 10; inp.placeholder = "ニックネーム"; inp.setAttribute("aria-label", "ニックネーム");
   try { inp.value = (mineRow && mineRow.name) || localStorage.getItem("kbnight_name") || ""; } catch (e) {}
   const btn = document.createElement("button"); btn.textContent = "登録";
-  form.append(inp, btn); box.appendChild(form);
+  form.append(inp, btn); box.insertBefore(form, note.nextSibling);
   note.textContent = `${mine.score}晩で登録できます。本名ではなく、ニックネームを入れてください`;
   btn.onclick = async () => {
     const name = inp.value.trim().slice(0, 10); if (!name) { inp.focus(); return; }
     btn.disabled = true;
     try {
-      await cap.db.doc("ranks/" + cap.id).set({name, best: mine.score, type: mine.type, at: Date.now()});
+      await withTimeout(be.save(id, {name, best: mine.score, type: mine.type}), 10000);
       try { localStorage.setItem("kbnight_name", name); } catch (e) {}
       form.remove(); note.textContent = "登録しました"; await load();
     } catch (e) { btn.disabled = false; note.textContent = e && e.code === "invalid_argument" ? "このページでは登録できません（見るだけの共有）" : "登録できませんでした。もう一度おしてください"; }

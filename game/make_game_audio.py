@@ -2,7 +2,7 @@
 make_game_audio.py ― 『深夜2時の夜勤』（ブラウザゲーム）の音をつくる
   BGM（つなぎ目なしでループ）・効果音は numpy で自作合成（著作権の心配なし）
   声は AivisSpeech（127.0.0.1:10101）で、アニメと同じ声・同じ設定（レイ＝まお、シン＝M1）
-  出力：game/kb_night/snd/*.mp3
+  出力：docs/snd/*.mp3
 """
 import io, json, os, subprocess, sys, urllib.parse, urllib.request
 import numpy as np
@@ -10,7 +10,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 SR = 44100
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_night", "snd")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "snd")
 rng = np.random.RandomState(7)
 
 def tt(sec): return np.arange(int(sec * SR)) / SR

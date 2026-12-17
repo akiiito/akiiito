@@ -1,6 +1,6 @@
 """
 game/export_store_glb.py ― アニメの店（kb6_store）とレイ・シンを、ブラウザ用の glb に書き出す
-  /tmp/bvenv/bin/python game/export_store_glb.py → game/kb_night/store.glb
+  /tmp/bvenv/bin/python game/export_store_glb.py → docs/store.glb
   材質はアニメ用のノードから「描き方」（AN._derive＋SPEC）を読み、glTF の Principled にのせかえる。
   描き方の種類（solid/decal/emit/emit_tex/glass）は材質の extras["kind"] に入れて、ゲーム側で塗り方を変える。
 """
@@ -49,9 +49,9 @@ for m in list(bpy.data.materials):
     principled(m, d)
 for o in bpy.data.objects:                                               # ゲームでは要らないもの
     if o.type in ("LIGHT", "CAMERA"): bpy.data.objects.remove(o)
-out = os.path.join(HERE, "game", "kb_night", "store.glb"); os.makedirs(os.path.dirname(out), exist_ok=True)
+out = os.path.join(HERE, "docs", "store.glb"); os.makedirs(os.path.dirname(out), exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_extras=True, export_image_format="AUTO",
                           export_yup=True, export_lights=False, export_cameras=False)
 print("wrote", out, os.path.getsize(out) // 1024, "KB")
 names = sorted({o.name for o in bpy.data.objects if o.type == "MESH"})
-open(os.path.join(HERE, "game", "kb_night", "names.txt"), "w").write("\n".join(names))
+open(os.path.join(HERE, "docs", "names.txt"), "w").write("\n".join(names))

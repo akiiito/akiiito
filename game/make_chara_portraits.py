@@ -10,7 +10,7 @@ for k in only:
     e, t, y = P[k]
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(t), "-i", f"/home/user/akiiito/kb_ep{e}.mp4", "-frames:v", "1", f"raw_{k}.png"], check=True)
     im = Image.open(f"raw_{k}.png").convert("RGB").crop((60, y, 1020, y + 960)).resize((360, 360), Image.LANCZOS)
-    im.save(f"/home/user/akiiito/game/kb_night/chara/{k}.jpg", quality=86)
+    im.save(f"/home/user/akiiito/docs/chara/{k}.jpg", quality=86)
 W = Image.new("RGB", (360 * 8, 360 * 2))
-for i, k in enumerate(P): W.paste(Image.open(f"/home/user/akiiito/game/kb_night/chara/{k}.jpg"), ((i % 8) * 360, (i // 8) * 360))
+for i, k in enumerate(P): W.paste(Image.open(f"/home/user/akiiito/docs/chara/{k}.jpg"), ((i % 8) * 360, (i // 8) * 360))
 W.resize((1800, 450)).save("chara_sheet.jpg")

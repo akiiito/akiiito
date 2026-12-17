@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');const path=require('path');const DIR='/home/user/akiiito/game/kb_night';
+const {chromium}=require('playwright');const path=require('path');const DIR='/home/user/akiiito/docs';
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const ctx=await b.newContext({viewport:{width:540,height:960},recordVideo:{dir:'vid',size:{width:540,height:960}}});const pg=await ctx.newPage();
 await pg.route('**/*',r=>{const u=new URL(r.request().url());if(u.host==='cdn.jsdelivr.net')return r.fulfill({path:'/tmp/threechk/package'+u.pathname.replace('/npm/three@0.147.0',''),contentType:'text/javascript'});if(u.host==='local')return r.fulfill({path:path.join(DIR,u.pathname==='/'?'index.html':u.pathname)});return r.abort();});
