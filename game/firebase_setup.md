@@ -1,6 +1,6 @@
 # ランキング（Googleログイン）の準備：Firebase
 
-ゲーム本体：https://akiiito.github.io/akiiito/ （GitHub Pages。リポジトリの `docs/` が公開される）
+ゲーム本体：https://hennasekai.github.io/2am-konbini/ （GitHub Pages。リポジトリ hennasekai/2am-konbini。元のファイルはこのリポジトリの `docs/`）
 
 ランキングは Firebase（Google の無料サービス）に保存する。
 見るのはだれでも、登録したい人だけ Google でログイン。のせるのはニックネーム・晩数・キャラ名だけ。
@@ -8,7 +8,7 @@
 ## 1回だけやること（ユーザーが行う。約10分・無料の Spark プラン）
 1. https://console.firebase.google.com/ を開き、「プロジェクトを作成」。名前は例：`shinya2ji-yakin`。Google アナリティクスは「オフ」でよい。
 2. 左のメニュー「構築 → Authentication」→「始める」→「ログイン方法」で **Google** を有効にする（サポートメールは自分のもの）。
-3. Authentication →「設定」→「承認済みドメイン」に **`akiiito.github.io`** を追加。
+3. Authentication →「設定」→「承認済みドメイン」に **`hennasekai.github.io`** を追加。
 4. 「構築 → Firestore Database」→「データベースを作成」→ 場所は `asia-northeast1（東京）`、**本番環境モード**で開始。
 5. Firestore →「ルール」に `game/firestore.rules` の中身を貼って「公開」。
 6. プロジェクトの設定（歯車）→「マイアプリ」→ ウェブ（`</>`）でアプリを追加（Hosting はチェック不要）。

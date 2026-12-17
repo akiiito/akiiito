@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="深夜2時の夜勤 ― 店を歩いて、異変をさがせ">
 <meta property="og:description" content="アニメ『深夜2時のコンビニ』の店を歩いて、異変をさがすブラウザゲーム。最後に、あなたを店のキャラでたとえます。">
-<meta property="og:url" content="https://akiiito.github.io/akiiito/">
-<meta property="og:image" content="https://akiiito.github.io/akiiito/thumb.jpg">
+<meta property="og:url" content="https://hennasekai.github.io/2am-konbini/">
+<meta property="og:image" content="https://hennasekai.github.io/2am-konbini/thumb.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="chara/rei.jpg">
 <meta name="claude:search" content="アニメ『深夜2時のコンビニ ―異形接客マニュアル―』の店を、一人称で歩き回れるブラウザゲームの試作。店内を見て、いつもとちがう所（異変）があるかを店員レイに報告し、5晩つづけて正しく報告できたら勤務終了。3Dの深夜のコンビニ、異変さがし、間違い探し系のホラーコメディ。">
@@ -355,7 +355,7 @@ function diagnose() {
   const code = ax.map((a, k) => sc[k] >= 0.5 ? a[0] : a[1]).join("");
   return {code, sc, ax, t: TYPES[code]};
 }
-const GAME_URL = "https://akiiito.github.io/akiiito/";
+const GAME_URL = "https://hennasekai.github.io/2am-konbini/";
 const getBest = () => { try { return +localStorage.getItem("kbnight_best") || 0; } catch (e) { return 0; } };
 function finish() {
   const endless = mode === "endless", score = st.night - 1;        // 無限モード：まちがえる前までに、正しく報告できた夜の数
