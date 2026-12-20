@@ -77,6 +77,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .fb input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;margin:8px 0;user-select:text;-webkit-user-select:text}
 .fb .cnt{font-size:12px;color:#777;text-align:right}
 .revive{display:flex;flex-direction:column;gap:10px;margin-top:8px}.revive .go:disabled{opacity:.45}
+.shop .item{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left;border:2px solid #eadfc8}
+.shop .item.own{border-color:var(--green)}.shop .item h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.shop .item h3 small{color:var(--orange);font-size:15px;white-space:nowrap}.shop .item p{margin:4px 0 8px;font-size:14px;color:#5b4a30}
+.shop .item .go{min-height:44px;font-size:16px;width:100%}.shop .item .go:disabled{opacity:.5}
+.shop .code{display:flex;gap:8px;margin:10px 0}.shop .code input,.shop .credit input{flex:1;width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}
+.shop .credit input{margin:4px 0}.shop .code button{min-height:44px;background:var(--orange);color:#fff;font-size:16px}
+body.goldr .receipt{background:linear-gradient(160deg,#fff6d8,#f3d77a 55%,#fff3c8);border:3px solid #c9a227}
 .rform button{min-height:44px;font-size:16px;background:var(--orange);color:#fff}.rnote{font-size:13px;color:#6b5a3e;margin:6px 0 0;text-align:center}
 #shareTxt{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px solid #ccc;padding:6px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}.receipt .red{color:var(--red);font-weight:900;text-align:center;margin-top:8px}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none;transform:translate(-50%,-50%);display:none}
@@ -106,6 +113,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div id="bar"><i></i></div><div id="barTxt">店を読みこみ中…</div>
     <div class="modes"><button class="go" id="bStart" disabled>5晩モード</button><button class="go alt" id="bEndless" disabled>無限モード</button></div>
     <button class="linkb" id="bRank">無限モードのランキングを見る</button>
+    <button class="linkb" id="bShop">ショップ（見た目・アニメにお名前）</button>
     <button class="linkb" id="bFb">開発者にコメントする</button>
   </div>
 </div>
@@ -245,6 +253,7 @@ function frame(now) {
     lg.dist += Math.hypot(pos.x - px, pos.y - py); lg.time += dt; if (Math.abs(pitch) > 0.3) lg.detail += dt;
     const min = Math.floor((now - st.t0) / 4000) % 60; $("clock").textContent = "2:" + String(min).padStart(2, "0");
   }
+  if (xmasG && xmasG.visible) xmasG.userData.bulbs.forEach((b, i) => b.visible = ((now / 400 | 0) + i) % 3 !== 0);
   if (props.float) props.float.rotation.y += dt * 0.8, props.float.position.y = 1.7 + 0.04 * Math.sin(now / 500);
   const bob = playing && (Math.abs(joy.dy) + Math.abs(joy.dx) > 0.1 || keys.KeyW || keys.KeyS || keys.ArrowUp || keys.ArrowDown) ? 0.02 * Math.sin(now / 110) : 0;
   cam.position.copy(P(pos.x, pos.y, EYE + bob)); cam.rotation.set(pitch, -yaw, 0);
@@ -575,6 +584,7 @@ function boot(prev) {
     const tubes = []; store.traverse(o => { if (o.isMesh && /^tube/.test(o.name)) tubes.push(o); });
     const near = P(1.0, 0.8, 2.8); const ctr = m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrixWorld); }; tubes.sort((a, b) => ctr(a).distanceTo(near) - ctr(b).distanceTo(near));
     saved.tube = tubes[0] || null; if (saved.tube) saved.tubeMat = saved.tube.material;
+    applyLook();
     $("barTxt").textContent = "準備ができました"; $("bar").firstElementChild.style.width = "100%";
     $("bStart").disabled = false; $("bEndless").disabled = false; $("bStart").focus();
     requestAnimationFrame(frame);
@@ -601,6 +611,95 @@ function boot(prev) {
 if (location.hash === "#debug") window.__kb = {cur: () => cur, setCur: a => { cur = a; setAnomaly(a); }, finish, begin, setNight: n => { st.night = n; }, setMode: m => { mode = m; }, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
 $("bStart").onclick = () => { audioStart(); $("intro").hidden = true; begin("five"); };
 $("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("endless"); };
+// ---------------------------------------------------------------- ショップ（見た目のアイテムは BOOTH で買って、合言葉を入れると使える。合言葉はハッシュだけ持つ）
+// 勝ち負けに関係しない見た目だけ。アニメへのお名前掲載は、注文番号と名前をフォームで送ってもらい、開発者が BOOTH の注文と照らして、次の話のエンドカードにのせる
+const BOOTH = {shop: "", xmas: "", navy: "", sakura: "", gold: "", credit: ""};   // BOOTH の商品ページ（決まったら入れる。空のあいだは「準備中」）
+const ITEMS = [
+  {id: "xmas", name: "冬の店かざり", price: "¥300", desc: "店にツリーと、ちかちか光るかざりが出ます（どの夜も同じなので、異変ではありません）", hash: "b855e187309b18f86b88399b1105668aed51b666de3fc8b9397c40d226299e13"},
+  {id: "navy", name: "レイの制服（夜空の紺）", price: "¥120", desc: "レイの上着が、深い紺色になります", hash: "48658e48a5e697a8ca55647d1c9f1e7da0f80a060b2677824ef9f7af099f9951", group: "uni"},
+  {id: "sakura", name: "レイの制服（さくら色）", price: "¥120", desc: "レイの上着が、さくら色になります", hash: "c16938b6255e9d8e9a24193761bb871951c2f549efabf564484119d518ccbe4e", group: "uni"},
+  {id: "gold", name: "金のレシート", price: "¥120", desc: "勤務終了のレシート（キャラ診断）が、金色になります", hash: "311a2ee30de771148b4741938f5ba9910e0627b8d44c84eb86c5a03f209d13f1"}];
+const UNI_COL = {navy: 0x1d2a55, sakura: 0xf2a7bd};
+const loadJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let owned = loadJ("kbnight_items", {}), equip = loadJ("kbnight_equip", {});
+async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+let xmasG = null;
+function buildXmas() {
+  const g = new THREE.Group();
+  const tree = [[0.55, 0.7, 0.5], [0.42, 0.6, 0.95], [0.3, 0.5, 1.33]];
+  tree.forEach(([r, h, z]) => { const c = mk(new THREE.ConeGeometry(r, h, 16), 0x1f7a3a); c.position.y = z; g.add(c); });
+  const trunk = mk(new THREE.CylinderGeometry(0.08, 0.1, 0.25, 10), 0x6b4423); trunk.position.y = 0.12; g.add(trunk);
+  const star = mk(new THREE.OctahedronGeometry(0.1), 0xffd34d, true); star.position.y = 1.65; g.add(star);
+  const cols = [0xffd34d, 0xffffff, 0x6fd3ff, 0xff8fb0];
+  for (let i = 0; i < 14; i++) { const a = i * 2.3, z = 0.35 + i * 0.075, r = 0.5 - i * 0.026; const b = mk(new THREE.SphereGeometry(0.04, 8, 6), cols[i % 4], true); b.position.set(r * Math.cos(a), z, r * Math.sin(a)); g.add(b); }
+  g.position.copy(P(3.25, -1.6, 0)); g.userData.bulbs = [];
+  // カウンターの前の、光るかざり（金・白・青）
+  for (let i = 0; i < 18; i++) { const x = 0.15 + i * 0.21, b = mk(new THREE.SphereGeometry(0.035, 8, 6), cols[i % 3], true); b.position.copy(P(x, 2.05, 1.02 - 0.05 * Math.sin((i % 3) * Math.PI / 3))); scene.add(b); g.userData.bulbs.push(b); }
+  scene.add(g); return g;
+}
+function applyLook() {
+  const xm = !!(owned.xmas && equip.xmas);
+  if (xm && !xmasG) xmasG = buildXmas();
+  if (xmasG) { xmasG.visible = xm; xmasG.userData.bulbs.forEach(b => b.visible = xm); }
+  if (xm && !BLOCK.xmas) { BLOCK.push([2.85, 3.65, -2.0, -1.2]); BLOCK.xmas = true; }
+  if (!xm && BLOCK.xmas) { BLOCK.pop(); BLOCK.xmas = false; }
+  const uni = equip.uni && owned[equip.uni] ? equip.uni : null;
+  if (saved.rei) saved.rei.traverse(o => { if (o.isMesh && o.material && o.material.name === "rei_blazer") { o.userData.c0 = o.userData.c0 || o.material.color.clone(); o.material.color.copy(uni ? new THREE.Color(UNI_COL[uni]).convertSRGBToLinear() : o.userData.c0); } });
+  document.body.classList.toggle("goldr", !!(owned.gold && equip.gold));
+}
+function showShop() {
+  const row = it => {
+    const own = !!owned[it.id], on = it.group ? equip[it.group] === it.id : !!equip[it.id];
+    const buy = BOOTH[it.id] || BOOTH.shop;
+    return `<div class="item${own ? " own" : ""}"><h3>${esc(it.name)}<small>${own ? "もっています" : it.price}</small></h3><p>${esc(it.desc)}</p>` +
+      (own ? `<button class="go${on ? " alt" : ""}" data-eq="${it.id}">${on ? "使うのをやめる" : "使う"}</button>`
+           : (buy ? `<a class="go" style="display:block;text-align:center;text-decoration:none;line-height:44px" href="${esc(buy)}" target="_blank" rel="noopener">BOOTHで買う</a>` : `<button class="go" disabled>BOOTHで買う（準備中）</button>`)) + "</div>";
+  };
+  const cbuy = BOOTH.credit || BOOTH.shop;
+  $("resultCard").innerHTML = `<h1>ショップ</h1>${say("rei", "…見た目が変わるだけです。勝ち負けには、関係ありません")}
+    <div class="shop">${ITEMS.map(row).join("")}
+    <div class="code"><input id="shopCode" maxlength="24" placeholder="合言葉（例：YAKIN-XXXX-XXXX-XXXX）" aria-label="合言葉" autocomplete="off"><button id="shopApply">入れる</button></div>
+    <p class="rnote" id="shopNote">BOOTHで買うと、合言葉がダウンロードできます。この端末のブラウザに保存されます（ほかの端末では、もう一度入れてください）</p>
+    <div class="item credit"><h3>アニメにお名前をのせる<small>¥500</small></h3><p>アニメ『深夜2時のコンビニ』の次の話の最後に「応援してくれた人」として、お名前（ニックネーム）をのせます。BOOTHで買ったあと、注文番号とのせたい名前を送ってください</p>
+      ${cbuy ? `<a class="go" style="display:block;text-align:center;text-decoration:none;line-height:44px" href="${esc(cbuy)}" target="_blank" rel="noopener">BOOTHで買う</a>` : `<button class="go" disabled>BOOTHで買う（準備中）</button>`}
+      <input id="crOrder" maxlength="20" inputmode="numeric" placeholder="BOOTHの注文番号" aria-label="注文番号"><input id="crName" maxlength="20" placeholder="のせたい名前（20字まで・本名は書かないで）" aria-label="のせたい名前">
+      <button class="go alt" id="crSend">名前を送る</button><p class="rnote" id="crNote">注文を確かめてから、のせます。のせる話は、確かめたあとに作る話です</p></div>
+    </div><div class="modes"><button class="go alt" id="shopBack">もどる</button></div>`;
+  $("result").hidden = false;
+  $("shopBack").onclick = () => { $("result").hidden = true; };
+  $("resultCard").querySelectorAll("[data-eq]").forEach(b => b.onclick = () => {
+    const it = ITEMS.find(x => x.id === b.dataset.eq);
+    if (it.group) equip[it.group] = equip[it.group] === it.id ? null : it.id; else equip[it.id] = !equip[it.id];
+    saveJ("kbnight_equip", equip); applyLook(); showShop();
+  });
+  $("shopApply").onclick = async () => {
+    const note = $("shopNote"), c = $("shopCode").value.trim().toUpperCase().replace(/[\s　]/g, "");
+    if (!c) { $("shopCode").focus(); return; }
+    if (!(window.crypto && crypto.subtle)) { note.textContent = "このブラウザでは合言葉を確かめられません"; return; }
+    const h = await sha256("kbnight:" + c), it = ITEMS.find(x => x.hash === h);
+    if (!it) { note.textContent = "合言葉がちがうようです。もう一度たしかめてください"; return; }
+    owned[it.id] = true; saveJ("kbnight_items", owned);
+    if (it.group) equip[it.group] = it.id; else equip[it.id] = true; saveJ("kbnight_equip", equip);
+    applyLook(); sfx("ok", 0.7); showShop(); $("shopNote").textContent = `「${it.name}」が使えるようになりました`;
+  };
+  $("crSend").onclick = async () => {
+    const note = $("crNote"), order = $("crOrder").value.trim().slice(0, 20), name = $("crName").value.trim().slice(0, 20);
+    if (!order) { $("crOrder").focus(); return; } if (!name) { $("crName").focus(); return; }
+    let lastAt = 0; try { lastAt = +localStorage.getItem("kbnight_fbat") || 0; } catch (e) {}
+    if (Date.now() - lastAt < 60000) { note.textContent = "続けて送るときは、1分あけてください"; return; }
+    $("crSend").disabled = true; note.textContent = "送っています…";
+    try {
+      const fbx = await withTimeout(getFirebase(), 15000);
+      if (!fbx) { $("crSend").disabled = false; note.textContent = "準備中です。もうしばらくお待ちください"; return; }
+      await withTimeout(fbx.F.addDoc(fbx.F.collection(fbx.db, "feedback"), {text: "【お名前掲載】注文番号：" + order + "／のせる名前：" + name, name, night: 0, mode: "credit", at: fbx.F.serverTimestamp()}), 10000);
+      try { localStorage.setItem("kbnight_fbat", Date.now()); } catch (e) {}
+      note.textContent = "送りました。注文を確かめてから、のせます。ありがとうございます"; $("crOrder").value = ""; $("crName").value = "";
+    } catch (e) { $("crSend").disabled = false; note.textContent = "送れませんでした。時間をおいて、もう一度おしてください"; }
+  };
+}
+$("bShop").onclick = showShop;
+
 // ---------------------------------------------------------------- 開発者へのコメント（Firestore の feedback に1件ずつ。読めるのは開発者だけ）
 function showFeedback(back) {
   $("resultCard").innerHTML = `<h1>開発者にコメント</h1>
