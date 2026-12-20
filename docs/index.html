@@ -76,6 +76,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .fb textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;resize:vertical;user-select:text;-webkit-user-select:text}
 .fb input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;margin:8px 0;user-select:text;-webkit-user-select:text}
 .fb .cnt{font-size:12px;color:#777;text-align:right}
+.revive{display:flex;flex-direction:column;gap:10px;margin-top:8px}.revive .go:disabled{opacity:.45}
 .rform button{min-height:44px;font-size:16px;background:var(--orange);color:#fff}.rnote{font-size:13px;color:#6b5a3e;margin:6px 0 0;text-align:center}
 #shareTxt{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px solid #ccc;padding:6px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}.receipt .red{color:var(--red);font-weight:900;text-align:center;margin-top:8px}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none;transform:translate(-50%,-50%);display:none}
@@ -85,7 +86,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 
 <div id="view"></div>
-<div class="hud" id="top" hidden><div class="tag" id="nightTag"><b id="night">1</b> 夜目 ／ <span id="goal">5</span></div><div class="tr"><div class="tag" id="clock">2:00</div><button id="bMute" aria-label="音を消す">♪ 音あり</button></div></div>
+<div class="hud" id="top" hidden><div class="tag" id="nightTag"><b id="night">1</b> 夜目 ／ <span id="goal">5</span><span id="bunTag" hidden>　肉まん <b id="buns">0</b></span></div><div class="tr"><div class="tag" id="clock">2:00</div><button id="bMute" aria-label="音を消す">♪ 音あり</button></div></div>
 <div class="hud" id="bottom" hidden>
   <div id="hint">左で歩く・右で見まわす（PC：WASD／矢印・ドラッグ）</div>
   <div class="row"><button class="ok" id="bNone">異常なし</button><button class="ng" id="bSome">異常あり</button></div>
@@ -116,6 +117,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 {
 const $ = id => document.getElementById(id);
 const GOAL = 5, EYE = 1.55, R = 0.25;
+// ---- 肉まん（無限モードの復活アイテム）：5晩ごとに1こもらえる。持てるのは3こまで。端末にのこる（次に遊ぶときも使える）。はじめての人は1こ持っている
+const BUN_MAX = 3, BUN_EVERY = 5;
+const getBuns = () => { try { const v = localStorage.getItem("kbnight_buns"); return v === null ? 1 : Math.max(0, Math.min(BUN_MAX, +v || 0)); } catch (e) { return 1; } };
+const setBuns = n => { try { localStorage.setItem("kbnight_buns", Math.max(0, Math.min(BUN_MAX, n))); } catch (e) {} showBuns(); };
+function showBuns() { const t = document.getElementById("bunTag"); if (!t) return; t.hidden = mode !== "endless"; document.getElementById("buns").textContent = getBuns(); }
 // アニメの店の座標（Blender：x 右, y 奥, z 上）→ three（x, z, -y）
 const P = (x, y, z) => new THREE.Vector3(x, z, -y);
 const ANOM = [
@@ -128,7 +134,7 @@ const ANOM = [
   {id: "shadow", where: "ドアの外", what: "大きな影が、こちらを見ていた"},
   {id: "bandage", where: "床", what: "包帯が、ドアの外までのびていた"},
 ];
-let st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}, mode = "five";
+let st = {night: 1, found: 0, missed: 0, best: 0, t0: 0, revives: 0}, mode = "five";
 // 遊び方の記録（夜勤タイプ診断に使う）。最初からやりなおすまで、ためていく
 const newLog = () => ({dist: 0, time: 0, detail: 0, nights: 0, says: 0, decide: []});
 let lg = newLog();
@@ -303,6 +309,25 @@ async function startNight() {
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 function say(who, text) { return `<div class="say"><div class="face ${who}">${who === "rei" ? "レイ" : "シン"}</div><p>${esc(text)}</p></div>`; }
+function reviveOffer() {
+  const b = getBuns();
+  let h = `<h1 style="color:var(--red)">報告ミス</h1>` + say("shin", cur ? "ええっ！ 見のがしてました！" : "なにも、なかったのに…！");
+  h += `<div class="reveal">${cur ? `異変：<b>${esc(cur.where)}</b>　${esc(cur.what)}` : "この夜は、いつもの店でした"}</div>`;
+  h += say("rei", b ? "…肉まんがあれば、つづけられます" : "…ここまで、ですか");
+  h += `<div class="revive"><button class="go" id="bBun"${b ? "" : " disabled"}>肉まんを1こ使って、つづける（もっている数 ${b}）</button>
+    <button class="go alt" id="bAd" disabled>動画を見て、つづける（準備中）</button>
+    <button class="linkb" id="bEnd">ここで、おわる</button>
+    <p class="rnote">肉まんは、無限モードで${BUN_EVERY}晩ごとに1こもらえます（${BUN_MAX}こまで）。復活を使った回の記録は、ランキングにはのりません（自己ベストには入ります）</p></div>`;
+  $("resultCard").innerHTML = h; $("result").hidden = false; save();
+  $("bEnd").onclick = () => finish();
+  $("bBun").onclick = () => {
+    if (!getBuns()) return;
+    setBuns(getBuns() - 1); st.revives++; sfx("ok", 0.6);
+    $("resultCard").innerHTML = `<h1>復活</h1>` + say("rei", "…肉まん、いただきます。" + st.night + "夜目を、もう一度") + `<button class="go" id="bNext">${st.night} 夜目へ</button>`;
+    $("bNext").onclick = () => { voiceStop(); startNight(); }; $("bNext").focus();
+  };
+  (b ? $("bBun") : $("bEnd")).focus();
+}
 function report(saidSome) {
   if (!playing) return; playing = false; $("bottom").hidden = true;
   lg.nights++; lg.says += saidSome ? 1 : 0; lg.decide.push((performance.now() - st.t0) / 1000);
@@ -314,11 +339,16 @@ function report(saidSome) {
     if (cur) h += `<div class="reveal">異変：<b>${esc(cur.where)}</b>　${esc(cur.what)}</div>`;
     st.night++;
     if (mode === "five" && st.night > GOAL) return finish();
+    if (mode === "endless" && (st.night - 1) % BUN_EVERY === 0) {
+      const b = getBuns();
+      h += b < BUN_MAX ? (setBuns(b + 1), `<div class="reveal">${st.night - 1}晩 達成：肉まんを1こ、もらいました（もっている数 ${b + 1}）</div>`)
+                       : `<div class="reveal">${st.night - 1}晩 達成（肉まんは${BUN_MAX}こまでしか持てません）</div>`;
+    }
     h += `<button class="go" id="bNext">${st.night} 夜目へ</button>`;
   } else {
     st.missed++;
     sfx("ng", 0.9); sfx("reveal", 0.7); voice(cur ? "v_miss" : "v_none", 0.5);
-    if (mode === "endless") return finish();
+    if (mode === "endless") return reviveOffer();
     voice("v_retry", 0.25);
     h += `<h1 style="color:var(--red)">報告ミス</h1>` + say("shin", cur ? "ええっ！ 見のがしてました！" : "なにも、なかったのに…！");
     h += `<div class="reveal">${cur ? `異変：<b>${esc(cur.where)}</b>　${esc(cur.what)}` : "この夜は、いつもの店でした"}</div>`;
@@ -365,7 +395,7 @@ function finish(quiet) {
   const endless = mode === "endless", score = st.night - 1;        // 無限モード：まちがえる前までに、正しく報告できた夜の数
   const best = endless ? Math.max(getBest(), score) : 0;
   if (endless) try { localStorage.setItem("kbnight_best", best); } catch (e) {}
-  const lines = endless ? [["連続で見回った夜", score + "晩"], ["見つけた異変", st.found + "件"], ["自己ベスト", best + "晩"]]
+  const lines = endless ? [["連続で見回った夜", score + "晩"], ["見つけた異変", st.found + "件"], ["自己ベスト", best + "晩"]].concat(st.revives ? [["復活（肉まん）", st.revives + "回"]] : [])
                         : [["見回り", "5晩"], ["見つけた異変", st.found + "件"], ["見のがし", st.missed + "件"]];
   const r = diagnose(), [chara, title, desc, rei] = r.t;
   const bars = r.ax.map((a, k) => { const p = Math.round(r.sc[k] * 100), on = r.sc[k] >= 0.5;
@@ -390,7 +420,7 @@ function finish(quiet) {
     <button class="linkb" id="bFb2">開発者にコメントする</button>
     <div class="modes"><button class="go" id="bAgain">もう一度（${endless ? "無限" : "5晩"}）</button><button class="go alt" id="bOther">${endless ? "5晩モード" : "無限モード"}へ</button></div>`;
   $("result").hidden = false; if (!quiet) { sfx("printer", 0.7); voice("v_end", 0.9); }
-  if (endless) showRank($("rankBox"), {score, type: chara});
+  if (endless) showRank($("rankBox"), st.revives ? null : {score, type: chara}, st.revives);
   $("bCopy").onclick = async () => {
     try { await navigator.clipboard.writeText(full); $("bCopy").textContent = "コピーしました"; return; } catch (e) {}
     const ta = $("shareTxt"); ta.value = full; ta.hidden = false; ta.focus(); ta.select(); $("bCopy").textContent = "下の文を長押しでコピー";
@@ -402,7 +432,7 @@ function finish(quiet) {
   save();
 }
 function begin(m) {
-  mode = m; st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}; lg = newLog(); last = null;
+  mode = m; st = {night: 1, found: 0, missed: 0, best: 0, t0: 0, revives: 0}; lg = newLog(); last = null; showBuns();
   $("goal").textContent = m === "endless" ? "∞" : String(GOAL); voiceStop(); startNight();
 }
 
@@ -455,7 +485,7 @@ function getBackend() {
   })().catch(e => { backendP = null; throw e; });
 }
 const inApp = () => /Line\/|Instagram|FBAN|FBAV|TikTok|YouTube|; wv\)/i.test(navigator.userAgent);
-async function showRank(box, mine) {
+async function showRank(box, mine, revived) {
   box.innerHTML = '<h3>無限モード ランキング</h3><ol><li><span></span><span class="n">読みこみ中…</span><span></span></li></ol><p class="rnote"></p>';
   const ol = box.querySelector("ol"), note = box.querySelector(".rnote");
   let be = null;
@@ -477,6 +507,7 @@ async function showRank(box, mine) {
   };
   try { await load(); } catch (e) { ol.innerHTML = ""; note.textContent = "ランキングを読みこめませんでした"; return; }
   if (!mine) {
+    if (revived) { note.textContent = `今回は肉まんで${revived}回復活したので、ランキングにはのりません（自己ベストには入ります）`; return; }
     if (be.kind === "firebase" && be.id()) addLogout();
     note.textContent = note.textContent || (be.kind === "firebase" ? "無限モードを遊んだあとに、登録できます（登録したい人だけ）" : "");
     return;
