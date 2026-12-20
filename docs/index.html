@@ -675,7 +675,7 @@ function showShop() {
     <div class="shop">${ITEMS.map(row).join("")}
     <div class="code"><input id="shopCode" maxlength="24" placeholder="合言葉（例：YAKIN-XXXX-XXXX-XXXX）" aria-label="合言葉" autocomplete="off"><button id="shopApply">入れる</button></div>
     <p class="rnote" id="shopNote">BOOTHで買うと、合言葉がダウンロードできます。この端末のブラウザに保存されます（ほかの端末では、もう一度入れてください）</p>
-    <div class="item credit"><h3>アニメにお名前をのせる<small>¥500</small></h3><p>アニメ『深夜2時のコンビニ』の次の話の最後に「応援してくれた人」として、お名前（ニックネーム）をのせます。BOOTHで買ったあと、注文番号とのせたい名前を送ってください</p>
+    <div class="item credit"><h3>アニメにお名前をのせる<small>¥100</small></h3><p>アニメ『深夜2時のコンビニ』の次の話の最後に「応援してくれた人」として、お名前（ニックネーム）をのせます。BOOTHで買ったあと、注文番号とのせたい名前を送ってください</p>
       ${cbuy ? `<a class="go" style="display:block;text-align:center;text-decoration:none;line-height:44px" href="${esc(cbuy)}" target="_blank" rel="noopener">BOOTHで買う</a>` : `<button class="go" disabled>BOOTHで買う（準備中）</button>`}
       <input id="crOrder" maxlength="20" inputmode="numeric" placeholder="BOOTHの注文番号" aria-label="注文番号"><input id="crName" maxlength="20" placeholder="のせたい名前（20字まで・本名は書かないで）" aria-label="のせたい名前">
       <button class="go alt" id="crSend">名前を送る</button><p class="rnote" id="crNote">注文を確かめてから、のせます。のせる話は、確かめたあとに作る話です</p></div>
