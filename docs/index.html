@@ -29,7 +29,7 @@ canvas{display:block;width:100%;height:100%}
 .tag b{color:var(--orange);font-size:22px}
 #clock{font-variant-numeric:tabular-nums}
 .tr{display:flex;gap:8px;align-items:center}
-#bMute{pointer-events:auto;min-height:40px;padding:0 12px;font-size:15px;background:rgba(12,20,36,.78);color:#fff;border:2px solid var(--green);box-shadow:none}
+#bMute,#bHome{pointer-events:auto;min-height:44px;min-width:44px;padding:0 10px;font-size:18px;white-space:nowrap;background:rgba(12,20,36,.78);color:#fff;border:2px solid var(--green);box-shadow:none}
 #bottom{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px}
 #hint{background:rgba(12,20,36,.72);border-radius:12px;padding:6px 14px;font-size:14px;text-align:center;max-width:560px}
 .row{display:flex;gap:12px;pointer-events:auto}
@@ -93,7 +93,7 @@ body.goldr .receipt{background:linear-gradient(160deg,#fff6d8,#f3d77a 55%,#fff3c
 </style>
 
 <div id="view"></div>
-<div class="hud" id="top" hidden><div class="tag" id="nightTag"><b id="night">1</b> 夜目 ／ <span id="goal">5</span><span id="bunTag" hidden>　肉まん <b id="buns">0</b></span></div><div class="tr"><div class="tag" id="clock">2:00</div><button id="bMute" aria-label="音を消す">♪ 音あり</button></div></div>
+<div class="hud" id="top" hidden><div class="tag" id="nightTag"><b id="night">1</b> 夜目 ／ <span id="goal">5</span><span id="bunTag" hidden><br>肉まん <b id="buns">0</b></span></div><div class="tr"><div class="tag" id="clock">2:00</div><button id="bMute" aria-label="音を消す">♪</button><button id="bHome" aria-label="タイトル画面へ" title="タイトル画面へ">⌂</button></div></div>
 <div class="hud" id="bottom" hidden>
   <div id="hint">左で歩く・右で見まわす（PC：WASD／矢印・ドラッグ）</div>
   <div class="row"><button class="ok" id="bNone">異常なし</button><button class="ng" id="bSome">異常あり</button></div>
@@ -294,11 +294,11 @@ function voice(n, delay = 0) {                            // 声は順番に。�
 }
 function voiceStop() { au.gen = (au.gen || 0) + 1; au.q = Promise.resolve(); }
 $("bMute").onclick = () => {
-  au.muted = !au.muted; $("bMute").textContent = au.muted ? "× 音なし" : "♪ 音あり"; $("bMute").setAttribute("aria-label", au.muted ? "音を出す" : "音を消す");
+  au.muted = !au.muted; $("bMute").textContent = au.muted ? "×" : "♪"; $("bMute").setAttribute("aria-label", au.muted ? "音を出す" : "音を消す");
   if (au.master) au.master.gain.value = au.muted ? 0 : 1;
   try { localStorage.setItem("kbnight_mute", au.muted ? "1" : "0"); } catch (e) {}
 };
-if (au.muted) { $("bMute").textContent = "× 音なし"; $("bMute").setAttribute("aria-label", "音を出す"); }
+if (au.muted) { $("bMute").textContent = "×"; $("bMute").setAttribute("aria-label", "音を出す"); }
 
 // ---------------------------------------------------------------- 夜の進行
 const fade = on => new Promise(r => { $("fade").style.opacity = on ? 1 : 0; setTimeout(r, 480); });
@@ -365,6 +365,7 @@ function report(saidSome) {
     st.best = Math.max(st.best, st.night - 1); st.night = 1;
     h += `<button class="go" id="bNext">1 夜目へ</button>`;
   }
+  h += `<button class="linkb toTitle">タイトル画面へ</button>`;
   $("resultCard").innerHTML = h; $("result").hidden = false; save();
   $("bNext").onclick = () => { voiceStop(); startNight(); }; $("bNext").focus();
 }
@@ -427,7 +428,8 @@ function finish(quiet) {
     <textarea id="shareTxt" rows="5" readonly hidden></textarea>
     <p style="font-size:14px;color:#6b5a3e">アニメ本編も、深夜2時に。</p>
     <button class="linkb" id="bFb2">開発者にコメントする</button>
-    <div class="modes"><button class="go" id="bAgain">もう一度（${endless ? "無限" : "5晩"}）</button><button class="go alt" id="bOther">${endless ? "5晩モード" : "無限モード"}へ</button></div>`;
+    <div class="modes"><button class="go" id="bAgain">もう一度（${endless ? "無限" : "5晩"}）</button><button class="go alt" id="bOther">${endless ? "5晩モード" : "無限モード"}へ</button></div>
+    <button class="linkb toTitle">タイトル画面へ</button>`;
   $("result").hidden = false; if (!quiet) { sfx("printer", 0.7); voice("v_end", 0.9); }
   if (endless) showRank($("rankBox"), st.revives ? null : {score, type: chara}, st.revives);
   $("bCopy").onclick = async () => {
@@ -609,6 +611,18 @@ function boot(prev) {
   }, fail);
 }
 if (location.hash === "#debug") window.__kb = {cur: () => cur, setCur: a => { cur = a; setAnomaly(a); }, finish, begin, setNight: n => { st.night = n; }, setMode: m => { mode = m; }, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
+// ---------------------------------------------------------------- タイトル画面へもどる（とちゅうの夜は、記録しないで終わる）
+function toTitle() {
+  playing = false; voiceStop(); setAnomaly(null);
+  $("top").hidden = $("bottom").hidden = true; $("result").hidden = true; $("intro").hidden = false;
+  joy.id = null; joy.dx = joy.dy = 0; $("stick").style.display = "none";
+  $("bStart").focus();
+}
+$("bHome").onclick = () => {
+  if (playing && !confirm("タイトル画面にもどりますか？（この勤務は、とちゅうで終わります）")) return;
+  toTitle();
+};
+document.addEventListener("click", e => { if (e.target && e.target.classList && e.target.classList.contains("toTitle")) toTitle(); });
 $("bStart").onclick = () => { audioStart(); $("intro").hidden = true; begin("five"); };
 $("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("endless"); };
 // ---------------------------------------------------------------- ショップ（見た目のアイテムは BOOTH で買って、合言葉を入れると使える。合言葉はハッシュだけ持つ）
