@@ -73,6 +73,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .rank ol{margin:0;padding:0;list-style:none;font-size:15px}.rank li{display:grid;grid-template-columns:2.2em 1fr auto;gap:6px;padding:4px 2px;border-bottom:1px dashed #ddd}
 .rank li.me{background:#fff3c4;font-weight:900}.rank li small{color:#777;font-size:12px}.rank .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rform{display:flex;gap:8px;margin-top:10px}.rform input{flex:1;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}
+.fb textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;resize:vertical;user-select:text;-webkit-user-select:text}
+.fb input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;margin:8px 0;user-select:text;-webkit-user-select:text}
+.fb .cnt{font-size:12px;color:#777;text-align:right}
 .rform button{min-height:44px;font-size:16px;background:var(--orange);color:#fff}.rnote{font-size:13px;color:#6b5a3e;margin:6px 0 0;text-align:center}
 #shareTxt{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px solid #ccc;padding:6px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}.receipt .red{color:var(--red);font-weight:900;text-align:center;margin-top:8px}
 #stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none;transform:translate(-50%,-50%);display:none}
@@ -102,6 +105,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div id="bar"><i></i></div><div id="barTxt">店を読みこみ中…</div>
     <div class="modes"><button class="go" id="bStart" disabled>5晩モード</button><button class="go alt" id="bEndless" disabled>無限モード</button></div>
     <button class="linkb" id="bRank">無限モードのランキングを見る</button>
+    <button class="linkb" id="bFb">開発者にコメントする</button>
   </div>
 </div>
 <div class="sheet" id="result" hidden><div class="card" id="resultCard"></div></div>
@@ -357,7 +361,7 @@ function diagnose() {
 }
 const GAME_URL = "https://henna-sekai.github.io/2am-konbini/";
 const getBest = () => { try { return +localStorage.getItem("kbnight_best") || 0; } catch (e) { return 0; } };
-function finish() {
+function finish(quiet) {
   const endless = mode === "endless", score = st.night - 1;        // 無限モード：まちがえる前までに、正しく報告できた夜の数
   const best = endless ? Math.max(getBest(), score) : 0;
   if (endless) try { localStorage.setItem("kbnight_best", best); } catch (e) {}
@@ -383,14 +387,16 @@ function finish() {
     </div>
     <textarea id="shareTxt" rows="5" readonly hidden></textarea>
     <p style="font-size:14px;color:#6b5a3e">アニメ本編も、深夜2時に。</p>
+    <button class="linkb" id="bFb2">開発者にコメントする</button>
     <div class="modes"><button class="go" id="bAgain">もう一度（${endless ? "無限" : "5晩"}）</button><button class="go alt" id="bOther">${endless ? "5晩モード" : "無限モード"}へ</button></div>`;
-  $("result").hidden = false; sfx("printer", 0.7); voice("v_end", 0.9);
+  $("result").hidden = false; if (!quiet) { sfx("printer", 0.7); voice("v_end", 0.9); }
   if (endless) showRank($("rankBox"), {score, type: chara});
   $("bCopy").onclick = async () => {
     try { await navigator.clipboard.writeText(full); $("bCopy").textContent = "コピーしました"; return; } catch (e) {}
     const ta = $("shareTxt"); ta.value = full; ta.hidden = false; ta.focus(); ta.select(); $("bCopy").textContent = "下の文を長押しでコピー";
   };
   if ($("bShare")) $("bShare").onclick = () => navigator.share({text: full}).catch(() => {});
+  $("bFb2").onclick = () => showFeedback(() => finish(true));
   $("bAgain").onclick = () => begin(mode);
   $("bOther").onclick = () => begin(endless ? "five" : "endless");
   save();
@@ -409,7 +415,17 @@ function begin(m) {
 const FIREBASE = null;
 const FB_VER = "10.12.2";
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({code: "timeout"}), ms))]);
-let backendP = null;
+let backendP = null, firebaseP = null;
+function getFirebase() {
+  if (!FIREBASE) return Promise.resolve(null);
+  return firebaseP ||= (async () => {
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A, Au, F] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(base + f)));
+    const app = A.initializeApp(FIREBASE), auth = Au.getAuth(app), db = F.getFirestore(app);
+    await auth.authStateReady();
+    return {A, Au, F, app, auth, db};
+  })().catch(e => { firebaseP = null; throw e; });
+}
 function getBackend() {
   return backendP ||= (async () => {
     const c = window.claude;
@@ -421,11 +437,8 @@ function getBackend() {
         list: async () => (await db.collection("ranks").orderBy("best", "desc").limit(30).get()).docs.map(d => ({id: d.id, ...d.data()})),
         save: (uid, v) => db.doc("ranks/" + uid).set({...v, at: Date.now()})};
     }
-    if (!FIREBASE) return null;
-    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
-    const [A, Au, F] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(base + f)));
-    const app = A.initializeApp(FIREBASE), auth = Au.getAuth(app), db = F.getFirestore(app);
-    await auth.authStateReady();
+    const fbx = await getFirebase(); if (!fbx) return null;
+    const {Au, F, auth, db} = fbx;
     return {kind: "firebase", id: () => auth.currentUser ? auth.currentUser.uid : null, needLogin: true,
       canWrite: async () => !!auth.currentUser,
       login: async () => (await Au.signInWithPopup(auth, new Au.GoogleAuthProvider())).user.uid,
@@ -550,6 +563,37 @@ function boot(prev) {
 if (location.hash === "#debug") window.__kb = {cur: () => cur, setCur: a => { cur = a; setAnomaly(a); }, finish, begin, setNight: n => { st.night = n; }, setMode: m => { mode = m; }, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
 $("bStart").onclick = () => { audioStart(); $("intro").hidden = true; begin("five"); };
 $("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("endless"); };
+// ---------------------------------------------------------------- 開発者へのコメント（Firestore の feedback に1件ずつ。読めるのは開発者だけ）
+function showFeedback(back) {
+  $("resultCard").innerHTML = `<h1>開発者にコメント</h1>
+    <div class="say"><div class="face rei">レイ</div><p>…ご意見は、店長に、お伝えします</p></div>
+    <div class="fb"><textarea id="fbText" rows="6" maxlength="500" placeholder="感想・バグ・こんな異変がほしい・アニメへのひとこと など"></textarea><div class="cnt" id="fbCnt">0 / 500</div>
+    <input id="fbName" maxlength="20" placeholder="名前（なくてもOK・ニックネームで）" aria-label="名前"></div>
+    <p class="rnote" id="fbNote">本名・連絡先など、個人の情報は書かないでください。コメントは公開されません（開発者だけが読みます）</p>
+    <div class="modes"><button class="go" id="fbSend">送る</button><button class="go alt" id="fbBack">もどる</button></div>`;
+  $("result").hidden = false;
+  const ta = $("fbText"), note = $("fbNote"), send = $("fbSend");
+  try { $("fbName").value = localStorage.getItem("kbnight_name") || ""; } catch (e) {}
+  ta.oninput = () => { $("fbCnt").textContent = ta.value.length + " / 500"; };
+  $("fbBack").onclick = back;
+  send.onclick = async () => {
+    const text = ta.value.trim().slice(0, 500), name = $("fbName").value.trim().slice(0, 20);
+    if (!text) { ta.focus(); return; }
+    let lastAt = 0; try { lastAt = +localStorage.getItem("kbnight_fbat") || 0; } catch (e) {}
+    if (Date.now() - lastAt < 60000) { note.textContent = "続けて送るときは、1分あけてください"; return; }
+    send.disabled = true; note.textContent = "送っています…";
+    try {
+      const fbx = await withTimeout(getFirebase(), 15000);
+      if (!fbx) { send.disabled = false; note.textContent = "コメント欄は準備中です。もうしばらくお待ちください"; return; }
+      await withTimeout(fbx.F.addDoc(fbx.F.collection(fbx.db, "feedback"), {text, name, night: st.night, mode, at: fbx.F.serverTimestamp()}), 10000);
+      try { localStorage.setItem("kbnight_fbat", Date.now()); } catch (e) {}
+      $("resultCard").querySelector(".fb").remove(); send.remove();
+      note.textContent = "送りました。ありがとうございます";
+      $("resultCard").querySelector(".say p").textContent = "…たしかに、お預かりしました";
+    } catch (e) { send.disabled = false; note.textContent = "送れませんでした。時間をおいて、もう一度おしてください"; }
+  };
+}
+$("bFb").onclick = () => showFeedback(() => { $("result").hidden = true; });
 $("bRank").onclick = () => {
   $("resultCard").innerHTML = '<div class="rank" id="rankBox"></div><button class="go" id="bClose">もどる</button>'; $("result").hidden = false;
   $("bClose").onclick = () => { $("result").hidden = true; }; showRank($("rankBox"), null);

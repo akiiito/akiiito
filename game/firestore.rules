@@ -14,6 +14,16 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+    match /feedback/{id} {                                   // 開発者へのコメント：だれでも送れる・読めるのは開発者（コンソール）だけ
+      allow create: if request.resource.data.keys().hasOnly(['text', 'name', 'night', 'mode', 'at'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.night is int && request.resource.data.mode is string
+        && request.resource.data.mode.size() <= 10
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;                           // ほかは全部しめる
     }

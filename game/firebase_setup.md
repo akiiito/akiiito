@@ -2,7 +2,7 @@
 
 ゲーム本体：https://henna-sekai.github.io/2am-konbini/ （GitHub Pages。リポジトリ henna-sekai/2am-konbini。元のファイルはこのリポジトリの `docs/`）
 
-ランキングは Firebase（Google の無料サービス）に保存する。
+ランキングと「開発者へのコメント」は Firebase（Google の無料サービス）に保存する。
 見るのはだれでも、登録したい人だけ Google でログイン。のせるのはニックネーム・晩数・キャラ名だけ。
 
 ## 1回だけやること（ユーザーが行う。約10分・無料の Spark プラン）
@@ -17,6 +17,11 @@
 
 ## Claude がやること
 - `docs/index.html` の `const FIREBASE = null;` を、渡された設定に書きかえて公開する。
+
+## 届いたコメントの読み方
+- Firebase コンソール →「Firestore Database」→「データ」→ `feedback` を開くと、1件ずつ見られる（text が本文、name が名前、night・mode は送ったときの夜と遊び方）。
+- コメントはゲームを遊ぶ人からは見えない。送るのにログインは不要。同じ端末からは1分に1回まで。
+- 読んだあと消したいときは、その行の「︙」→ 削除。
 
 ## 注意
 - YouTube・Instagram・LINE などのアプリ内ブラウザでは、Google ログインが止められることがある。
