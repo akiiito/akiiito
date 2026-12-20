@@ -28,8 +28,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 <meta property="og:description" content="ブラウザゲーム『深夜2時の夜勤』。あなたは、何タイプ？">
 <meta property="og:url" content="${BASE}r/${name}.html"><meta property="og:image" content="${BASE}r/${name}.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${BASE}r/${name}.jpg">
-<meta http-equiv="refresh" content="0;url=../">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(t)}"><meta name="twitter:description" content="ブラウザゲーム『深夜2時の夜勤』。あなたは、何タイプ？"><meta name="twitter:image" content="${BASE}r/${name}.jpg">
 <style>body{background:#0c1424;color:#fff;font-family:sans-serif;text-align:center;padding:40px 16px}a{color:#ffd34d}</style></head>
 <body><p><a href="../">ゲーム『深夜2時の夜勤』へ</a></p><script>location.replace("../");</script></body></html>
 `);

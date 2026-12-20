@@ -413,7 +413,7 @@ function finish(quiet) {
   const head = endless ? `無限モードで、${score}晩つづけて見回った。` : "深夜2時のコンビニで夜勤してきた。";
   const text = `${head}\nあなたを店のキャラでたとえると【${chara}】タイプ（${title}）\n` + (endless ? "あなたは何晩もつ？" : `見つけた異変 ${st.found}件・見のがし ${st.missed}件\nあなたは何タイプ？`);
   // X・LINE には、キャラごとのページ（r/キャラ.html）の URL をわたす。そのページの OGP 画像が、キャラのレシートのカード（金のレシートなら金色）
-  const SHARE_URL = GAME_URL + "r/" + CHARA_IMG[chara] + (owned.gold && equip.gold ? "_g" : "") + ".html";
+  const SHARE_URL = GAME_URL + "r/" + CHARA_IMG[chara] + (owned.gold && equip.gold ? "_g" : "") + ".html?v=2";   // ?v= は X・LINE の古い読み取りを使わせないため
   const full = text + "\n" + SHARE_URL + "\n#深夜2時のコンビニ";
   $("resultCard").innerHTML = `<h1${endless ? ' style="color:var(--red)"' : ""}>${endless ? "勤務終了（無限）" : "勤務終了"}</h1>${say("rei", endless ? "…ここまでです。おつかれさまでした" : "…おつかれさまでした。また、深夜2時に")}
     <div class="receipt"><h2>深夜2時のコンビニ</h2><div class="c">${endless ? "無限モード" : "2:59"}　担当 レイ（見回り：あなた）</div>
