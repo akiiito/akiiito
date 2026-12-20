@@ -412,7 +412,14 @@ function begin(m) {
 //  ・claude.ai の中 → そのページの共有データ
 // ranks/<その人のid> に1人1件：{name, best, type, at}。書けるのは自分の分だけ（Firestore のルールで守る）
 // Firebase の設定。Firebase コンソールの「ウェブアプリの設定」をそのまま貼る（公開してよい値）。null のあいだは「準備中」
-const FIREBASE = null;
+const FIREBASE = {
+  apiKey: "AIzaSyAdDZcsURwokKLLOanpzrL4Eq6nELw4bWo",
+  authDomain: "am-konbini.firebaseapp.com",
+  projectId: "am-konbini",
+  storageBucket: "am-konbini.firebasestorage.app",
+  messagingSenderId: "277184191911",
+  appId: "1:277184191911:web:c968fbb56129bb538f6a82"
+};
 const FB_VER = "10.12.2";
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({code: "timeout"}), ms))]);
 let backendP = null, firebaseP = null;
