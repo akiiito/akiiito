@@ -35,21 +35,26 @@ INK = (25, 22, 28)
 
 # ================================================================ タイムライン
 GAP = 0.45
+# テンポ（2026-12-20 ユーザー指示「テンポ感も少し早くしないと伸びてない」）：META["tempo"] があれば、間を短くする。第10話までは、もとの間のまま
+TEMPO = dict(gap=GAP, cps=9.0, pad=0.25, k_pre=1.0, k_hold=1.0, k_min=1.0)
+TEMPO.update(META.get("tempo", {}))
 def timeline():
     idx = json.load(open(os.path.join(VOICE, "index.json")))
     t = 0.0; k = 0; out = []
     for pi, p in enumerate(PANELS):
-        st = t; t += p["pre"]; ls = []
+        pre = p["pre"] * TEMPO["k_pre"]; hold = p["hold"] * TEMPO["k_hold"]
+        minlen = p["minlen"] if p["minlen"] >= 5.0 or p.get("card") else p["minlen"] * TEMPO["k_min"]   # エンドカード・タイトルなどは、そのまま
+        st = t; t += pre; ls = []
         for li, l in enumerate(p["lines"]):
             v = idx["%03d" % k]; k += 1
             dur = v["dur"] if v["dur"] > 0 else 1.2
             n = len(l["sub"].replace("\n", ""))
-            read = max(dur + 0.25, n / 9.0)                      # 字を読み切れる長さ
+            read = max(dur + TEMPO["pad"], n / TEMPO["cps"])     # 字を読み切れる長さ
             ls.append(dict(k="%03d" % (k - 1), t0=round(t, 3), t1=round(t + dur, 3), show=round(t + read, 3), who=l["who"],
                            sub=l["sub"], style=l["style"], voiced=v["dur"] > 0))
-            g = l["gap"] if l["gap"] is not None else GAP
+            g = l["gap"] if l["gap"] is not None else TEMPO["gap"]
             t = t + max(dur + g, read * 0.85 if li < len(p["lines"]) - 1 else dur)
-        end = max(t + p["hold"], st + p["minlen"], max([x["show"] for x in ls] + [0]))
+        end = max(t + hold, st + minlen, max([x["show"] for x in ls] + [0]))
         t = end
         out.append(dict(i=pi, t0=round(st, 3), t1=round(end, 3), lines=ls))
     return out
@@ -359,7 +364,7 @@ def build_plan(tl):
     plan = []; ui_all = []; hud_on = False; round_label = ""
     for p, seg in zip(PANELS, tl):
         lines = seg["lines"]
-        def at(a, off): return (seg["t0"] + p["pre"] if a < 0 else lines[a]["t0"]) + off
+        def at(a, off): return (seg["t0"] + p["pre"] * TEMPO["k_pre"] if a < 0 else lines[a]["t0"]) + off
         evs = []
         for u in p["ui"]:
             kind = u[0]; t = at(u[1], u[2]); e = dict(kind=kind, t=t)
@@ -557,7 +562,7 @@ class Panel:
         for name, a, off, gain in self.p["sfx"]:
             word = G.ONOMA.get(name)
             if not word: continue
-            t = (self.seg["t0"] + self.p["pre"] if a < 0 else ls[a]["t0"]) + off
+            t = (self.seg["t0"] + self.p["pre"] * TEMPO["k_pre"] if a < 0 else ls[a]["t0"]) + off
             img = G.onoma_img(word, font(FONT_D, 74 if self.full else 60), (255, 235, 120) if name in ("coins", "kira", "pi", "ding", "pinpon") else (255, 255, 255),
                               rot=rng.choice((-12, -8, 8, 12)))
             x = x0 + rng.uniform(0.04, 0.22) * self.sw; y = y1 - img.height - rng.uniform(20, 80)
@@ -760,7 +765,7 @@ def build_audio(tl, plan, ui_all):
     for item in plan:
         p, seg = item["p"], item["seg"]; ls = seg["lines"]
         for name, a, off, gain in p["sfx"]:
-            t = (seg["t0"] + p["pre"] if a < 0 else ls[a]["t0"]) + off
+            t = (seg["t0"] + p["pre"] * TEMPO["k_pre"] if a < 0 else ls[a]["t0"]) + off
             put(POST if t >= TAG_END else FXM, SFX[name](), t, 0.55 * gain)
     # BGM（コマの bgm で切りかえる）
     cues = []
