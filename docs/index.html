@@ -656,7 +656,7 @@ $("bStart").onclick = () => { audioStart(); $("intro").hidden = true; begin("fiv
 $("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("endless"); };
 // ---------------------------------------------------------------- ショップ（見た目のアイテムは BOOTH で買って、合言葉を入れると使える。合言葉はハッシュだけ持つ）
 // 勝ち負けに関係しない見た目だけ。アニメへのお名前掲載は、注文番号と名前をフォームで送ってもらい、開発者が BOOTH の注文と照らして、次の話のエンドカードにのせる
-const BOOTH = {shop: "", xmas: "", navy: "", sakura: "", gold: "", credit: ""};   // BOOTH の商品ページ（決まったら入れる。空のあいだは「準備中」）
+const BOOTH = {shop: "https://henna-sekai.booth.pm/", xmas: "https://henna-sekai.booth.pm/items/9453730", navy: "https://henna-sekai.booth.pm/items/9453741", sakura: "https://henna-sekai.booth.pm/items/9453749", gold: "https://henna-sekai.booth.pm/items/9453757", credit: "https://henna-sekai.booth.pm/items/9453631"};   // BOOTH の商品ページ（決まったら入れる。空のあいだは「準備中」）
 const ITEMS = [
   {id: "xmas", name: "冬の店かざり", price: "¥300", desc: "店にツリーと、ちかちか光るかざりが出ます（どの夜も同じなので、異変ではありません）", hash: "b855e187309b18f86b88399b1105668aed51b666de3fc8b9397c40d226299e13"},
   {id: "navy", name: "レイの制服（夜空の紺）", price: "¥120", desc: "レイの上着が、深い紺色になります", hash: "48658e48a5e697a8ca55647d1c9f1e7da0f80a060b2677824ef9f7af099f9951", group: "uni"},
