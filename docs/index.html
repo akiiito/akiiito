@@ -658,12 +658,14 @@ $("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("e
 // 勝ち負けに関係しない見た目だけ。アニメへのお名前掲載は、注文番号と名前をフォームで送ってもらい、開発者が BOOTH の注文と照らして、次の話のエンドカードにのせる
 // 届いたメッセージを作者のメールにも送る（Web3Forms。アクセスキーは公開してよい値。空のあいだは送らない）
 const WEB3FORMS_KEY = "5aa73813-4b82-4f82-a13b-9dc34185a649";
-function mailNotify(subject, body, name) {
-  if (!WEB3FORMS_KEY) return;
+function mailNotify(subject, body, name) {   // 返り値：Web3Forms の返事（成功なら {success:true}）。うまくいかない時は理由を画面に出す
+  if (!WEB3FORMS_KEY) return Promise.resolve({success: false, message: "キーなし"});
   try {
-    fetch("https://api.web3forms.com/submit", {method: "POST", headers: {"Content-Type": "application/json", Accept: "application/json"},
-      body: JSON.stringify({access_key: WEB3FORMS_KEY, subject, from_name: "深夜2時の夜勤", name: name || "（名前なし）", message: body})}).catch(() => {});
-  } catch (e) {}
+    return fetch("https://api.web3forms.com/submit", {method: "POST", headers: {"Content-Type": "application/json", Accept: "application/json"},
+      body: JSON.stringify({access_key: WEB3FORMS_KEY, subject, from_name: "深夜2時の夜勤", name: name || "（名前なし）", message: body})})
+      .then(r => r.json().catch(() => ({success: false, message: "HTTP " + r.status})))
+      .catch(e => ({success: false, message: String(e && e.message || e)}));
+  } catch (e) { return Promise.resolve({success: false, message: String(e)}); }
 }
 const BOOTH = {shop: "https://henna-sekai.booth.pm/", xmas: "https://henna-sekai.booth.pm/items/9453730", navy: "https://henna-sekai.booth.pm/items/9453741", sakura: "https://henna-sekai.booth.pm/items/9453749", gold: "https://henna-sekai.booth.pm/items/9453757", credit: "https://henna-sekai.booth.pm/items/9453631"};   // BOOTH の商品ページ（決まったら入れる。空のあいだは「準備中」）
 const ITEMS = [
@@ -741,14 +743,15 @@ function showShop() {
     let lastAt = 0; try { lastAt = +localStorage.getItem("kbnight_crat") || 0; } catch (e) {}   // コメントとは別に数える（続けて送っても止まらないように）
     if (Date.now() - lastAt < 60000) { note.textContent = "続けて送るときは、1分あけてください"; return; }
     $("crSend").disabled = true; note.textContent = "送っています…";
-    mailNotify("【深夜2時の夜勤】お名前掲載の申し込み", "注文番号：" + order + "\nのせる名前：" + name, name);   // メールは先に送る（Firebase がだめでも届く）
+    const mailP = mailNotify("【深夜2時の夜勤】お名前掲載の申し込み", "注文番号：" + order + "\nのせる名前：" + name, name);   // メールは先に送る（Firebase がだめでも届く）
+    const mailNote = () => withTimeout(mailP, 8000).then(r => { if (!r || !r.success) note.textContent += "（メール：" + ((r && r.message) || "返事なし") + "）"; }).catch(() => {});
     try {
       const fbx = await withTimeout(getFirebase(), 15000);
       if (!fbx) { $("crSend").disabled = false; note.textContent = "準備中です。もうしばらくお待ちください"; return; }
       await withTimeout(fbx.F.addDoc(fbx.F.collection(fbx.db, "feedback"), {text: "【お名前掲載】注文番号：" + order + "／のせる名前：" + name, name, night: 0, mode: "credit", at: fbx.F.serverTimestamp()}), 10000);
       try { localStorage.setItem("kbnight_crat", Date.now()); } catch (e) {}
-      note.textContent = "送りました。注文を確かめてから、のせます。ありがとうございます"; $("crOrder").value = ""; $("crName").value = "";
-    } catch (e) { $("crSend").disabled = false; note.textContent = "送れませんでした。時間をおいて、もう一度おしてください"; }
+      note.textContent = "送りました。注文を確かめてから、のせます。ありがとうございます"; $("crOrder").value = ""; $("crName").value = ""; mailNote();
+    } catch (e) { $("crSend").disabled = false; note.textContent = "送れませんでした。時間をおいて、もう一度おしてください"; mailNote(); }
   };
 }
 $("bShop").onclick = showShop;
