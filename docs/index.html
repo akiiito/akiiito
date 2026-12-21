@@ -656,6 +656,15 @@ $("bStart").onclick = () => { audioStart(); $("intro").hidden = true; begin("fiv
 $("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("endless"); };
 // ---------------------------------------------------------------- ショップ（見た目のアイテムは BOOTH で買って、合言葉を入れると使える。合言葉はハッシュだけ持つ）
 // 勝ち負けに関係しない見た目だけ。アニメへのお名前掲載は、注文番号と名前をフォームで送ってもらい、開発者が BOOTH の注文と照らして、次の話のエンドカードにのせる
+// 届いたメッセージを作者のメールにも送る（Web3Forms。アクセスキーは公開してよい値。空のあいだは送らない）
+const WEB3FORMS_KEY = "";
+function mailNotify(subject, body, name) {
+  if (!WEB3FORMS_KEY) return;
+  try {
+    fetch("https://api.web3forms.com/submit", {method: "POST", headers: {"Content-Type": "application/json", Accept: "application/json"},
+      body: JSON.stringify({access_key: WEB3FORMS_KEY, subject, from_name: "深夜2時の夜勤", name: name || "（名前なし）", message: body})}).catch(() => {});
+  } catch (e) {}
+}
 const BOOTH = {shop: "https://henna-sekai.booth.pm/", xmas: "https://henna-sekai.booth.pm/items/9453730", navy: "https://henna-sekai.booth.pm/items/9453741", sakura: "https://henna-sekai.booth.pm/items/9453749", gold: "https://henna-sekai.booth.pm/items/9453757", credit: "https://henna-sekai.booth.pm/items/9453631"};   // BOOTH の商品ページ（決まったら入れる。空のあいだは「準備中」）
 const ITEMS = [
   {id: "xmas", name: "冬の店かざり", price: "¥300", desc: "店にツリーと、ちかちか光るかざりが出ます（どの夜も同じなので、異変ではありません）", hash: "b855e187309b18f86b88399b1105668aed51b666de3fc8b9397c40d226299e13"},
@@ -736,6 +745,7 @@ function showShop() {
       const fbx = await withTimeout(getFirebase(), 15000);
       if (!fbx) { $("crSend").disabled = false; note.textContent = "準備中です。もうしばらくお待ちください"; return; }
       await withTimeout(fbx.F.addDoc(fbx.F.collection(fbx.db, "feedback"), {text: "【お名前掲載】注文番号：" + order + "／のせる名前：" + name, name, night: 0, mode: "credit", at: fbx.F.serverTimestamp()}), 10000);
+      mailNotify("【深夜2時の夜勤】お名前掲載の申し込み", "注文番号：" + order + "\nのせる名前：" + name, name);
       try { localStorage.setItem("kbnight_fbat", Date.now()); } catch (e) {}
       note.textContent = "送りました。注文を確かめてから、のせます。ありがとうございます"; $("crOrder").value = ""; $("crName").value = "";
     } catch (e) { $("crSend").disabled = false; note.textContent = "送れませんでした。時間をおいて、もう一度おしてください"; }
@@ -766,6 +776,7 @@ function showFeedback(back) {
       const fbx = await withTimeout(getFirebase(), 15000);
       if (!fbx) { send.disabled = false; note.textContent = "コメント欄は準備中です。もうしばらくお待ちください"; return; }
       await withTimeout(fbx.F.addDoc(fbx.F.collection(fbx.db, "feedback"), {text, name, night: st.night, mode, at: fbx.F.serverTimestamp()}), 10000);
+      mailNotify("【深夜2時の夜勤】開発者へのコメント", text + "\n\n（" + (mode === "endless" ? "無限モード" : "5晩モード") + "・" + st.night + "夜目）", name);
       try { localStorage.setItem("kbnight_fbat", Date.now()); } catch (e) {}
       $("resultCard").querySelector(".fb").remove(); send.remove();
       note.textContent = "送りました。ありがとうございます";
