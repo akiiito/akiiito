@@ -738,15 +738,15 @@ function showShop() {
   $("crSend").onclick = async () => {
     const note = $("crNote"), order = $("crOrder").value.trim().slice(0, 20), name = $("crName").value.trim().slice(0, 20);
     if (!order) { $("crOrder").focus(); return; } if (!name) { $("crName").focus(); return; }
-    let lastAt = 0; try { lastAt = +localStorage.getItem("kbnight_fbat") || 0; } catch (e) {}
+    let lastAt = 0; try { lastAt = +localStorage.getItem("kbnight_crat") || 0; } catch (e) {}   // コメントとは別に数える（続けて送っても止まらないように）
     if (Date.now() - lastAt < 60000) { note.textContent = "続けて送るときは、1分あけてください"; return; }
     $("crSend").disabled = true; note.textContent = "送っています…";
+    mailNotify("【深夜2時の夜勤】お名前掲載の申し込み", "注文番号：" + order + "\nのせる名前：" + name, name);   // メールは先に送る（Firebase がだめでも届く）
     try {
       const fbx = await withTimeout(getFirebase(), 15000);
       if (!fbx) { $("crSend").disabled = false; note.textContent = "準備中です。もうしばらくお待ちください"; return; }
       await withTimeout(fbx.F.addDoc(fbx.F.collection(fbx.db, "feedback"), {text: "【お名前掲載】注文番号：" + order + "／のせる名前：" + name, name, night: 0, mode: "credit", at: fbx.F.serverTimestamp()}), 10000);
-      mailNotify("【深夜2時の夜勤】お名前掲載の申し込み", "注文番号：" + order + "\nのせる名前：" + name, name);
-      try { localStorage.setItem("kbnight_fbat", Date.now()); } catch (e) {}
+      try { localStorage.setItem("kbnight_crat", Date.now()); } catch (e) {}
       note.textContent = "送りました。注文を確かめてから、のせます。ありがとうございます"; $("crOrder").value = ""; $("crName").value = "";
     } catch (e) { $("crSend").disabled = false; note.textContent = "送れませんでした。時間をおいて、もう一度おしてください"; }
   };
