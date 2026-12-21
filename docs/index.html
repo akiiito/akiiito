@@ -657,7 +657,7 @@ $("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("e
 // ---------------------------------------------------------------- ショップ（見た目のアイテムは BOOTH で買って、合言葉を入れると使える。合言葉はハッシュだけ持つ）
 // 勝ち負けに関係しない見た目だけ。アニメへのお名前掲載は、注文番号と名前をフォームで送ってもらい、開発者が BOOTH の注文と照らして、次の話のエンドカードにのせる
 // 届いたメッセージを作者のメールにも送る（Web3Forms。アクセスキーは公開してよい値。空のあいだは送らない）
-const WEB3FORMS_KEY = "";
+const WEB3FORMS_KEY = "5aa73813-4b82-4f82-a13b-9dc34185a649";
 function mailNotify(subject, body, name) {
   if (!WEB3FORMS_KEY) return;
   try {
