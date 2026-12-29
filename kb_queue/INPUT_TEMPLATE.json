@@ -1,0 +1,15 @@
+{
+ "episode": 39,
+ "checked_by": "ドミール",
+ "checked_at": "2026-12-23T17:00+09:00",
+ "platforms_checked": ["instagram", "youtube", "tiktok"],
+ "previous_preview": "第38話の予告（小さな、ぼうずの客・ヒント：目薬が、1滴で足りる）",
+ "winners": ["コメントの表示名どおり（絵文字もそのまま）"],
+ "winners_confirmed": true,
+ "winners_evidence": "どの投稿の、どのコメントか（例：Instagram 第38話 2026-12-23 のコメント）",
+ "supporters": ["BOOTH「アニメにお名前をのせる」で、掲載を希望した名前"],
+ "supporters_confirmed": true,
+ "requests": ["視聴者が来てほしいと書いた客や場面（例：雪女）"],
+ "trends": ["今回取り入れたい流行・要素（あれば）"],
+ "notes": "当てた人がいないと確認できたら winners は [] にして winners_confirmed は true。確認できていなければ false（この時は制作を始めない）"
+}

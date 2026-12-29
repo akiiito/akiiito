@@ -2,14 +2,17 @@
 kb_next.py ― 『深夜2時のコンビニ』の「次に作る話」を決め、同じ話を二度作らないための道具（毎日の自動制作用）
 
   python3 kb_next.py status          # 作った話の一覧・次の話の番号・前の話の予告（次の客）を表示
-  python3 kb_next.py claim           # 次の話を「制作中」として予約（kb_queue/epNN.lock）。すでにあれば止まる（終了コード 3）
+  python3 kb_next.py ready           # 次の話の入力（kb_queue/epNN_input.json：ドミールが確認したコメント・BOOTH・要望）がそろっているか。なければ終了コード 4
+  python3 kb_next.py claim           # 次の話を「制作中」として予約（kb_queue/epNN.lock）。すでにあれば 3、入力がそろっていなければ 4 で止まる
   python3 kb_next.py check NN        # NN 話が作ってあれば 3、なければ 0（自動制作の最初に必ず使う）
-  python3 kb_next.py meta NN         # 完成した NN 話の作品メタデータ kb_queue/epNN.json を書く（動画のSHA-256・尺・ラウドネスつき）
+  python3 kb_next.py meta NN [--status hold|ready_to_publish]   # 完成した NN 話の作品メタデータ kb_queue/epNN.json（SHA-256・尺・ラウドネスつき）
 
 二重制作の防ぎ方：次のどれか1つでもあれば「作ってある（または作っている）」とみなす。
   1) git に kb_epNN.mp4 がある  2) kb_eps/epNN.md がある  3) kb_lines.py に KBNN がある  4) kb_queue/epNN.lock か kb_queue/epNN.json がある
   claim のあと、lock をすぐコミットして push する。push が拒まれたら（別のセッションが先に予約した）、作らずに止める。
-当てた人・応援してくれた人：kb_queue/epNN_names.json（ユーザーが確認して書いたもの）があるときだけ使う。なければ「なし」・空（作らない）。
+当てた人・応援してくれた人・取り入れたい要望：kb_queue/epNN_input.json（別担当ドミールが Instagram・YouTube・TikTok の
+  全コメントと BOOTH を確認して渡したもの）だけを使う。**データがないのは「なし」ではなく「未確認」**。未確認のあいだは新作を始めない（名前を作らない）。
+  入力の形は kb_queue/INPUT_TEMPLATE.json。winners が [] で winners_confirmed が true のときだけ「当てた人：なし」と出してよい。
 """
 import os, re, sys, json, subprocess, hashlib, datetime
 
@@ -63,11 +66,29 @@ def preview_of(n):
     return m.group(1).strip() if m else None
 
 
+PLATFORMS = ("instagram", "youtube", "tiktok")
+def load_input(n):
+    """(入力, 問題のリスト)。問題がなければ、制作を始めてよい"""
+    p = os.path.join(Q, "ep%d_input.json" % n)
+    if not os.path.exists(p): return None, ["kb_queue/ep%d_input.json がない（ドミールの確認待ち＝未確認）" % n]
+    try: d = json.load(open(p, encoding="utf-8"))
+    except Exception as e: return None, ["kb_queue/ep%d_input.json が読めない：%s" % (n, e)]
+    iss = []
+    if d.get("episode") != n: iss.append("episode が %d ではない" % n)
+    if not d.get("checked_by"): iss.append("checked_by（確認した人）がない")
+    if not d.get("checked_at"): iss.append("checked_at（確認した日時）がない")
+    miss = [x for x in PLATFORMS if x not in (d.get("platforms_checked") or [])]
+    if miss: iss.append("確認していない場所：" + "・".join(miss))
+    for k in ("winners", "supporters"):
+        if not isinstance(d.get(k), list): iss.append("%s がリストでない" % k)
+        if d.get(k + "_confirmed") is not True: iss.append("%s_confirmed が true でない（未確認）" % k)
+    return d, iss
+
 def names(n):
-    p = os.path.join(Q, "ep%d_names.json" % n)
-    if not os.path.exists(p): return {"winners": "なし", "support": [], "source": "確認できるデータなし（作らない）"}
-    d = json.load(open(p, encoding="utf-8"))
-    return {"winners": d.get("winners") or "なし", "support": d.get("support") or [], "source": d.get("source", p)}
+    d, iss = load_input(n)
+    if iss: return {"status": "未確認", "winners": None, "supporters": None, "problems": iss}
+    return {"status": "確認ずみ", "winners": d["winners"], "supporters": d["supporters"],
+            "requests": d.get("requests", []), "trends": d.get("trends", []), "source": "%s（%s）" % (d["checked_by"], d["checked_at"])}
 
 
 def probe(mp4):
@@ -92,7 +113,7 @@ def sha256(p):
     return h.hexdigest()
 
 
-def meta(n):
+def meta(n, status="hold"):
     eps = episodes()
     if n not in eps: sys.exit("captions.md に第%d話の見出しがない" % n)
     e = eps[n]; mp4 = os.path.join(HERE, e["file"])
@@ -114,10 +135,10 @@ def meta(n):
         "previous_preview_answer": preview_of(n - 1),
         "next_preview": preview_of(n),
         "output_file": e["file"], "sha256": sha256(mp4), **info,
-        "winners": nm["winners"], "supporters": nm["support"], "names_source": nm["source"],
+        "names": nm,
         "post_text": post, "pinned_comment": pin.group(1).strip() if pin else None,
         "audio": "声：AivisSpeech（まお / M1 / ほか captions.md の記載どおり）。効果音・BGM はスクリプトで合成（第三者の楽曲なし）",
-        "status": "ready_for_review",   # 投稿は別担当。この段階では公開・投稿しない
+        "status": status,   # hold＝保管（公開しない）／ready_to_publish＝公開してよい（決めるのはユーザー）。投稿は別担当
         "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
     }
     os.makedirs(Q, exist_ok=True)
@@ -141,15 +162,24 @@ def main():
         n = int(sys.argv[2]); t = traces(n)
         print("第%d話：" % n + ("作ってある／作っている → 作らない（%s）" % "・".join(t) if t else "未制作"))
         sys.exit(3 if t else 0)
+    elif cmd == "ready":
+        n = next_no(); _, iss = load_input(n)
+        print("第%d話の入力：" % n + ("そろっている" if not iss else "そろっていない → 新作を始めない"))
+        for x in iss: print("  -", x)
+        sys.exit(4 if iss else 0)
     elif cmd == "claim":
         n = next_no(); t = traces(n)
         if t: print("第%d話はすでにある：%s" % (n, t)); sys.exit(3)
+        _, iss = load_input(n)
+        if iss: print("第%d話の入力がそろっていない（未確認）→ 始めない：%s" % (n, iss)); sys.exit(4)
         os.makedirs(Q, exist_ok=True)
         json.dump({"episode": n, "claimed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
                    "previous_preview": preview_of(n - 1)}, open(os.path.join(Q, "ep%d.lock" % n), "w", encoding="utf-8"), ensure_ascii=False)
         print(n)
     elif cmd == "meta":
-        meta(int(sys.argv[2]))
+        st = sys.argv[sys.argv.index("--status") + 1] if "--status" in sys.argv else "hold"
+        assert st in ("hold", "ready_to_publish"), st
+        meta(int(sys.argv[2]), st)
     else:
         sys.exit(__doc__)
 
