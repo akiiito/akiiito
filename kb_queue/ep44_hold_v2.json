@@ -1,0 +1,56 @@
+{
+ "series": null,
+ "account": null,
+ "episode": null,
+ "title": null,
+ "type": null,
+ "pillar": null,
+ "synopsis": null,
+ "previous_preview_answer": null,
+ "next_preview": null,
+ "post_text": null,
+ "pinned_comment": null,
+ "audio": null,
+ "version": "hold_v2",
+ "platform": null,
+ "output_file": "kb_ep44_hold_v2.mp4",
+ "sha256": "0387f5ae9759a39a209292cddfc9adb5bdc2922e020977518e8ff5da1b6b9b9a",
+ "duration_sec": 27.58,
+ "width": 1080,
+ "height": 1920,
+ "fps": "24/1",
+ "has_audio": true,
+ "integrated_lufs": -14.3,
+ "winners_shown": "確認中（未確認）",
+ "supporters_shown": [],
+ "winners_scope": null,
+ "platform_status": {
+  "instagram": "unconfirmed",
+  "youtube": "unconfirmed",
+  "tiktok": "unconfirmed"
+ },
+ "input_source": null,
+ "publishable": false,
+ "qc_problems": [
+  "C1 が前の話と同じ（ユーザー指示の例外・最初の hold と同じ）"
+ ],
+ "check_image": "kb_queue/ep44_hold_v2_sheet.png",
+ "build_key": "[\"未確認\", \"\", \"\"]",
+ "copied_from": null,
+ "started_at_jst": "2026-12-30T21:35:19+09:00",
+ "finished_at_jst": "2026-12-30T21:35:56+09:00",
+ "note": "仮版・公開不可。正式版にどちらを使うかは未決定（使うなら KB44_REV=2 をつけて kb_finalize）",
+ "rev": "2",
+ "rev_env": "KB44_REV=2",
+ "based_on": {
+  "file": "kb_ep44_hold.mp4",
+  "sha256": "0ead419687dbaf041d13750d1d123898443955d984214280b0380522112be3fe",
+  "kept": true
+ },
+ "changes": [
+  "提灯お化けの台詞 19.4秒「…朝まで、光る」→「…前より、こわい」（声を作り直し・GAP なし）",
+  "レシートの赤い行「店内の火　0（朝まで 光る）」→「店内の火　0（こわさ 2倍）」",
+  "絵（frames_KB44_post）は同じ・再描画なし"
+ ],
+ "reason": "長編 第9話（提灯お化け・火が弱い・ろうそく・火気厳禁）と骨組みが近い → オチに第44話だけの一点（緑に光って、お化けとして前よりこわくなったのを喜ぶ）を足した"
+}

@@ -15,6 +15,13 @@ import s_bgm as B
 import s_hit as K
 import make_reel_kb11 as K11
 from kb_lines import KB44 as LINES0
+# 修正版（2026-12-30 ドミール指示）：長編 第9話（提灯お化け・ろうそくで火をもらう・火気厳禁）と骨組みが近いので、
+# 技・オチに第44話だけの一点を足す。KB44_REV=2 のときだけ：緑に光って「前より、こわい」と喜ぶ（お化けとしての、うれしさ）。
+# 絵（frames_KB44）は同じ。台詞1行とレシートの赤い行だけ変える。指定なし（=1）は最初の hold と同じ中身
+REV = os.environ.get("KB44_REV", "1")
+if REV == "2":
+    LINES0 = [((a, b, "…前より、\\Nこわい", "まえより、こわい", st, who) if t == "…朝まで、\\N光る" else (a, b, t, rd, st, who)) for a, b, t, rd, st, who in LINES0]
+    assert any(l[2] == "…前より、\\Nこわい" for l in LINES0)
 from kb44_timing import *
 import kb44_timing as TM
 import kb_brand
@@ -94,7 +101,7 @@ RECEIPT_ROWS = [("深夜2時のコンビニ", 36, "&H202020&"), ("2:44　担当 
                 ("ケミカルライト 緑　 ¥220", 26, "&H202020&"), ("ろうそく　　　　 ご辞退", 26, "&H202020&"),
                 ("ちょうちん　　　 持ちこみ", 26, "&H202020&"),
                 ("合計　¥220", 42, "&H202020&"), ("おつり　¥0", 28, "&H202020&"),
-                ("店内の火　0（朝まで 光る）", 28, "&H2020C0&")]
+                ("店内の火　0（こわさ 2倍）" if REV == "2" else "店内の火　0（朝まで 光る）", 28, "&H2020C0&")]
 RECEIPT_SHOW = (3.75, 2.56)
 _last = RECEIPT + 0.35 + 0.12 * (len(RECEIPT_ROWS) - 1)
 REC_END = G0 if GAME else CD0
