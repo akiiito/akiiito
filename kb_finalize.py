@@ -39,7 +39,7 @@ def card_late(n):
     import importlib; return bool(getattr(importlib.import_module("kb%d_timing" % n), "CARD_LATE", False))
 def hold_of(n, names):   # 止めの秒数：第40話まで＝当てた人ありで冒頭1.6秒／第41話〜＝答えのカードをオチの後で必ず止める
     import importlib; TM = importlib.import_module("kb%d_timing" % n)
-    if getattr(TM, "CARD_LATE", False): return TM.CARD_HOLD_WIN if names else TM.CARD_HOLD_NONE
+    if getattr(TM, "CARD_LATE", False): return (TM.CARD_HOLD_WIN if names else TM.CARD_HOLD_NONE) + getattr(TM, "CHOICE_HOLD", 0.0)   # 第42話〜：2択の止めも足す
     return 1.6 if names else 0.0
 def qc(n, mp4, ass, expect_names, hold_sec, pending):
     info = KN.probe(mp4); res = {"probe": info, "problems": []}
@@ -63,7 +63,9 @@ def qc(n, mp4, ass, expect_names, hold_sec, pending):
     # 目で見る確認画像：名前のカード（2.4秒＋止め）・最後の予告
     png = os.path.join(KN.Q, "ep%d_%s_check.png" % (n, os.path.basename(mp4)[len("kb_ep%d_" % n):-4]))
     ts = [0.3, 2.6 + hold_sec, 5.0 + hold_sec, base + hold_sec - 0.4]
-    if getattr(TM, "CARD_LATE", False): ts = [0.3, 2.6, TM.CARD_AT + hold_sec - 0.3, base + hold_sec - 0.4]   # 冒頭・問題の字幕・答えのカード・予告
+    if getattr(TM, "CARD_LATE", False):   # 冒頭・問題の字幕・（2択）・答えのカード・予告
+        ch = getattr(TM, "CHOICE_HOLD", 0.0)
+        ts = [0.3, 2.6] + ([TM.CHOICE + ch - 0.3] if ch else []) + [TM.CARD_AT + hold_sec - 0.3, base + hold_sec - 0.4]
     tiles = []
     for t in ts:
         o = png + ".%.1f.png" % t
