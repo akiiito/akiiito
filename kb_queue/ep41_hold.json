@@ -14,7 +14,7 @@
  "version": "hold",
  "platform": null,
  "output_file": "kb_ep41_hold.mp4",
- "sha256": "b5c3f28075c01e1d6b064042f283fc53d7f56b9898cd244d711771da2eed2e00",
+ "sha256": "384b2af66527643e89c1919c9e2c7cb9ce13f815870971ab034653dd8023d8d2",
  "duration_sec": 26.83,
  "width": 1080,
  "height": 1920,
@@ -35,7 +35,7 @@
  "check_image": "kb_queue/ep41_hold_check.png",
  "build_key": "[\"未確認\", \"\", \"\"]",
  "copied_from": null,
- "started_at_jst": "2026-12-30T15:20:04+09:00",
- "finished_at_jst": "2026-12-30T15:20:37+09:00",
+ "started_at_jst": "2026-12-30T15:47:02+09:00",
+ "finished_at_jst": "2026-12-30T15:47:35+09:00",
  "note": "仮版・公開不可（当てた人・応援が未確認）"
 }
