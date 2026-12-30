@@ -67,3 +67,4 @@
 {"episode": 43, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T19:26:22+09:00"}
 {"episode": 43, "stage": "本体", "event": "end", "note": "hold 完成 kb_ep43_hold.mp4 d02752b0 QC問題0 公開不可", "at_jst": "2026-12-30T19:26:40+09:00"}
 {"episode": 44, "stage": "本体", "event": "start", "note": "提灯お化け hold（仮版・公開不可）", "at_jst": "2026-12-30T20:07:32+09:00"}
+{"episode": 44, "stage": "描画", "event": "start", "note": "本番描画 625コマ", "at_jst": "2026-12-30T20:30:25+09:00"}
