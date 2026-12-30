@@ -33,5 +33,12 @@
  },
  "hold_files": [
   "kb_ep39_hold.mp4"
- ]
+ ],
+ "preserved": {
+  "at": "2026-12-30T14:05+09:00",
+  "file": "kb_ep39_hold.mp4",
+  "sha256": "01888213d8b179355ff6a170ae5c0b48fda023fb52d50d568864e6ed83df885d",
+  "frames": "frames_KB39_post（確定版で使う。消さない）",
+  "note": "確定データ待ち。再生成しない。確定版は kb_finalize.py 39 --platform … で別名に出す"
+ }
 }

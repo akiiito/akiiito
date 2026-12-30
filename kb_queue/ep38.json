@@ -33,7 +33,7 @@
  "post_text": "前の客：第37話（フランケン）\n\n「…おでん、だいこん」\n「…お箸、おつけしますか」\n「…自分のが、あります」\n\n前回の「次の客は、だれ？」の答え：ガイコツ。\n当てた人：（未確認。公開前にドミールの確認で入れる。保管用の版は仮に「なし」）\n\n次の夜――小さな、ぼうずの客（ヒント：目薬が、1滴で足りる）\n当てた人は、次の話で紹介します。\n\nインストール不要のゲーム『深夜2時の夜勤』。ショップから、作者を応援することもできます。\n▶ https://henna-sekai.github.io/2am-konbini/\n\n※このシリーズは、1日2〜4本投稿しています。\n\n#深夜2時のコンビニ #異形接客マニュアル #ホラーコメディ #アニメ #ガイコツ #おでん #寒がり #コンビニバイト\n音声：AivisSpeech（まお / M1 / M2）",
  "pinned_comment": "次の客は、だれ？（ヒント：目薬が、1滴で足りる）ひとことでどうぞ。\nちなみに、おつゆがどこへ消えたかは、レシートの最後の行に書いてあります。",
  "audio": "声：AivisSpeech（まお / M1 / ほか captions.md の記載どおり）。効果音・BGM はスクリプトで合成（第三者の楽曲なし）",
- "status": "ready_to_publish",
+ "status": "published",
  "created_at": "2026-12-29T16:15:13+00:00",
  "note": "保管（公開しない・2026-12-22 ユーザー指示）。当てた人・応援は未確認。この版は仮に「当てた人：なし」で組み立てた保管用。公開する前に kb_queue/ep38_input.json（ドミールの確認）で組み立てなおす：当てた人がいれば KB38_WINNERS=… make_reel_kb38.py --voice → KB38_WINNERS=… KB38_SUPPORT=… make_reel_kb38.py（絵の描きなおしは不要。frames_KB38_post を使う）。",
  "rebuild_required_before_publish": false,
@@ -49,5 +49,33 @@
   "kb_ep38_hold.mp4（確認中・透かし・公開不可）",
   "kb_ep38_final_v1_neutral.mp4（12:02 以前の中立版・正解者なし・差し替え前。公開しない）"
  ],
- "publish_slot_jst": "2026-12-30 12:00（目標）。直前にドミールが全3媒体を再確認、差分があれば差し替え"
+ "publish_slot_jst": "2026-12-30 12:00（目標）。直前にドミールが全3媒体を再確認、差分があれば差し替え",
+ "published": {
+  "instagram": {
+   "status": "published",
+   "url": "https://www.instagram.com/reel/DhjpeHWu-09/",
+   "at": "2026-12-30T12:07+09:00",
+   "story": "IG Story 12:08"
+  },
+  "youtube": {
+   "status": "published",
+   "url": "https://youtube.com/shorts/sDkbBQ2xHpc"
+  },
+  "tiktok": {
+   "status": "published",
+   "url": "https://www.tiktok.com/@henna.sekai/video/7724928315433291014",
+   "at": "2026-12-30T12:09+09:00"
+  },
+  "file": "kb_ep38_final_*.mp4（sha256 29574c7a8dc5e2c1cdb7a758de7f4e2e34a9d5798e96f447b031df4718ca9aa1・正解者入り）",
+  "source": "ドミール 14:00 JST 定期連携",
+  "note": "全3媒体で公開ずみ。再投稿しない"
+ },
+ "comments_check_for_ep39": {
+  "at": "2026-12-30T14:00+09:00",
+  "instagram": "0件",
+  "youtube": "0件",
+  "tiktok": "未確認（一時アクセス制約。0としない）",
+  "booth": "13:11 同期・支払通知0",
+  "next": "16時枠の直前に全媒体と BOOTH を再照合して、第39話の正式な確定データが来る"
+ }
 }
