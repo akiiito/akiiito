@@ -39,3 +39,7 @@
 {"episode": 41, "stage": "本描画", "event": "start", "note": "run_kb41.sh 14:10 開始・約12秒/コマ", "at_jst": "2026-12-30T14:19:40+09:00"}
 {"episode": 41, "stage": "ゲーム告知", "event": "end", "note": "kb_ep41_game.mp4 9.35秒 c32c21c6… 公開版の実画面を14:15ごろ撮影", "at_jst": "2026-12-30T14:19:40+09:00"}
 {"episode": 41, "stage": "改善方針", "event": "end", "note": "①冒頭の問題字幕・答えカードをオチ直後へ ④注2つをやめる ⑤参加型告知 v2 9382ced3…", "at_jst": "2026-12-30T14:48:29+09:00"}
+{"episode": 41, "stage": "本描画", "event": "end", "note": "607コマ", "at_jst": "2026-12-30T15:12:23+09:00"}
+{"episode": 41, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T15:20:04+09:00"}
+{"episode": 41, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T15:20:37+09:00"}
+{"episode": 41, "stage": "部分描き直し", "event": "start", "note": "381〜607：ざるの底・袋の窓が残る不具合（子オブジェクト）。v0（b5c3f280…）は kb_ep41_hold_v0.mp4 として保管・送付なし", "at_jst": "2026-12-30T15:22:40+09:00"}

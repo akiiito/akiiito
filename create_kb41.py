@@ -434,6 +434,8 @@ def place(t):
     SKEL.matrix_world = Matrix.Translation(V((1.5, -5.7 + 0.08 * ramp(t, NEXT + 0.3, 1.5), 0)))
     for sx in (-1, 1):
         bpy.data.objects["sk_eye%d" % sx].scale = (1.3, 0.6, 0.12 if (nb and int((t - NEXT) * 3) % 4 == 3) else 0.8)
+    for o in (ZARU, PACK):   # 子（ざるの底・袋の窓）も親といっしょに隠す（第41話の本描画で、ざるの底と袋の窓だけ残った）
+        for c in o.children: c.hide_render = o.hide_render
     BLOB_REI.location = (rm.translation.x, rm.translation.y, 0.003); BLOB_REI.hide_render = not rvis
     BLOB_SHIN.location = (sm.translation.x, sm.translation.y, 0.004); BLOB_SHIN.hide_render = not svis
     if STAGE == "light":
