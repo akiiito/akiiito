@@ -78,3 +78,5 @@
 {"episode": 45, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T23:23:40+09:00"}
 {"episode": 45, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T23:24:17+09:00"}
 {"episode": 45, "stage": "hold制作", "event": "end", "note": "sha 74b9cb9e 29.25s -14.4LUFS", "at_jst": "2026-12-30T23:25:02+09:00"}
+{"episode": 46, "stage": "企画", "event": "start", "note": "べとべとさん hold", "at_jst": "2026-12-31T00:08:01+09:00"}
+{"episode": 46, "stage": "描画", "event": "start", "note": "", "at_jst": "2026-12-31T00:26:59+09:00"}
