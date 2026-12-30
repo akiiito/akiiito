@@ -26,6 +26,7 @@ TAIL = 0.0
 WINNERS = os.environ.get("KB46_WINNERS")
 NONE_WIN = WINNERS in ("なし", "")
 PENDING = WINNERS == "未確認"                   # 当てた人が未確認の仮版（公開不可）：「当てた人：確認中」＋透かし
+SUB_DLY = 0.3   # 正式版だけ：「…お先に、どうぞ」の字幕を COUNTER のあとに出す
 SCOPE = os.environ.get("KB46_WIN_SCOPE", "")      # 確認できた媒体（全部確認ずみなら空）
 NEUTRAL = os.environ.get("KB46_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB46_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
@@ -211,8 +212,11 @@ def build_ui(path):
     flash(D2, "&HC0C0FF&"); dmg(470, 200, "-35", D2)
     T(360, 660, 90, "&H3030FF&", "PINCH", D2 + 0.2, LED - 0.05, 17, pop + r"\i1\frz-5", 7, "&HFFFFFF&")
     # ---- 反撃：お先に、どうぞ（接客技㉛）。中身は画面のカード
-    T(360, 700, 96, "&H30E0FF&", "COUNTER", LED + 0.1, LED + 0.9, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 8, "&H003060&")
-    WZ0 = LED + 1.2   # 第45話の反省（§21「1カット1メッセージ」）：同じ台詞の字幕が消えてから技の帯を出す（hold から）
+    if PENDING:   # hold は作った時のまま
+        T(360, 700, 96, "&H30E0FF&", "COUNTER", LED + 0.1, LED + 0.9, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 8, "&H003060&")
+    else:         # 正式版だけ（2026-12-31 ドミール指示）：COUNTER は切り替わり（LED-0.1）から出して、台詞の字幕（0.3秒遅らせる）が出る前に消す
+        T(360, 700, 96, "&H30E0FF&", "COUNTER", LED - 0.1, LED + SUB_DLY, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(300,400,\alpha&HFF&)", 8, "&H003060&")
+    WZ0 = LED + 1.2 if PENDING else LED + 1.5   # 正式版は字幕が0.3秒遅れるぶん、技の帯も0.3秒遅らせる（対応カード HIT1-0.35 より前）。 第45話の反省（§21「1カット1メッセージ」）：同じ台詞の字幕が消えてから技の帯を出す（hold から）
     move(WZ0, KO - 0.05, "接客技㉛", "お先に、どうぞ", "&HFFC060&")
     C0, C1 = HIT1 - 0.35, KO + 0.3
     S(C0, C1, rect(110, 900, 610, 1190), "&HF4F6F6&", "&H00&", 14, pop)
@@ -270,6 +274,7 @@ def build_ui(path):
         if GAME and G0 - 0.01 <= st_ < G1: y_, en = 1150, min(en, G1 - 0.05)   # ゲーム紹介：スマホと下の文字の下
         if LED - 0.01 <= st_ < LED + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。カードが出る前に消す
         if LED - 0.01 <= st_ < LED + 0.7: en = min(en, WZ0 - 0.05)   # 技の帯（同じ言葉）と重ねない（hold から）
+        if not PENDING and LED - 0.01 <= st_ < LED + 0.7: st_ = st_ + SUB_DLY   # 正式版だけ：COUNTER と重ねない（声はそのまま）
         if CD0 - 0.01 <= st_ < CD1: y_, en = 980, min(en, CD1 - 0.03)   # 前回の答えのカード（まん中）の下
         E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 27 if CD0 - 0.01 <= st_ < CD1 else (23 if (GAME and G0 - 0.01 <= st_ < G1) else 9))
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, NEXT, 16, r"\fad(200,0)", 2)
