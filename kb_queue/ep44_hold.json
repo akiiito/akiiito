@@ -1,0 +1,43 @@
+{
+ "series": null,
+ "account": null,
+ "episode": null,
+ "title": null,
+ "type": null,
+ "pillar": null,
+ "synopsis": null,
+ "previous_preview_answer": null,
+ "next_preview": null,
+ "post_text": null,
+ "pinned_comment": null,
+ "audio": null,
+ "version": "hold",
+ "platform": null,
+ "output_file": "kb_ep44_hold.mp4",
+ "sha256": "0ead419687dbaf041d13750d1d123898443955d984214280b0380522112be3fe",
+ "duration_sec": 27.58,
+ "width": 1080,
+ "height": 1920,
+ "fps": "24/1",
+ "has_audio": true,
+ "integrated_lufs": -14.4,
+ "winners_shown": "確認中（未確認）",
+ "supporters_shown": [],
+ "winners_scope": null,
+ "platform_status": {
+  "instagram": "unconfirmed",
+  "youtube": "unconfirmed",
+  "tiktok": "unconfirmed"
+ },
+ "input_source": null,
+ "publishable": false,
+ "qc_problems": [
+  "kb_check：- §5b：コメントの仕掛け C1 が前の話と同じ"
+ ],
+ "check_image": "kb_queue/ep44_hold_check.png",
+ "build_key": "[\"未確認\", \"\", \"\"]",
+ "copied_from": null,
+ "started_at_jst": "2026-12-30T21:35:19+09:00",
+ "finished_at_jst": "2026-12-30T21:35:56+09:00",
+ "note": "仮版・公開不可（当てた人・応援が未確認）"
+}
