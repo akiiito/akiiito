@@ -1,0 +1,56 @@
+{
+ "series": "深夜2時のコンビニ ―異形接客マニュアル―",
+ "account": "へんな世界。",
+ "episode": 45,
+ "title": "店内掲示、ですね",
+ "type": "B 推理・参加",
+ "pillar": "L2",
+ "synopsis": "タイトル：「店内掲示、ですね」（レイの台詞・接客技㉚）。",
+ "previous_preview_answer": "海から来た、うろこの客（ヒント：病よけの絵で、有名）",
+ "next_preview": "夜道で、うしろからついてくる客（ヒント：足音だけが、ついてくる）",
+ "output_file": "kb_ep45_hold.mp4",
+ "sha256": "74b9cb9ef3140371b68b99bfad930063af0cccc197439f379fdb22ce52dade79",
+ "duration_sec": 29.25,
+ "width": 1080,
+ "height": 1920,
+ "fps": "24/1",
+ "has_audio": true,
+ "integrated_lufs": -14.4,
+ "names": {
+  "status": "未確認",
+  "winners": null,
+  "supporters": null,
+  "problems": [
+   "kb_queue/ep45_input.json がない（ドミールの確認待ち＝未確認）"
+  ]
+ },
+ "post_text": "サムネ：「1000枚＝／1万円!?」（びしょぬれのアマビエと、ぬれた紙）\n前の客：第44話（提灯お化け）\nゲーム告知（別パーツ・作り直しなし）：IG/YT は kb_ep41_game_v2.mp4、TikTok は kb_ep41_game_v2_tiktok.mp4\n\n「…これ、1000枚、刷りたい」\n「…原稿が、ぬれています」\n「…病よけって、言われてた」\n「迷信じゃ…」\n「…店内掲示、ですね」\n\nレイは、どうする？　A 1000枚、刷る／B 1枚だけ、刷る（コメントで、A か B）\n※病よけは言い伝えです。効能を保証するものではありません。\n\n前回の「次の客は、だれ？」の答え：アマビエ。\n当てた人：（確定版で、ドミールの確認した名前を入れる。未確認のあいだは書かない）\n\n次の夜――夜道で、うしろからついてくる客（ヒント：足音だけが、ついてくる）\n当てた人は、次の話で紹介します。\n\nインストール不要のゲーム『深夜2時の夜勤』。ショップから、作者を応援することもできます。\n▶ https://henna-sekai.github.io/2am-konbini/\n\n#深夜2時のコンビニ #異形接客マニュアル #ホラーコメディ #アニメ #アマビエ #妖怪 #コピー機 #コンビニバイト\n音声：AivisSpeech（まお / M1 / 桜音）",
+ "pinned_comment": "レイは、どうする？　A 1000枚、刷る／B 1枚だけ、刷る。コメントで、A か B。",
+ "audio": "声：AivisSpeech（まお / M1 / ほか captions.md の記載どおり）。効果音・BGM はスクリプトで合成（第三者の楽曲なし）",
+ "status": "hold",
+ "created_at": "2026-12-30T14:24:47+00:00",
+ "game_promo": {
+  "reuse": true,
+  "rerender": false,
+  "parts": [
+   {
+    "platform": [
+     "instagram",
+     "youtube"
+    ],
+    "file": "kb_ep41_game_v2.mp4",
+    "sha256": "9382ced3c03bd69e0687c592116ed2997186da89882e5924be72f4718eb3fbd3",
+    "cta": "▶ プロフィールのリンクから"
+   },
+   {
+    "platform": [
+     "tiktok"
+    ],
+    "file": "kb_ep41_game_v2_tiktok.mp4",
+    "sha256": "372bbf59b8ad100dd9cbb36aff901e8b5f6a92b3d901e2ad45333026cac7a511",
+    "cta": "▶ ブラウザで遊べます"
+   }
+  ],
+  "note": "本編とは別パーツ。字幕に話数の文字なし。URLは既存のまま"
+ }
+}
