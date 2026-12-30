@@ -45,6 +45,7 @@ python3 kb_finalize.py NN --platform instagram   # 確定版（未確認の媒�
 python3 kb_finalize.py NN --platform youtube     # 中身が同じなら作りなおさずに写す（数秒）
 python3 kb_finalize_patch.py NN           # 新しい make_reel_kbNN.py に hold／final の切りかえを入れる（前の話から写した時は入っている）
 ```
+怪異の重複の防止（2026-12-30 追加：第39話で予告の塗り壁が第29話で登場ずみだと見落とした）：企画の前に、`kb_eps/*.md` の1行目（題名と怪異）を全部ならべて照合する。登場ずみの怪異を予告に出すときは「再来店」として、前の話と別の解決にする。
 二重制作の防止：git の `kb_epNN.mp4`／`kb_epNN_hold.mp4`／`kb_eps/epNN.md`／`kb_lines.KBNN`／`kb_queue/epNN.lock`・`.json` のどれかがあれば、その話は作らない。
 
 ## 4. 1本の手順と時間の目安（実測）
