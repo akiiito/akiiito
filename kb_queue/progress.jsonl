@@ -61,3 +61,8 @@
 {"episode": 42, "stage": "本体", "event": "end", "note": "hold 完成 kb_ep42_hold.mp4 8f5ac6b3 QC問題0 公開不可（v0 は冒頭字幕はみ出しで差し替え・保管）", "at_jst": "2026-12-30T17:25:37+09:00"}
 {"episode": 39, "stage": "公開", "event": "end", "note": "全3媒体 16:00〜16:03 JST 公開（IG DhkEMLXhgJy / YT gJk0E3Qctt4 / TT 7724988999101730049）。本日37〜39の3本・追加公開なし。予定：12/31 06:00 #40・12:00 #41（実ゲームv2告知）・16:00 #42。#40正式版は明朝の#39コメント確認後にドミールが依頼", "at_jst": "2026-12-30T18:03:02+09:00"}
 {"episode": 43, "stage": "本体", "event": "start", "note": "豆腐小僧 hold（仮版・公開不可）", "at_jst": "2026-12-30T18:03:02+09:00"}
+{"episode": 43, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T19:23:05+09:00"}
+{"episode": 43, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T19:25:30+09:00"}
+{"episode": 43, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T19:25:47+09:00"}
+{"episode": 43, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T19:26:22+09:00"}
+{"episode": 43, "stage": "本体", "event": "end", "note": "hold 完成 kb_ep43_hold.mp4 d02752b0 QC問題0 公開不可", "at_jst": "2026-12-30T19:26:40+09:00"}
