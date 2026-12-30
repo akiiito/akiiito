@@ -46,9 +46,12 @@
    "url": "https://youtube.com/shorts/Qqvl_dq9ET8"
   },
   "tiktok": {
-   "status": "unconfirmed",
-   "note": "本人の再開待ち・未投稿"
+   "status": "published",
+   "url": "https://www.tiktok.com/@henna.sekai/video/7724909927881346310",
+   "published_at": "2026-12-30T10:55+09:00",
+   "note": "公開確定（ドミール）。重複投稿禁止"
   },
-  "source": "ドミール経由のユーザー連絡（2026-12-30 09:27 JST）。投稿・公開確認はドミール"
+  "source": "ドミール経由のユーザー連絡（2026-12-30 09:27 JST）。投稿・公開確認はドミール",
+  "note": "全3媒体で公開ずみ。再投稿しない"
  }
 }

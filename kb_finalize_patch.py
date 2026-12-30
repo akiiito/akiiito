@@ -20,10 +20,11 @@ R('NONE_WIN = WINNERS in ("なし", "")\n',
   'NONE_WIN = WINNERS in ("なし", "")\n'
   'PENDING = WINNERS == "未確認"                   # 当てた人が未確認の仮版（公開不可）：「当てた人：確認中」＋透かし\n'
   'SCOPE = os.environ.get("%s_WIN_SCOPE", "")      # 確認できた媒体（全部確認ずみなら空）\n'
+  'NEUTRAL = os.environ.get("%s_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示\n'
   'OUT = os.environ.get("%s_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く\n'
   'SUF = ("_" + OUT) if OUT else ""\n'
   'if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep%d.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:\n'
-  '    sys.exit("kb_ep%d.mp4（保管版）がすでにある：上書きしない。%s_OUT=hold か final_<媒体> をつける")\n' % (K, K, n, n, K))
+  '    sys.exit("kb_ep%d.mp4（保管版）がすでにある：上書きしない。%s_OUT=hold か final_<媒体> をつける")\n' % (K, K, K, n, n, K))
 R('WIN_HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN) else []', 'WIN_HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN and not PENDING) else []')
 R('VOICE_NPY = os.path.join(HERE, "%s_reel_voice.npy"); LINES_JSON = os.path.join(HERE, "%s_reel_lines.json")' % (k, k),
   'VOICE_NPY = os.path.join(HERE, "%s_reel_voice%%s.npy" %% SUF); LINES_JSON = os.path.join(HERE, "%s_reel_lines%%s.json" %% SUF)' % (k, k))
@@ -31,7 +32,7 @@ R('    if NONE_WIN:   # 当てた人がいない（ユーザー確認）\n      
   '    if PENDING:   # 未確認：なしと書かない（仮版・公開不可）\n'
   '        T(360, 250, 34, "&HFFFFFF&", "当てた人：確認中", A0 + 0.5, A1, 15, pop, 4)\n'
   '        T(360, 300, 24, "&HC0C0C0&", "（仮版・公開不可：確認後に差し替え）", A0 + 0.7, A1, 15, r"\\fad(150,0)", 2)\n'
-  '    elif NONE_WIN and SCOPE:   # 確認できた媒体には正解者なし・未確認の媒体あり → 「なし」と言い切らない中立の表示\n'
+  '    elif NONE_WIN and (SCOPE or NEUTRAL):   # 確認できた媒体には正解者なし・未確認の媒体あり → 「なし」と言い切らない中立の表示\n'
   '        pass   # カードは「前回の『次の客は、だれ？』の答え／（答え）」だけ\n'
   '    elif NONE_WIN:   # 全媒体を確認して当てた人がいない\n'
   '        T(360, 250, 34, "&HFFFFFF&", "当てた人：なし", A0 + 0.5, A1, 15, pop, 4)')

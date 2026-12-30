@@ -18,3 +18,5 @@
 {"episode": 39, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T11:12:30+09:00"}
 {"episode": 39, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T11:13:02+09:00"}
 {"episode": 39, "stage": "本体", "event": "end", "note": "kb_ep39_hold.mp4（公開不可）QC問題0", "at_jst": "2026-12-30T11:13:38+09:00"}
+{"episode": 38, "stage": "final_tiktok", "event": "start", "note": "なし", "at_jst": "2026-12-30T11:14:46+09:00"}
+{"episode": 38, "stage": "final_tiktok", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T11:14:48+09:00"}

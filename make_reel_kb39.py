@@ -27,6 +27,7 @@ WINNERS = os.environ.get("KB39_WINNERS")
 NONE_WIN = WINNERS in ("なし", "")
 PENDING = WINNERS == "未確認"                   # 当てた人が未確認の仮版（公開不可）：「当てた人：確認中」＋透かし
 SCOPE = os.environ.get("KB39_WIN_SCOPE", "")      # 確認できた媒体（全部確認ずみなら空）
+NEUTRAL = os.environ.get("KB39_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB39_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
 SUF = ("_" + OUT) if OUT else ""
 if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep39.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
@@ -172,7 +173,7 @@ def build_ui(path):
     if PENDING:   # 未確認：なしと書かない（仮版・公開不可）
         T(360, 250, 34, "&HFFFFFF&", "当てた人：確認中", A0 + 0.5, A1, 15, pop, 4)
         T(360, 300, 24, "&HC0C0C0&", "（仮版・公開不可：確認後に差し替え）", A0 + 0.7, A1, 15, r"\fad(150,0)", 2)
-    elif NONE_WIN and SCOPE:   # 確認できた媒体には正解者なし・未確認の媒体あり → 「なし」と言い切らない中立の表示（2026-12-30 ドミール指示）
+    elif NONE_WIN and (SCOPE or NEUTRAL):   # 確認できた媒体には正解者なし・未確認の媒体あり → 「なし」と言い切らない中立の表示（2026-12-30 ドミール指示）
         pass   # カードは「前回の『次の客は、だれ？』の答え／（答え）」だけ
     elif NONE_WIN:   # 全媒体を確認して当てた人がいない
         T(360, 250, 34, "&HFFFFFF&", "当てた人：なし", A0 + 0.5, A1, 15, pop, 4)

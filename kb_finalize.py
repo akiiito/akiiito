@@ -93,18 +93,25 @@ def main():
         out = ("test_" if os.environ.get("KB_QUEUE") else "") + "final_" + plat; voice = bool(names)   # テスト（KB_QUEUE）は test_ をつけて、本物と混ぜない
         os.environ["KB_SCOPE_PARTIAL"] = "1" if scope else "0"
         env = {K + "_WINNERS": "／".join(names) if names else "なし", K + "_SUPPORT": "／".join(sup), K + "_WIN_SCOPE": scope, K + "_OUT": out}
+        neutral = d.get("none_display") == "neutral" or bool(scope)   # 正解者なしのとき「当てた人：なし」を出さない
+        env[K + "_NEUTRAL"] = "1" if neutral else "0"
+        if neutral: os.environ["KB_SCOPE_PARTIAL"] = "1"
     print("第%d話 %s：当てた人=%s／応援=%s／出どころ=%s" % (n, out, env[K + "_WINNERS"], env[K + "_SUPPORT"] or "（なし）", scope or "全媒体"))
     if "--dry-run" in sys.argv: return
     mp4 = os.path.join(HERE, "kb_ep%d_%s.mp4" % (n, out)); ass = os.path.join(HERE, "kb%d_ui_%s.ass" % (n, out))
     t0 = now(); KN_log = lambda ev, note="": subprocess.run(["python3", "kb_next.py", "log", str(n), out, ev, note], cwd=HERE)
     KN_log("start", env[K + "_WINNERS"])
-    key = json.dumps([env[K + "_WINNERS"], env[K + "_SUPPORT"], scope], ensure_ascii=False)
+    def norm_key(k):   # 正解者なし＋中立表示なら、確認した媒体の範囲は画面に出ないので同じ中身
+        k = json.loads(k) if isinstance(k, str) else k
+        if k and k[0] == "なし" and (k[2] or (len(k) > 3 and k[3])): return json.dumps(["なし", k[1], "neutral"], ensure_ascii=False)
+        return json.dumps(k[:3], ensure_ascii=False)
+    key = norm_key([env[K + "_WINNERS"], env[K + "_SUPPORT"], scope, env.get(K + "_NEUTRAL") == "1"])
     same = None
     if not hold:
         for x in KN.PLATFORMS:
             pre = out[:-len("final_" + plat)]
             j = os.path.join(KN.Q, "ep%d_%sfinal_%s.json" % (n, pre, x))
-            if x != plat and os.path.exists(j) and json.load(open(j, encoding="utf-8")).get("build_key") == key: same = pre + "final_" + x; break
+            if x != plat and os.path.exists(j) and norm_key(json.load(open(j, encoding="utf-8")).get("build_key") or "[]") == key: same = pre + "final_" + x; break
     if same:   # 同じ中身：作りなおさずに写す
         shutil.copy(os.path.join(HERE, "kb_ep%d_%s.mp4" % (n, same)), mp4)
         shutil.copy(os.path.join(HERE, "kb%d_ui_%s.ass" % (n, same)), ass)
