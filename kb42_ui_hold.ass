@@ -24,8 +24,8 @@ Dialogue: 10,0:00:00.00,0:00:01.60,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1
 Dialogue: 11,0:00:00.00,0:00:01.60,count,,0,0,0,,{\an5\pos(360,118)\fs52\c&HFFFFFF&\3c&H000000&\bord5}深夜2時、
 Dialogue: 11,0:00:00.00,0:00:01.60,count,,0,0,0,,{\an5\pos(360,200)\fs56\c&H8080FF&\3c&H000040&\bord6}うしろ頭が、食べている
 Dialogue: 10,0:00:01.60,0:00:03.70,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H20&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)}m 0 60 l 720 60 l 720 290 l 0 290{\p0}
-Dialogue: 11,0:00:01.60,0:00:03.70,count,,0,0,0,,{\an5\pos(360,128)\fs66\c&HFFFFFF&\3c&H000000&\bord7\fscx135\fscy135\t(0,140,\fscx100\fscy100)}前の口は、サラダ
-Dialogue: 11,0:00:01.75,0:00:03.70,count,,0,0,0,,{\an5\pos(360,225)\fs74\c&H30E0FF&\3c&H000060&\bord8\fscx135\fscy135\t(0,140,\fscx100\fscy100)}うしろの口は、からあげ!?
+Dialogue: 11,0:00:01.60,0:00:03.70,count,,0,0,0,,{\an5\pos(360,128)\fs62\c&HFFFFFF&\3c&H000000&\bord7\fscx135\fscy135\t(0,140,\fscx100\fscy100)}前の口は、サラダ
+Dialogue: 11,0:00:01.75,0:00:03.70,count,,0,0,0,,{\an5\pos(360,225)\fs62\c&H30E0FF&\3c&H000060&\bord8\fscx135\fscy135\t(0,140,\fscx100\fscy100)}うしろの口は、からあげ!?
 Dialogue: 24,0:00:21.60,0:00:23.10,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H50&\bord0\shad0\fad(120,0)}m 0 0 l 720 0 l 720 1280 l 0 1280{\p0}
 Dialogue: 25,0:00:21.60,0:00:23.10,shape,,0,0,0,,{\an7\pos(0,0)\p1\1c&H000000&\1a&H18&\bord0\shad0\fscx135\fscy135\t(0,140,\fscx100\fscy100)}m 40 330 l 680 330 l 680 860 l 40 860{\p0}
 Dialogue: 26,0:00:21.60,0:00:23.10,count,,0,0,0,,{\an5\pos(360,390)\fs34\c&H30E0FF&\3c&H000000&\bord3\fscx135\fscy135\t(0,140,\fscx100\fscy100)}前回の「次の客は、だれ？」の答え
