@@ -35,6 +35,12 @@ def run_reel(n, env, voice):
     if r.returncode != 0: sys.exit("動画を作れなかった：\n" + r.stdout[-2000:] + r.stderr[-2000:])
 
 
+def card_late(n):
+    import importlib; return bool(getattr(importlib.import_module("kb%d_timing" % n), "CARD_LATE", False))
+def hold_of(n, names):   # 止めの秒数：第40話まで＝当てた人ありで冒頭1.6秒／第41話〜＝答えのカードをオチの後で必ず止める
+    import importlib; TM = importlib.import_module("kb%d_timing" % n)
+    if getattr(TM, "CARD_LATE", False): return TM.CARD_HOLD_WIN if names else TM.CARD_HOLD_NONE
+    return 1.6 if names else 0.0
 def qc(n, mp4, ass, expect_names, hold_sec, pending):
     info = KN.probe(mp4); res = {"probe": info, "problems": []}
     base = None
@@ -57,6 +63,7 @@ def qc(n, mp4, ass, expect_names, hold_sec, pending):
     # 目で見る確認画像：名前のカード（2.4秒＋止め）・最後の予告
     png = os.path.join(KN.Q, "ep%d_%s_check.png" % (n, os.path.basename(mp4)[len("kb_ep%d_" % n):-4]))
     ts = [0.3, 2.6 + hold_sec, 5.0 + hold_sec, base + hold_sec - 0.4]
+    if getattr(TM, "CARD_LATE", False): ts = [0.3, 2.6, TM.CARD_AT + hold_sec - 0.3, base + hold_sec - 0.4]   # 冒頭・問題の字幕・答えのカード・予告
     tiles = []
     for t in ts:
         o = png + ".%.1f.png" % t
@@ -93,7 +100,7 @@ def main():
         wsrc = [x for x in src if d["platforms"][x].get("winners")]
         if names and not unconf and len(wsrc) < len(src):   # 全媒体確認ずみで、正解者は一部の媒体だけ → どの媒体のコメントかを出す（2026-12-30 ドミール指示）
             scope = "・".join(KN.PLATFORM_NAME[x] for x in wsrc) + " のコメント"
-        out = ("test_" if os.environ.get("KB_QUEUE") else "") + "final_" + plat; voice = bool(names)   # テスト（KB_QUEUE）は test_ をつけて、本物と混ぜない
+        out = ("test_" if os.environ.get("KB_QUEUE") else "") + "final_" + plat; voice = bool(names) or card_late(n)   # 答えのカードをオチの後で止める話（第41話〜）は、止めで声の時刻がずれるので毎回作る。 テスト（KB_QUEUE）は test_ をつけて、本物と混ぜない
         os.environ["KB_SCOPE_PARTIAL"] = "1" if scope else "0"
         env = {K + "_WINNERS": "／".join(names) if names else "なし", K + "_SUPPORT": "／".join(sup), K + "_WIN_SCOPE": scope, K + "_OUT": out}
         neutral = d.get("none_display") == "neutral" or bool(scope)   # 正解者なしのとき「当てた人：なし」を出さない
@@ -122,7 +129,7 @@ def main():
         if os.path.exists(npng): shutil.copy(npng, os.path.join(HERE, "kb%d_name_%s.png" % (n, out)))
     else:
         run_reel(n, env, voice)
-    q = qc(n, mp4, ass, names + sup, 1.6 if names else 0.0, hold)
+    q = qc(n, mp4, ass, names + sup, hold_of(n, names), hold)
     base = json.load(open(os.path.join(KN.Q, "ep%d.json" % n), encoding="utf-8")) if os.path.exists(os.path.join(KN.Q, "ep%d.json" % n)) else {}
     meta = {k: base.get(k) for k in ("series", "account", "episode", "title", "type", "pillar", "synopsis", "previous_preview_answer", "next_preview", "post_text", "pinned_comment", "audio")}
     d = None if hold else KN.load_input(n)[0]

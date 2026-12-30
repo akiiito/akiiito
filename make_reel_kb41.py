@@ -34,9 +34,11 @@ if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__fil
     sys.exit("kb_ep41.mp4（保管版）がすでにある：上書きしない。KB41_OUT=hold か final_<媒体> をつける")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("KB41_WINNERS が未設定：第40話の予告を当てた人をユーザーに聞いて入れる（いなければ「なし」）")
-# 絵を止める所（描いた絵の時刻, 秒数）：当てた人がいれば、小豆洗いの「…小豆とごうか、袋もらおうか」とレイの「…袋は、3円です」のあいだ（レイのアップ）で 1.6秒止めて、レイの声で一言返す
-# 1.90：レイのアップに切りかわったあとのコマ（1.875秒）が止まる（第35話：1.85 だと切りかえ前のコマになった）
-WIN_HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN and not PENDING) else []
+# 前回の答えのカード（2026-12-30 14:37 本人の改善方針①）：冒頭ではなく、オチ（レシート）の直後で絵を止めて出す。毎回かならず出す。
+# 当てた人あり：2.0秒止めて、レイの声で「…よく、見てますね」／確認中・中立・なし：1.5秒（答えだけ）
+HAS_WIN = bool(WINNERS) and not NONE_WIN and not PENDING
+CARD_H = TM.CARD_HOLD_WIN if HAS_WIN else TM.CARD_HOLD_NONE
+WIN_HOLDS = [(TM.CARD_AT, CARD_H)]
 # ゲーム紹介（2026-12-17 ユーザー指示「次の話にこのゲーム組み込んで」）：レシートのあと・決め台詞の前で絵を止め、スマホの中で実際のゲーム画面を見せる。
 # 決め台詞のあと3秒以内に予告（§19 F1）を守るため、決め台詞の後ろではなく前に置く
 GAME = os.environ.get("KB41_GAME", "0") == "1"   # 第39話はゲーム紹介なし（第36話で入れた）
@@ -50,8 +52,9 @@ DUR = END
 R.DUR = DUR; R.MIX = np.zeros((R.n_(DUR) + SR, 2)); add = R.add
 # 応援してくれた人（BOOTH「アニメにお名前をのせる」）：環境変数 KB41_SUPPORT（ユーザーに聞いた名前。「／」区切り。いなければ空）
 SUPPORT = [w for w in os.environ.get("KB41_SUPPORT", "").split("／") if w]
-HOLD = bool(HOLDS); HOLD_AT = WIN_HOLDS[0][0] if WIN_HOLDS else 0.0
-HOLD_LINES = [(HOLD_AT + 0.3, HOLD_AT + 1.45, "…よく、\\N見てますね", "よく、みてますね", "normal", "rei")] if WIN_HOLDS else []
+HOLD = bool(HOLDS); HOLD_AT = TM.CARD_AT                 # 止めは1つだけ・その前に止めはない → 出来上がりの時刻も TM.CARD_AT
+CD0, CD1 = HOLD_AT, HOLD_AT + CARD_H                       # 出来上がりの動画での、カードの時刻
+HOLD_LINES = [(CD0 + 0.45, CD0 + 1.75, "…よく、\\N見てますね", "よく、みてますね", "normal", "rei")] if HAS_WIN else []
 G1 = sh(GAME_AT); G0 = G1 - GAME_HOLD                    # 出来上がりの動画での、ゲーム紹介の時刻
 if GAME: HOLD_LINES += [(G0 + 0.55, G0 + 1.9, "…この店、\\N歩けます", "このみせ、あるけます", "normal", "rei"),
                        (G0 + 2.75, G0 + 4.4, "…あなたは、\\Nどのキャラですか", "あなたは、どのきゃらですか", "normal", "rei")]
@@ -94,7 +97,7 @@ RECEIPT_ROWS = [("深夜2時のコンビニ", 36, "&H202020&"), ("2:41　担当 
                 ("小豆 3粒　お返しします", 28, "&H2020C0&")]
 RECEIPT_SHOW = (3.70, 2.51)
 _last = RECEIPT + 0.35 + 0.12 * (len(RECEIPT_ROWS) - 1)
-REC_END = G0 if GAME else TAG - 0.15
+REC_END = G0 if GAME else CD0
 assert abs(RECEIPT_SHOW[0] - (REC_END - RECEIPT)) < 0.02 and abs(RECEIPT_SHOW[1] - (REC_END - _last)) < 0.02, "RECEIPT_SHOW を実際の時刻に合わせる"
 assert RECEIPT_SHOW[0] >= 3.5 and RECEIPT_SHOW[1] >= 2.5
 
@@ -160,36 +163,39 @@ def build_ui(path):
             S(t, u, para(x0 - 4, y0 - 4, x1 + 4, y1 + 4), "&H101010&", "&H20&", 11)
             if hk > 0: S(t, u, para(x0, y0, x0 + (x1 - x0) * hk / 100, y1), ("&H3030F0&" if int(t * 6) % 2 else "&H2020C0&") if low else col, "&H00&", 12)
             t = u
-    # ---- 冒頭：0秒目から見出し（説明から入らない）→ 前回の答え（第35話の予告の回収）
+    # ---- 冒頭（改善方針①）：0〜1.6秒は事件（ざるの客）→ 1.6秒から問題を大きく短く（レジ袋3円を、小豆で払う!?）
     A0 = 1.6
     S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
     T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
     T(360, 200, 56, "&H90B8E0&", "ざるを持った、小さな客", 0.0, A0, 11, "", 6, "&H203048&")
-    A1 = HUD0 - 0.05
-    S(A0, A1, rect(30, 60, 690, 340), "&H000000&", "&H28&", 14, pop)
-    T(360, 108, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", A0, A1, 15, pop, 3)
-    T(360, 175, 64, "&H90B8E0&", "小豆洗い", A0 + 0.2, A1, 15, pop, 6, "&H203048&")
+    A1 = IPPON - 0.1
+    S(A0, A1, rect(0, 60, 720, 290), "&H000000&", "&H20&", 10, pop)
+    T(360, 128, 74, "&HFFFFFF&", "レジ袋 3円を", A0, A1, 11, pop, 7)
+    T(360, 225, 84, "&H30E0FF&", "小豆で払う!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
+    # ---- 前回の答え＋当てた人（オチの直後・絵を止めたあいだ）。予告の回収は毎回かならず
+    S(CD0, CD1, rect(0, 0, 720, 1280), "&H000000&", "&H50&", 24, r"\fad(120,0)")
+    S(CD0, CD1, rect(40, 330, 680, 860), "&H000000&", "&H18&", 25, pop)
+    T(360, 390, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", CD0, CD1, 26, pop, 3)
+    T(360, 480, 88, "&H90B8E0&", "小豆洗い", CD0 + 0.1, CD1, 26, pop, 7, "&H203048&")
+    T(360, 560, 28, "&HFFFFFF&", "（川で「しょきしょき」と小豆を洗う妖怪）", CD0 + 0.2, CD1, 26, r"\fad(120,0)", 2)
     if PENDING:   # 未確認：なしと書かない（仮版・公開不可）
-        T(360, 250, 34, "&HFFFFFF&", "当てた人：確認中", A0 + 0.5, A1, 15, pop, 4)
-        T(360, 300, 24, "&HC0C0C0&", "（仮版・公開不可：確認後に差し替え）", A0 + 0.7, A1, 15, r"\fad(150,0)", 2)
-    elif NONE_WIN and (SCOPE or NEUTRAL):   # 確認できた媒体には正解者なし・未確認の媒体あり → 「なし」と言い切らない中立の表示（2026-12-30 ドミール指示）
-        pass   # カードは「前回の『次の客は、だれ？』の答え／（答え）」だけ
+        T(360, 660, 40, "&HFFFFFF&", "当てた人：確認中", CD0 + 0.3, CD1, 26, pop, 4)
+        T(360, 720, 24, "&HC0C0C0&", "（仮版・公開不可：確認後に差し替え）", CD0 + 0.4, CD1, 26, r"\fad(150,0)", 2)
+    elif NONE_WIN and (SCOPE or NEUTRAL):   # 中立の表示（2026-12-30 ドミール指示）：答えだけ
+        pass
     elif NONE_WIN:   # 全媒体を確認して当てた人がいない
-        T(360, 250, 34, "&HFFFFFF&", "当てた人：なし", A0 + 0.5, A1, 15, pop, 4)
+        T(360, 660, 40, "&HFFFFFF&", "当てた人：なし", CD0 + 0.3, CD1, 26, pop, 4)
     else:
         names = [w for w in WINNERS.split("／") if w]
-        if len(names) == 1 and has_emoji(WINNERS):   # 絵文字入りの名前（ユーザー指示：絵文字も入れる）→ 画像にして重ねる（ASS は色の絵文字を描けない）
-            OVER.append((name_png("当てた人：" + WINNERS, 32 if len(WINNERS) > 16 else 38), 360, 250, A0 + 0.7, A1))
-            T(360, 300, 28 if not SCOPE else 22, "&HC0C0C0&", "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else ""), A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+        cong = "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else "")
+        if len(names) == 1 and has_emoji(WINNERS):   # 絵文字入りの名前 → 画像にして重ねる（ASS は色の絵文字を描けない）
+            OVER.append((name_png("当てた人：" + WINNERS, 36 if len(WINNERS) > 16 else 44), 360, 660, CD0 + 0.3, CD1))
         elif len(names) == 1:
-            T(360, 250, 32 if len(WINNERS) > 16 else 38, "&HFFFFFF&", "当てた人：" + WINNERS, A0 + 0.7, A1, 15, pop, 4)
-            T(360, 300, 28 if not SCOPE else 22, "&HC0C0C0&", "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else ""), A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+            T(360, 660, 36 if len(WINNERS) > 16 else 44, "&HFFFFFF&", "当てた人：" + WINNERS, CD0 + 0.3, CD1, 26, pop, 4)
         else:   # 何人もいるとき：2行に分ける
-            T(360, 238, 30, "&HFFFFFF&", "当てた人：" + names[0], A0 + 0.7, A1, 15, pop, 4)
-            T(360, 280, 30 if len("・".join(names[1:])) <= 30 else 24, "&HFFFFFF&", "・".join(names[1:]), A0 + 0.7, A1, 15, pop, 4)
-            T(360, 318, 24 if not SCOPE else 20, "&HC0C0C0&", "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else ""), A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
-    NOTE(360, 1200, "※小豆洗い＝川で「しょきしょき」と小豆を洗う妖怪", IPPON - 0.1, ISSAI - 0.05, 28)
-    NOTE(360, 1200, "※言い伝え「小豆とごうか、人とって食おうか」", COLD - 0.05, UAA - 0.05, 28)
+            T(360, 645, 34, "&HFFFFFF&", "当てた人：" + names[0], CD0 + 0.3, CD1, 26, pop, 4)
+            T(360, 695, 34 if len("・".join(names[1:])) <= 26 else 26, "&HFFFFFF&", "・".join(names[1:]), CD0 + 0.3, CD1, 26, pop, 4)
+        T(360, 770, 30 if not SCOPE else 24, "&HC0C0C0&", cong, CD0 + 0.5, CD1, 26, r"\fad(150,0)", 2)
     # ---- 接客バトル（HUD）
     bar(210, 700, 70, 102, hp_azu, HUD0, HUD_END, "&H90B8E0&")
     T(120, 86, 22, "&H90B8E0&", "小豆洗い", HUD0, HUD_END, 13, "", 3)
@@ -262,8 +268,8 @@ def build_ui(path):
         if HIT1 - 0.4 <= st_ < KO + 0.3: y_ = 760                        # マイざるのカード（下）と重ねない
         if GAME and G0 - 0.01 <= st_ < G1: y_, en = 1150, min(en, G1 - 0.05)   # ゲーム紹介：スマホと下の文字の下
         if LED - 0.01 <= st_ < LED + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。カードが出る前に消す
-        # 止めた絵はレイのアップなので、字幕に名前はつけない
-        E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 23 if (GAME and G0 - 0.01 <= st_ < G1) else 9)
+        if CD0 - 0.01 <= st_ < CD1: y_, en = 980, min(en, CD1 - 0.03)   # 前回の答えのカード（まん中）の下
+        E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 27 if CD0 - 0.01 <= st_ < CD1 else (23 if (GAME and G0 - 0.01 <= st_ < G1) else 9))
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, NEXT, 16, r"\fad(200,0)", 2)
     if PENDING:   # 仮版の透かし（最初から最後まで）
         T(360, 640, 64, "&H3030FF&", "仮版・公開不可", 0.0, END + 1, 30, r"\frz25\alpha&H70&", 4, "&HFFFFFF&")
@@ -343,6 +349,8 @@ def build_sfx():
     bgm()
     add(chatter(1.6, 0.045, 2), 0.0, 0.3)                                               # 0秒目：しょきしょき（ざるの小豆）
     if GAME: add(tone(1320, 0.5, 0.18) * 0.5, G0 + 0.05, 0.25); add(tone(1046, 0.7, 0.25) * 0.5, G0 + 0.3, 0.25)
+    add(K.hit(0.8), 1.6, 0.25)                                                          # 問題の字幕（レジ袋3円を、小豆で払う!?）
+    add(tone(1320, 0.35, 0.15) * 0.5, CD0 + 0.05, 0.3); add(tone(1760, 0.5, 0.2) * 0.4, CD0 + 0.2, 0.3)   # 前回の答えのカード：ぴろん
     for k in range(3): add(click(), IPPON + 0.35 + 0.18 * k, 0.6)                      # ころん、ころん、ころん（3粒）
     add(sweep(300, 90, 0.8) * 0.5, COLD, 0.45); add(K.hit(1.0), COLD + 0.1, 0.3)       # ぞわっ（口が耳まで）
     add(K.hit(1.0), UAA, 0.3)
@@ -351,7 +359,7 @@ def build_sfx():
     add(bigthud(), D1, 0.3)
     add(K.hit(1.2), D1, 0.4)
     add(chatter(0.9, 0.02, 6), HODEN + 0.1, 0.6); add(K.whoosh(0.3), HODEN + 0.5, 0.4); add(bigthud(), D2 + 0.1, 0.3)   # ざざーっ（あずき散らし）・すてん
-    for k in range(7): add(clunk(), D2 + 0.1 + 0.08 * k, 0.3, 0.4 * (-1) ** k)        # 棚から物が落ちる
+    for k in range(7): add(clunk(), D2 + 0.1 + 0.08 * k, 0.3, 0.4 * (-1) ** k)        # ころころ（床に散らばる小豆）
     add(K.hit(1.2), D2, 0.4)
     add(chatter(0.3, 0.012, 8), HIT1, 0.7); add(K.hit(1.0), HIT1, 0.3)                # ざっ
     add(chatter(0.5, 0.05, 9), HIT2, 0.7); add(K.hit(1.0), HIT2, 0.3)                 # しょきしょき（うれしい）

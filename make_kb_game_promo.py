@@ -2,7 +2,7 @@
 make_kb_game_promo.py ― 本編とは別のMP4：実在のブラウザゲーム『深夜2時の夜勤』の告知パーツ（約9秒・1080x1920）
   素材はすべて実物：公開中の https://henna-sekai.github.io/2am-konbini/ を game/record_game_promo.js で1コマずつ撮った画面（kb_game_promo_src.mp4）と、
   ゲーム本体の音（2am-konbini/snd：bgm・レイの声 v_intro / v_good・tap・ok・chime）。説明の文字は、ゲームに実在する機能だけ。
-  python3 make_kb_game_promo.py [出力名] [--frames=撮ったコマのフォルダ]   既定：kb_game_promo.mp4（話ごとに kb_epNN_game.mp4 を指定）
+  python3 make_kb_game_promo.py [出力名] [--frames=撮ったコマのフォルダ] [--quiz（参加型）]   既定：kb_game_promo.mp4（話ごとに kb_epNN_game.mp4 を指定）
 """
 import os, sys, subprocess, json
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,8 +28,13 @@ CAPS = {"title": "レイに、店の見回りをたのまれる", "walk": "店�
         "tap": "「異常あり」で、レイに報告", "clear": "「異常あり」で、レイに報告", "result": "最後に、あなたを店のキャラでたとえます"}
 VID_END = max(b for a, b in RNG.values())
 T = [(RNG[k][0], RNG[k][1], CAPS[k]) for k in ("title", "walk")] + [(RNG["tap"][0], RNG["clear"][1], CAPS["tap"]), (RNG["result"][0], RNG["result"][1], CAPS["result"])]
-END_HOLD = 1.7
-G1 = VID_END; END = G1 + END_HOLD
+QUIZ = "--quiz" in sys.argv   # 参加型（2026-12-30 14:37 本人方針⑤）：異変の映る所で止めて「あなたなら、この異変に気づく？」→ 答え
+QZ = 0.8 if QUIZ else 0.0      # 歩き終わり（異変が大きく映るコマ）で止める秒数
+WE = RNG["walk"][1]
+def sh(t): return t + (QZ if t >= WE - 1e-6 else 0.0)
+if QUIZ: T = [(sh(a), b + (QZ if b > WE + 1e-6 else 0.0), c) for a, b, c in T]   # 歩く場面の終わり＝止める前
+END_HOLD = 1.5 if QUIZ else 1.7
+G1 = sh(VID_END); END = G1 + END_HOLD
 FONT = "IPAPGothic"
 def ts(x):
     x = max(0.0, x); return "%d:%02d:%05.2f" % (int(x // 3600), int(x % 3600 // 60), x % 60)
@@ -45,12 +50,29 @@ def T_(x, y, fs, col, txt, a, b, lay=5, extra="", bord=6):
 def box(x0, y0, x1, y1, col, alpha, a, b, lay=2, extra=""):
     E(a, b, r"{\an7\pos(0,0)\p1\c%s\alpha%s\bord0%s}m %d %d l %d %d l %d %d l %d %d" % (col, alpha, extra, x0, y0, x1, y0, x1, y1, x0, y1), lay, "s")
 pop = r"\fscx70\fscy70\t(0,120,\fscx100\fscy100)"
-# 上：見出し（ずっと）
-T_(540, 78, 66, "&H30E0FF&", "この店、実は遊べます", 0.0, G1, 6, pop)
-T_(540, 152, 36, "&HFFFFFF&", "ブラウザゲーム『深夜2時の夜勤』", 0.05, G1, 6, "", 4)
-# 下：いま映っているものの説明（実在の機能だけ）
-for a, b, cap in T:
-    T_(540, 1838, 44, "&HFFFFFF&", cap, a + 0.02, b, 6, r"\fad(60,60)", 5)
+if not QUIZ:
+    # 上：見出し（ずっと）
+    T_(540, 78, 66, "&H30E0FF&", "この店、実は遊べます", 0.0, G1, 6, pop)
+    T_(540, 152, 36, "&HFFFFFF&", "ブラウザゲーム『深夜2時の夜勤』", 0.05, G1, 6, "", 4)
+    # 下：いま映っているものの説明（実在の機能だけ）
+    for a, b, cap in T:
+        T_(540, 1838, 44, "&HFFFFFF&", cap, a + 0.02, b, 6, r"\fad(60,60)", 5)
+else:
+    # 参加型：上の帯は1カット1メッセージ（タイトル → 問い → 答え → キャラでたとえる）
+    (t0, t1, _), (w0, w1, _), (k0, k1, _), (r0, r1, _) = T
+    T_(540, 78, 66, "&H30E0FF&", "この店、実は遊べます", 0.0, t1, 6, pop)
+    T_(540, 152, 36, "&HFFFFFF&", "ブラウザゲーム『深夜2時の夜勤』", 0.05, t1, 6, "", 4)
+    T_(540, 70, 52, "&HFFFFFF&", "あなたなら、", w0, w1 + QZ, 6, pop, 5)
+    T_(540, 145, 64, "&H30E0FF&", "この異変に気づく？", w0 + 0.1, w1 + QZ, 6, pop, 6)
+    T_(540, 1838, 44, "&HFFFFFF&", "いつもの店と、ちがう所は？", w0 + 0.02, w1, 6, r"\fad(60,60)", 5)
+    for k, n in enumerate(("3", "2", "1")):   # 止めたあいだの、考える時間
+        T_(540, 1000, 220, "&H30E0FF&", n, w1 + QZ * k / 3, w1 + QZ * (k + 1) / 3, 9, r"\fscx60\fscy60\t(0,120,\fscx100\fscy100)\alpha&H20&", 10)
+    T_(540, 1838, 44, "&HFFFFFF&", "どこが、おかしい？", w1, w1 + QZ, 6, "", 5)
+    T_(540, 78, 46, "&H30E0FF&", "答え：商品がひとつ、", k0, k1, 6, pop, 5)
+    T_(540, 150, 46, "&H30E0FF&", "宙にういていた", k0 + 0.05, k1, 6, pop, 5)
+    T_(540, 1838, 44, "&HFFFFFF&", "「異常あり」で、レイに報告", k0 + 0.02, k1, 6, r"\fad(60,60)", 5)
+    T_(540, 78, 52, "&HFFFFFF&", "最後に、あなたを", r0, r1, 6, pop, 5)
+    T_(540, 150, 58, "&H30E0FF&", "店のキャラでたとえます", r0 + 0.05, r1, 6, pop, 5)
 # 最後：遊び方の入口
 box(0, 0, 1080, 1920, "&H000000&", "&H18&", G1, END, 7, r"\fad(150,0)")
 T_(540, 640, 96, "&H30E0FF&", "深夜2時の夜勤", G1, END, 8, pop, 8)
@@ -63,12 +85,16 @@ open(os.path.join(HERE, "kb_game_promo.ass"), "w", encoding="utf-8").write("\n".
 
 # ---- 映像：録画を区間ごとに切って速さを変え、0.82倍でまん中に（上下に文字の帯）。最後は最後のコマを止めて暗く
 W, H, Y0 = 886, 1574, 196
-fc = "[0:v]scale=%d:%d:flags=lanczos,setsar=1[g];" % (W, H)
+if QUIZ:   # 歩き終わりのコマで QZ 秒止める
+    fc = "[0:v]split=2[q0][q1];[q0]trim=end=%.4f,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=%.3f[qa];[q1]trim=start=%.4f,setpts=PTS-STARTPTS[qb];[qa][qb]concat=n=2:v=1:a=0[q];" % (WE, QZ, WE)
+    fc += "[q]scale=%d:%d:flags=lanczos,setsar=1[g];" % (W, H)
+else:
+    fc = "[0:v]scale=%d:%d:flags=lanczos,setsar=1[g];" % (W, H)
 fc += "[g]tpad=stop_mode=clone:stop_duration=%.2f[g2];" % END_HOLD
 fc += "color=c=0x14161c:s=1080x1920:r=30:d=%.2f[bg];[bg][g2]overlay=%d:%d:shortest=1[v0];" % (END, (1080 - W) // 2, Y0)
 fc += "[v0]drawbox=x=%d:y=%d:w=%d:h=%d:color=0x2fa05a:t=6[v1];[v1]ass=kb_game_promo.ass[v]" % ((1080 - W) // 2 - 6, Y0 - 6, W + 12, H + 12)
 # ---- 音：ゲームの音だけ（bgm を小さく・レイの声・タップ・正解・チャイム）
-A = [("bgm", 0.0, 0.22), ("v_intro", 0.15, 1.0), ("tap", T[2][0] + 0.05, 0.9), ("ok", T[2][0] + 0.2, 0.7),
+A = [("bgm", 0.0, 0.22), ("v_intro", 0.15, 1.0)] + ([("tap", WE + k * QZ / 3, 0.6) for k in range(3)] if QUIZ else []) + [("tap", T[2][0] + 0.05, 0.9), ("ok", T[2][0] + 0.2, 0.7),
      ("v_good", T[2][0] + 0.45, 1.0), ("reveal", T[3][0], 0.6), ("chime", G1 + 0.02, 0.8)]
 ins = ["-i", SRC]
 af = []

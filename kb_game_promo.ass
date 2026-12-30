@@ -11,16 +11,24 @@ Style: s,IPAPGothic,20,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 6,0:00:00.00,0:00:07.65,t,,0,0,0,,{\an5\pos(540,78)\fs66\c&H30E0FF&\bord6\fscx70\fscy70\t(0,120,\fscx100\fscy100)}この店、実は遊べます
-Dialogue: 6,0:00:00.05,0:00:07.65,t,,0,0,0,,{\an5\pos(540,152)\fs36\c&HFFFFFF&\bord4}ブラウザゲーム『深夜2時の夜勤』
-Dialogue: 6,0:00:00.02,0:00:01.40,t,,0,0,0,,{\an5\pos(540,1838)\fs44\c&HFFFFFF&\bord5\fad(60,60)}レイに、店の見回りをたのまれる
-Dialogue: 6,0:00:01.42,0:00:04.35,t,,0,0,0,,{\an5\pos(540,1838)\fs44\c&HFFFFFF&\bord5\fad(60,60)}店を歩いて、いつもとちがう所をさがす
-Dialogue: 6,0:00:04.37,0:00:05.95,t,,0,0,0,,{\an5\pos(540,1838)\fs44\c&HFFFFFF&\bord5\fad(60,60)}「異常あり」で、レイに報告
-Dialogue: 6,0:00:05.97,0:00:07.65,t,,0,0,0,,{\an5\pos(540,1838)\fs44\c&HFFFFFF&\bord5\fad(60,60)}最後に、あなたを店のキャラでたとえます
-Dialogue: 7,0:00:07.65,0:00:09.35,s,,0,0,0,,{\an7\pos(0,0)\p1\c&H000000&\alpha&H18&\bord0\fad(150,0)}m 0 0 l 1080 0 l 1080 1920 l 0 1920
-Dialogue: 8,0:00:07.65,0:00:09.35,t,,0,0,0,,{\an5\pos(540,640)\fs96\c&H30E0FF&\bord8\fscx70\fscy70\t(0,120,\fscx100\fscy100)}深夜2時の夜勤
-Dialogue: 8,0:00:07.75,0:00:09.35,t,,0,0,0,,{\an5\pos(540,780)\fs50\c&HFFFFFF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}インストール不要
-Dialogue: 8,0:00:07.80,0:00:09.35,t,,0,0,0,,{\an5\pos(540,850)\fs44\c&HFFFFFF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}スマホのブラウザで、そのまま遊べます
-Dialogue: 8,0:00:07.90,0:00:09.35,t,,0,0,0,,{\an5\pos(540,960)\fs40\c&HFFFFFF&\bord4\fscx70\fscy70\t(0,120,\fscx100\fscy100)}5晩モード ／ 無限モード（ランキング）
-Dialogue: 8,0:00:08.00,0:00:09.35,t,,0,0,0,,{\an5\pos(540,1120)\fs56\c&H30E0FF&\bord6\fscx70\fscy70\t(0,120,\fscx100\fscy100)}▶ プロフィールのリンクから
-Dialogue: 8,0:00:08.00,0:00:09.35,t,,0,0,0,,{\an5\pos(540,1200)\fs38\c&HFFFFFF&\bord4\fscx70\fscy70\t(0,120,\fscx100\fscy100)}henna-sekai.github.io/2am-konbini
+Dialogue: 6,0:00:00.00,0:00:01.40,t,,0,0,0,,{\an5\pos(540,78)\fs66\c&H30E0FF&\bord6\fscx70\fscy70\t(0,120,\fscx100\fscy100)}この店、実は遊べます
+Dialogue: 6,0:00:00.05,0:00:01.40,t,,0,0,0,,{\an5\pos(540,152)\fs36\c&HFFFFFF&\bord4}ブラウザゲーム『深夜2時の夜勤』
+Dialogue: 6,0:00:01.40,0:00:05.15,t,,0,0,0,,{\an5\pos(540,70)\fs52\c&HFFFFFF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}あなたなら、
+Dialogue: 6,0:00:01.50,0:00:05.15,t,,0,0,0,,{\an5\pos(540,145)\fs64\c&H30E0FF&\bord6\fscx70\fscy70\t(0,120,\fscx100\fscy100)}この異変に気づく？
+Dialogue: 6,0:00:01.42,0:00:04.35,t,,0,0,0,,{\an5\pos(540,1838)\fs44\c&HFFFFFF&\bord5\fad(60,60)}いつもの店と、ちがう所は？
+Dialogue: 9,0:00:04.35,0:00:04.62,t,,0,0,0,,{\an5\pos(540,1000)\fs220\c&H30E0FF&\bord10\fscx60\fscy60\t(0,120,\fscx100\fscy100)\alpha&H20&}3
+Dialogue: 9,0:00:04.62,0:00:04.88,t,,0,0,0,,{\an5\pos(540,1000)\fs220\c&H30E0FF&\bord10\fscx60\fscy60\t(0,120,\fscx100\fscy100)\alpha&H20&}2
+Dialogue: 9,0:00:04.88,0:00:05.15,t,,0,0,0,,{\an5\pos(540,1000)\fs220\c&H30E0FF&\bord10\fscx60\fscy60\t(0,120,\fscx100\fscy100)\alpha&H20&}1
+Dialogue: 6,0:00:04.35,0:00:05.15,t,,0,0,0,,{\an5\pos(540,1838)\fs44\c&HFFFFFF&\bord5}どこが、おかしい？
+Dialogue: 6,0:00:05.15,0:00:06.75,t,,0,0,0,,{\an5\pos(540,78)\fs46\c&H30E0FF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}答え：商品がひとつ、
+Dialogue: 6,0:00:05.20,0:00:06.75,t,,0,0,0,,{\an5\pos(540,150)\fs46\c&H30E0FF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}宙にういていた
+Dialogue: 6,0:00:05.17,0:00:06.75,t,,0,0,0,,{\an5\pos(540,1838)\fs44\c&HFFFFFF&\bord5\fad(60,60)}「異常あり」で、レイに報告
+Dialogue: 6,0:00:06.75,0:00:08.45,t,,0,0,0,,{\an5\pos(540,78)\fs52\c&HFFFFFF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}最後に、あなたを
+Dialogue: 6,0:00:06.80,0:00:08.45,t,,0,0,0,,{\an5\pos(540,150)\fs58\c&H30E0FF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}店のキャラでたとえます
+Dialogue: 7,0:00:08.45,0:00:09.95,s,,0,0,0,,{\an7\pos(0,0)\p1\c&H000000&\alpha&H18&\bord0\fad(150,0)}m 0 0 l 1080 0 l 1080 1920 l 0 1920
+Dialogue: 8,0:00:08.45,0:00:09.95,t,,0,0,0,,{\an5\pos(540,640)\fs96\c&H30E0FF&\bord8\fscx70\fscy70\t(0,120,\fscx100\fscy100)}深夜2時の夜勤
+Dialogue: 8,0:00:08.55,0:00:09.95,t,,0,0,0,,{\an5\pos(540,780)\fs50\c&HFFFFFF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}インストール不要
+Dialogue: 8,0:00:08.60,0:00:09.95,t,,0,0,0,,{\an5\pos(540,850)\fs44\c&HFFFFFF&\bord5\fscx70\fscy70\t(0,120,\fscx100\fscy100)}スマホのブラウザで、そのまま遊べます
+Dialogue: 8,0:00:08.70,0:00:09.95,t,,0,0,0,,{\an5\pos(540,960)\fs40\c&HFFFFFF&\bord4\fscx70\fscy70\t(0,120,\fscx100\fscy100)}5晩モード ／ 無限モード（ランキング）
+Dialogue: 8,0:00:08.80,0:00:09.95,t,,0,0,0,,{\an5\pos(540,1120)\fs56\c&H30E0FF&\bord6\fscx70\fscy70\t(0,120,\fscx100\fscy100)}▶ プロフィールのリンクから
+Dialogue: 8,0:00:08.80,0:00:09.95,t,,0,0,0,,{\an5\pos(540,1200)\fs38\c&HFFFFFF&\bord4\fscx70\fscy70\t(0,120,\fscx100\fscy100)}henna-sekai.github.io/2am-konbini
