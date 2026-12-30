@@ -36,3 +36,5 @@
 {"episode": 40, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T13:25:15+09:00"}
 {"episode": 40, "stage": "本体", "event": "end", "note": "kb_ep40_hold.mp4（公開不可）QC問題0", "at_jst": "2026-12-30T13:25:37+09:00"}
 {"episode": 41, "stage": "本体", "event": "start", "note": "小豆洗い", "at_jst": "2026-12-30T14:01:22+09:00"}
+{"episode": 41, "stage": "本描画", "event": "start", "note": "run_kb41.sh 14:10 開始・約12秒/コマ", "at_jst": "2026-12-30T14:19:40+09:00"}
+{"episode": 41, "stage": "ゲーム告知", "event": "end", "note": "kb_ep41_game.mp4 9.35秒 c32c21c6… 公開版の実画面を14:15ごろ撮影", "at_jst": "2026-12-30T14:19:40+09:00"}
