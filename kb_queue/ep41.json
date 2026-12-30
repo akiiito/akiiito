@@ -45,6 +45,17 @@
    "duration_sec": 9.95,
    "lufs": -14.5,
    "recommended": true
+  },
+  {
+   "file": "kb_ep41_game_v2_tiktok.mp4",
+   "sha256": "372bbf59b8ad100dd9cbb36aff901e8b5f6a92b3d901e2ad45333026cac7a511",
+   "duration_sec": 9.95,
+   "lufs": -14.5,
+   "platform": "tiktok",
+   "based_on": "kb_ep41_game_v2.mp4（同じ映像・同じ音）",
+   "diff": "最終カードの「▶ プロフィールのリンクから」→「▶ ブラウザで遊べます」の1行だけ（URL henna-sekai.github.io/2am-konbini は同じ）",
+   "reason": "TikTok のプロフィールリンクが未確認（2026-12-30 ドミール指示）",
+   "note": "IG/YT は kb_ep41_game_v2.mp4 のまま（変更なし）"
   }
  ],
  "game_promo_note": "本編とは別のMP4。素材は公開版 https://henna-sekai.github.io/2am-konbini/ を 2026-12-30 14:15ごろ JST に撮影した実画面と、ゲーム本体の音（snd）だけ。#debug で2夜目と実在の異変（商品がひとつ、宙にういていた）を出して撮影。",

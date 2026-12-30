@@ -28,6 +28,8 @@ CAPS = {"title": "レイに、店の見回りをたのまれる", "walk": "店�
         "tap": "「異常あり」で、レイに報告", "clear": "「異常あり」で、レイに報告", "result": "最後に、あなたを店のキャラでたとえます"}
 VID_END = max(b for a, b in RNG.values())
 T = [(RNG[k][0], RNG[k][1], CAPS[k]) for k in ("title", "walk")] + [(RNG["tap"][0], RNG["clear"][1], CAPS["tap"]), (RNG["result"][0], RNG["result"][1], CAPS["result"])]
+CTA = next((x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--cta=")), "▶ プロフィールのリンクから")   # 最後のカードの入口の文（TikTok 版は「ブラウザで遊べます」）
+ASSN = "kb_game_promo.ass" if CTA == "▶ プロフィールのリンクから" else os.path.splitext(os.path.basename(OUT))[0] + ".ass"   # 既定の版の字幕ファイルを上書きしない
 QUIZ = "--quiz" in sys.argv   # 参加型（2026-12-30 14:37 本人方針⑤）：異変の映る所で止めて「あなたなら、この異変に気づく？」→ 答え
 QZ = 0.8 if QUIZ else 0.0      # 歩き終わり（異変が大きく映るコマ）で止める秒数
 WE = RNG["walk"][1]
@@ -79,9 +81,9 @@ T_(540, 640, 96, "&H30E0FF&", "深夜2時の夜勤", G1, END, 8, pop, 8)
 T_(540, 780, 50, "&HFFFFFF&", "インストール不要", G1 + 0.1, END, 8, pop, 5)
 T_(540, 850, 44, "&HFFFFFF&", "スマホのブラウザで、そのまま遊べます", G1 + 0.15, END, 8, pop, 5)
 T_(540, 960, 40, "&HFFFFFF&", "5晩モード ／ 無限モード（ランキング）", G1 + 0.25, END, 8, pop, 4)
-T_(540, 1120, 56, "&H30E0FF&", "▶ プロフィールのリンクから", G1 + 0.35, END, 8, pop, 6)
+T_(540, 1120, 56, "&H30E0FF&", CTA, G1 + 0.35, END, 8, pop, 6)
 T_(540, 1200, 38, "&HFFFFFF&", "henna-sekai.github.io/2am-konbini", G1 + 0.35, END, 8, pop, 4)
-open(os.path.join(HERE, "kb_game_promo.ass"), "w", encoding="utf-8").write("\n".join(ass) + "\n")
+open(os.path.join(HERE, ASSN), "w", encoding="utf-8").write("\n".join(ass) + "\n")
 
 # ---- 映像：録画を区間ごとに切って速さを変え、0.82倍でまん中に（上下に文字の帯）。最後は最後のコマを止めて暗く
 W, H, Y0 = 886, 1574, 196
@@ -92,7 +94,7 @@ else:
     fc = "[0:v]scale=%d:%d:flags=lanczos,setsar=1[g];" % (W, H)
 fc += "[g]tpad=stop_mode=clone:stop_duration=%.2f[g2];" % END_HOLD
 fc += "color=c=0x14161c:s=1080x1920:r=30:d=%.2f[bg];[bg][g2]overlay=%d:%d:shortest=1[v0];" % (END, (1080 - W) // 2, Y0)
-fc += "[v0]drawbox=x=%d:y=%d:w=%d:h=%d:color=0x2fa05a:t=6[v1];[v1]ass=kb_game_promo.ass[v]" % ((1080 - W) // 2 - 6, Y0 - 6, W + 12, H + 12)
+fc += ("[v0]drawbox=x=%d:y=%d:w=%d:h=%d:color=0x2fa05a:t=6[v1];[v1]ass=" % ((1080 - W) // 2 - 6, Y0 - 6, W + 12, H + 12)) + ASSN + "[v]"
 # ---- 音：ゲームの音だけ（bgm を小さく・レイの声・タップ・正解・チャイム）
 A = [("bgm", 0.0, 0.22), ("v_intro", 0.15, 1.0)] + ([("tap", WE + k * QZ / 3, 0.6) for k in range(3)] if QUIZ else []) + [("tap", T[2][0] + 0.05, 0.9), ("ok", T[2][0] + 0.2, 0.7),
      ("v_good", T[2][0] + 0.45, 1.0), ("reveal", T[3][0], 0.6), ("chime", G1 + 0.02, 0.8)]

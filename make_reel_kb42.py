@@ -86,7 +86,7 @@ STY = (
     "Style: count,{f},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,8,0,5,0,0,0,1\n")
 
 # ---- 接客バトル：二口女 × レイ（絶対事項：毎話バトル）
-FIGHT = FIGHT0; HUD0 = FIGHT - 0.6; HUD_END = RECEIPT - 0.05
+FIGHT = FIGHT0 + (0.0 if PENDING else 0.35); HUD0 = FIGHT - 0.6; HUD_END = RECEIPT - 0.05   # 正式版：FIGHT を0.35秒おくらせ、ROUND 1 を「がぱっ」の字幕のあとに（§21④。hold は作った時のまま）
 D1 = KAIRIKI + 0.8; D2 = HODEN + 0.5                      # 髪のばし・はらの虫が当たる瞬間（create_kb42 と同じ）
 def ramp(t, t0, d): return min(1.0, max(0.0, (t - t0) / d))
 def hp_futa(t):
@@ -207,7 +207,7 @@ def build_ui(path):
     T(585, 125, 22, "&HFFFFFF&", "ダイエット中の客", HUD0, HUD_END, 13, "", 2)
     bar(210, 560, 150, 172, hp_rei, HUD0, HUD_END, "&HF0C040&")
     T(112, 161, 24, "&HFFFFFF&", "レイ", HUD0, HUD_END, 13, "", 3)
-    T(360, 760, 64, "&HFFFFFF&", "ROUND 1", FIGHT - 0.6, FIGHT, 17, pop + r"\i1", 6)
+    T(360, 760, 64, "&HFFFFFF&", "ROUND 1", FIGHT - (0.6 if PENDING else 0.3), FIGHT, 17, pop + r"\i1", 6)
     T(360, 770, 150, "&H30C0FF&", "FIGHT!", FIGHT, FIGHT + 0.6, 17, r"\i1\frz6\fscx220\fscy220\t(0,90,\fscx100\fscy100)\t(450,600,\alpha&HFF&)", 9, "&H000060&")
     emove(KAIRIKI + 0.1, SHIN2 - 0.1, "二口女の技", "髪のばし")
     flash(D1, "&HE0E0E0&"); dmg(470, 200, "-30", D1)
@@ -274,7 +274,10 @@ def build_ui(path):
     for st_, en, text, _, _, who in R.LINES:
         nxt = min([s2 for s2 in starts if s2 > st_] + [END])
         y_ = 1130 if st_ >= TAG - 0.01 else 1060   # 決め台詞：C4 の文字（その上）と重ねない
-        if st_ >= TAG - 0.01: en = min(en, NEXT - 0.05)   # 予告カードの下に透けて残らないよう、予告の前に消す
+        if st_ >= TAG - 0.01: en = min(en, NEXT - 0.05)
+        if not PENDING:   # §21④（2026-12-30 ドミール指示）：正式版だけ、ROUND・技の帯が出る前に会話の字幕を消す。hold（確認中）は作った時のまま
+            for b0 in (FIGHT - 0.3, KAIRIKI + 0.1, HODEN + 0.1):
+                if st_ < b0 - 0.01 < en: en = b0 - 0.05   # 予告カードの下に透けて残らないよう、予告の前に消す
         if HIT1 - 0.4 <= st_ < KO + 0.3: y_ = 760                        # おふたり対応のカード（下）と重ねない
         if GAME and G0 - 0.01 <= st_ < G1: y_, en = 1150, min(en, G1 - 0.05)   # ゲーム紹介：スマホと下の文字の下
         if LED - 0.01 <= st_ < LED + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。カードが出る前に消す
