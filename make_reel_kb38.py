@@ -25,11 +25,17 @@ TAIL = 0.0
 # 第37話の予告（ガイコツ）を当てた人（ユーザーに聞いて入れる。作らない）
 WINNERS = os.environ.get("KB38_WINNERS")
 NONE_WIN = WINNERS in ("なし", "")
+PENDING = WINNERS == "未確認"                   # 当てた人が未確認の仮版（公開不可）：「当てた人：確認中」＋透かし
+SCOPE = os.environ.get("KB38_WIN_SCOPE", "")      # 確認できた媒体（全部確認ずみなら空）
+OUT = os.environ.get("KB38_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
+SUF = ("_" + OUT) if OUT else ""
+if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep38.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
+    sys.exit("kb_ep38.mp4（保管版）がすでにある：上書きしない。KB38_OUT=hold か final_<媒体> をつける")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("KB38_WINNERS が未設定：第37話の予告を当てた人をユーザーに聞いて入れる（いなければ「なし」）")
 # 絵を止める所（描いた絵の時刻, 秒数）：当てた人がいれば、ガイコツの「…おでん、だいこん」とレイの「…お箸、おつけしますか」のあいだ（レイのアップ）で 1.6秒止めて、レイの声で一言返す
 # 1.90：レイのアップに切りかわったあとのコマ（1.875秒）が止まる（第35話：1.85 だと切りかえ前のコマになった）
-WIN_HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN) else []
+WIN_HOLDS = [(1.90, 1.6)] if (WINNERS and not NONE_WIN and not PENDING) else []
 # ゲーム紹介（2026-12-17 ユーザー指示「次の話にこのゲーム組み込んで」）：レシートのあと・決め台詞の前で絵を止め、スマホの中で実際のゲーム画面を見せる。
 # 決め台詞のあと3秒以内に予告（§19 F1）を守るため、決め台詞の後ろではなく前に置く
 GAME = os.environ.get("KB38_GAME", "0") == "1"   # 第38話はゲーム紹介なし（第36話で入れた）
@@ -61,7 +67,7 @@ R.VV_READ[:0] = [("お箸", "おはし"), ("指", "ゆび"), ("骨身", "ほね�
 R.VV_READ += [("深夜", "しんや")]
 VOICE_NPY = os.path.join(HERE, "kb38_voice.npy"); LINES_JSON = os.path.join(HERE, "kb38_lines.json")
 if HOLD:   # 止めを入れた版の声は別ファイル（描画用の kb38_lines.json を変えない）
-    VOICE_NPY = os.path.join(HERE, "kb38_reel_voice.npy"); LINES_JSON = os.path.join(HERE, "kb38_reel_lines.json")
+    VOICE_NPY = os.path.join(HERE, "kb38_reel_voice%s.npy" % SUF); LINES_JSON = os.path.join(HERE, "kb38_reel_lines%s.json" % SUF)
 
 STY = (
     "Style: shape,{f},20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1\n"
@@ -118,7 +124,7 @@ def name_png(text, fs):
         else:
             ch, f = v; d.text((x, H_ // 2), ch, font=f, fill=(255, 255, 255, 255), stroke_width=bd, stroke_fill=(0, 0, 0, 255), anchor="lm")
         x += w
-    path = os.path.join(HERE, "kb38_name.png"); out.save(path); return path
+    path = os.path.join(HERE, "kb38_name%s.png" % SUF); out.save(path); return path
 
 def build_ui(path):
     ev = []
@@ -162,21 +168,24 @@ def build_ui(path):
     S(A0, A1, rect(30, 60, 690, 340), "&H000000&", "&H28&", 14, pop)
     T(360, 108, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", A0, A1, 15, pop, 3)
     T(360, 175, 64, "&HC8E8F0&", "ガイコツ", A0 + 0.2, A1, 15, pop, 6, "&H304050&")
-    if NONE_WIN:   # 当てた人がいない（ユーザー確認）
-        T(360, 250, 34, "&HFFFFFF&", "当てた人：なし", A0 + 0.5, A1, 15, pop, 4)
+    if PENDING:   # 未確認：なしと書かない（仮版・公開不可）
+        T(360, 250, 34, "&HFFFFFF&", "当てた人：確認中", A0 + 0.5, A1, 15, pop, 4)
+        T(360, 300, 24, "&HC0C0C0&", "（仮版・公開不可：確認後に差し替え）", A0 + 0.7, A1, 15, r"\fad(150,0)", 2)
+    elif NONE_WIN:   # 当てた人がいない（確認ずみ。SCOPE があれば、確認した媒体だけの話として出す）
+        T(360, 250, 34 if not SCOPE else 28, "&HFFFFFF&", "当てた人%s：なし" % ("（" + SCOPE + "）" if SCOPE else ""), A0 + 0.5, A1, 15, pop, 4)
         T(360, 300, 24, "&HC0C0C0&", "次の公開までに当てた人は、動画で紹介します", A0 + 0.7, A1, 15, r"\fad(150,0)", 2)
     else:
         names = [w for w in WINNERS.split("／") if w]
         if len(names) == 1 and has_emoji(WINNERS):   # 絵文字入りの名前（ユーザー指示：絵文字も入れる）→ 画像にして重ねる（ASS は色の絵文字を描けない）
             OVER.append((name_png("当てた人：" + WINNERS, 32 if len(WINNERS) > 16 else 38), 360, 250, A0 + 0.7, A1))
-            T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+            T(360, 300, 28 if not SCOPE else 22, "&HC0C0C0&", "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else ""), A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
         elif len(names) == 1:
             T(360, 250, 32 if len(WINNERS) > 16 else 38, "&HFFFFFF&", "当てた人：" + WINNERS, A0 + 0.7, A1, 15, pop, 4)
-            T(360, 300, 28, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+            T(360, 300, 28 if not SCOPE else 22, "&HC0C0C0&", "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else ""), A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
         else:   # 何人もいるとき：2行に分ける
             T(360, 238, 30, "&HFFFFFF&", "当てた人：" + names[0], A0 + 0.7, A1, 15, pop, 4)
             T(360, 280, 30 if len("・".join(names[1:])) <= 30 else 24, "&HFFFFFF&", "・".join(names[1:]), A0 + 0.7, A1, 15, pop, 4)
-            T(360, 318, 24, "&HC0C0C0&", "おめでとうございます", A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
+            T(360, 318, 24 if not SCOPE else 20, "&HC0C0C0&", "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else ""), A0 + 1.0, A1, 15, r"\fad(150,0)", 2)
     NOTE(360, 1200, "※ガイコツ＝骨だけになっても、歩きまわる客", IPPON - 0.1, ISSAI - 0.05, 28)
     # ---- 接客バトル（HUD）
     bar(210, 700, 70, 102, hp_skl, HUD0, HUD_END, "&HC8E8F0&")
@@ -253,6 +262,8 @@ def build_ui(path):
         # 止めた絵はレイのアップなので、字幕に名前はつけない
         E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 23 if (GAME and G0 - 0.01 <= st_ < G1) else 9)
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, NEXT, 16, r"\fad(200,0)", 2)
+    if PENDING:   # 仮版の透かし（最初から最後まで）
+        T(360, 640, 64, "&H3030FF&", "仮版・公開不可", 0.0, END + 1, 30, r"\frz25\alpha&H70&", 4, "&HFFFFFF&")
     head = R.ASS_HEAD.replace("{f}", R.FONT).replace("\n[Events]", STY.replace("{f}", R.FONT) + "\n[Events]")
     open(path, "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
 
@@ -382,12 +393,12 @@ def render_mp4():
     out = R.MIX[: R.n_(DUR + TAIL)].copy()
     out[-R.n_(0.6):] *= np.linspace(1, 0, R.n_(0.6))[:, None] ** 1.5           # 最後は0.6秒かけて小さくする
     out = np.tanh(out * 1.1 / max(1e-9, np.percentile(np.abs(out), 99.9))) * 0.8
-    wav = os.path.join(HERE, "kb38_audio.wav")
+    wav = os.path.join(HERE, "kb38_audio%s.wav" % SUF)
     with wave.open(wav, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype("<i2").tobytes())
-    ass = os.path.join(HERE, "kb38_ui.ass"); build_ui(ass)
+    ass = os.path.join(HERE, "kb38_ui%s.ass" % SUF); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
-    mp4 = os.path.join(HERE, "kb_ep38.mp4")
+    mp4 = os.path.join(HERE, "kb_ep38%s.mp4" % SUF)
     src = os.path.join(HERE, "frames_KB38_post" if os.path.isdir(os.path.join(HERE, "frames_KB38_post")) else "frames_KB38", "%04d.png")
     if HOLD:
         cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
@@ -398,7 +409,7 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb38_ui.ass" + ("[u0]" if (OVER or GAME) else "[v]")
+    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb38_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
     ins = []
     if GAME:   # スマホの画面（ASS の 172..548 x 230..1044 → 1080x1920 で 576x1024 くらい）に、ゲームの録画を重ねる
         ins += ["-i", GAME_CLIP]; gi = 2

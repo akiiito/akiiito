@@ -22,13 +22,33 @@
    "licht0708poteto"
   ],
   "supporters": [],
-  "source": "当てた人：ユーザーが Instagram のコメントの画像で確認（2026-12-22・コメント「フランケンシュタイン」）。応援：ユーザー回答「なし」（2026-12-20）。YouTube・TikTok のコメントは、この時点でこのセッションでは確認していない"
+  "source": "当てた人：ユーザーが Instagram のコメントの画像で確認（2026-12-22・コメント「フランケンシュタイン」）。応援：ユーザー回答「なし」（2026-12-20）。YouTube・TikTok のコメントは、この時点でこのセッションでは確認していない",
+  "platform_status": {
+   "instagram": "confirmed（ユーザーがコメントの画像で確認）",
+   "youtube": "unconfirmed（このセッションでは未確認）",
+   "tiktok": "unconfirmed（未投稿）"
+  }
  },
  "post_text": "「…ケーキ、ひとつ」\n「…ろうそくは、何本ですか」\n「…1本」\n\n前回の「次の客は、だれ？」の答え：フランケン。\n当てた人：licht0708poteto　おめでとうございます。\n\n次に来てほしい客は？　コメントで教えてください。採用した話には「リクエストより」と出します。\n\n次の夜――骨だけの、やせた客（ヒント：カタカタ鳴る）\n当てた人は、次の話で紹介します。\n\nインストール不要のゲーム『深夜2時の夜勤』。ショップから、作者を応援することもできます。\n▶ https://henna-sekai.github.io/2am-konbini/\n\n※このシリーズは、1日2〜4本投稿しています。\n\n#深夜2時のコンビニ #異形接客マニュアル #ホラーコメディ #アニメ #フランケンシュタイン #誕生日 #ろうそく #コンビニバイト\n音声：AivisSpeech（まお / M1 / 澤原 玄二郎）",
  "pinned_comment": "次に来てほしい客は？　ひとことでどうぞ（例：雪女・のっぺらぼう・サンタ）。\nそれと、次の客（ヒント：カタカタ鳴る）も、当ててみてください。",
  "audio": "声：AivisSpeech（まお / M1 / ほか captions.md の記載どおり）。効果音・BGM はスクリプトで合成（第三者の楽曲なし）",
- "status": "ready_to_publish",
+ "status": "published",
  "created_at": "2026-12-29T15:22:31+00:00",
  "publish_order": 1,
- "note": "最初に公開する作品（2026-12-22 ユーザー指示）。投稿は別担当。"
+ "note": "最初に公開する作品（2026-12-22 ユーザー指示）。投稿は別担当。",
+ "published": {
+  "instagram": {
+   "status": "published",
+   "url": "https://www.instagram.com/reel/DhifGGLgbng/"
+  },
+  "youtube": {
+   "status": "published",
+   "url": "https://youtube.com/shorts/Qqvl_dq9ET8"
+  },
+  "tiktok": {
+   "status": "unconfirmed",
+   "note": "本人の再開待ち・未投稿"
+  },
+  "source": "ドミール経由のユーザー連絡（2026-12-30 09:27 JST）。投稿・公開確認はドミール"
+ }
 }

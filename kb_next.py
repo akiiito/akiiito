@@ -1,23 +1,26 @@
 """
-kb_next.py ― 『深夜2時のコンビニ』の「次に作る話」を決め、同じ話を二度作らないための道具（毎日の自動制作用）
+kb_next.py ― 『深夜2時のコンビニ』の次の話の番号・二重制作の防止・進み具合・作品メタデータ（2026-12-30 二段階運用）
 
-  python3 kb_next.py status          # 作った話の一覧・次の話の番号・前の話の予告（次の客）を表示
-  python3 kb_next.py ready           # 次の話の入力（kb_queue/epNN_input.json：ドミールが確認したコメント・BOOTH・要望）がそろっているか。なければ終了コード 4
-  python3 kb_next.py claim           # 次の話を「制作中」として予約（kb_queue/epNN.lock）。すでにあれば 3、入力がそろっていなければ 4 で止まる
-  python3 kb_next.py check NN        # NN 話が作ってあれば 3、なければ 0（自動制作の最初に必ず使う）
-  python3 kb_next.py meta NN [--status hold|ready_to_publish]   # 完成した NN 話の作品メタデータ kb_queue/epNN.json（SHA-256・尺・ラウドネスつき）
+  python3 kb_next.py status          # 最近の話・次に作る話の番号・前の話の予告（次の客）
+  python3 kb_next.py check NN        # NN 話が作ってある／作っているなら終了コード 3
+  python3 kb_next.py claim           # 次の話を予約（kb_queue/epNN.lock）→ すぐコミット・push（拒まれたら作らない）
+  python3 kb_next.py ready NN        # NN 話の確定版に進めるか（kb_queue/epNN_input.json：ドミールの確認）。だめなら 4
+  python3 kb_next.py log NN 工程 start|end [メモ]   # 進み具合（kb_queue/progress.jsonl・日本時間）
+  python3 kb_next.py progress        # 進み具合の一覧
+  python3 kb_next.py meta NN [--status hold|ready_to_publish]   # 保管版のメタデータ kb_queue/epNN.json
 
-二重制作の防ぎ方：次のどれか1つでもあれば「作ってある（または作っている）」とみなす。
-  1) git に kb_epNN.mp4 がある  2) kb_eps/epNN.md がある  3) kb_lines.py に KBNN がある  4) kb_queue/epNN.lock か kb_queue/epNN.json がある
-  claim のあと、lock をすぐコミットして push する。push が拒まれたら（別のセッションが先に予約した）、作らずに止める。
-当てた人・応援してくれた人・取り入れたい要望：kb_queue/epNN_input.json（別担当ドミールが Instagram・YouTube・TikTok の
-  全コメントと BOOTH を確認して渡したもの）だけを使う。**データがないのは「なし」ではなく「未確認」**。未確認のあいだは新作を始めない（名前を作らない）。
-  入力の形は kb_queue/INPUT_TEMPLATE.json。winners が [] で winners_confirmed が true のときだけ「当てた人：なし」と出してよい。
+二段階（2026-12-30 ドミール経由のユーザー指示）：
+  1) 本体（hold）：前の話の本体の描画が終わったら、コメントを待たずに次の話を作る。当てた人は「確認中」・透かし「仮版・公開不可」の
+     kb_epNN_hold.mp4（第38話だけは、先に作った kb_epNN.mp4 が保管版）。公開しない。
+  2) 確定（finalize）：ドミールが確認ずみのデータ（kb_queue/epNN_input.json）を渡したら、python3 kb_finalize.py NN --platform 媒体 で、
+     描いた絵を使いなおして名前・字幕・声だけ差し替え、QC して kb_epNN_final_<媒体>.mp4 と kb_queue/epNN_final_<媒体>.json を出す。
+     未確認の媒体（TikTok など）は作らない。「未確認」は「なし」ではない。投稿はドミール（Claude は投稿しない）。
+二重制作の防ぎ方：git の kb_epNN.mp4／kb_epNN_hold.mp4／kb_eps/epNN.md／kb_lines.KBNN／kb_queue/epNN.lock・.json のどれかがあれば作らない。
 """
 import os, re, sys, json, subprocess, hashlib, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-Q = os.path.join(HERE, "kb_queue")
+Q = os.environ.get("KB_QUEUE") or os.path.join(HERE, "kb_queue")   # テストのときだけ KB_QUEUE で別の場所
 CAP = os.path.join(HERE, "captions.md")
 
 
@@ -42,6 +45,7 @@ def traces(n):
     t = []
     if "kb_ep%d.mp4" % n in git_files(): t.append("git に kb_ep%d.mp4" % n)
     if os.path.exists(os.path.join(HERE, "kb_ep%d.mp4" % n)): t.append("kb_ep%d.mp4 がある" % n)
+    if os.path.exists(os.path.join(HERE, "kb_ep%d_hold.mp4" % n)): t.append("kb_ep%d_hold.mp4 がある" % n)
     if os.path.exists(os.path.join(HERE, "kb_eps", "ep%d.md" % n)): t.append("kb_eps/ep%d.md" % n)
     if re.search(r"^KB%d = \[" % n, open(os.path.join(HERE, "kb_lines.py"), encoding="utf-8").read(), re.M): t.append("kb_lines.KB%d" % n)
     for ext in ("lock", "json"):
@@ -67,8 +71,10 @@ def preview_of(n):
 
 
 PLATFORMS = ("instagram", "youtube", "tiktok")
+PLATFORM_NAME = {"instagram": "Instagram", "youtube": "YouTube", "tiktok": "TikTok"}
 def load_input(n):
-    """(入力, 問題のリスト)。問題がなければ、制作を始めてよい"""
+    """(入力, 問題のリスト)。kb_queue/epNN_input.json（ドミールが各媒体の公式コメントと BOOTH を確認したもの・形は INPUT_TEMPLATE.json）。
+    問題がなくても、確認できたのは platforms[...].status が confirmed の媒体だけ（未確認の媒体は「なし」ではない）"""
     p = os.path.join(Q, "ep%d_input.json" % n)
     if not os.path.exists(p): return None, ["kb_queue/ep%d_input.json がない（ドミールの確認待ち＝未確認）" % n]
     try: d = json.load(open(p, encoding="utf-8"))
@@ -77,18 +83,31 @@ def load_input(n):
     if d.get("episode") != n: iss.append("episode が %d ではない" % n)
     if not d.get("checked_by"): iss.append("checked_by（確認した人）がない")
     if not d.get("checked_at"): iss.append("checked_at（確認した日時）がない")
-    miss = [x for x in PLATFORMS if x not in (d.get("platforms_checked") or [])]
-    if miss: iss.append("確認していない場所：" + "・".join(miss))
-    for k in ("winners", "supporters"):
-        if not isinstance(d.get(k), list): iss.append("%s がリストでない" % k)
-        if d.get(k + "_confirmed") is not True: iss.append("%s_confirmed が true でない（未確認）" % k)
+    pl = d.get("platforms")
+    if not isinstance(pl, dict): iss.append("platforms がない（媒体ごとに status と winners）")
+    else:
+        for x in PLATFORMS:
+            v = pl.get(x)
+            if not isinstance(v, dict) or v.get("status") not in ("confirmed", "unconfirmed"):
+                iss.append("platforms.%s.status が confirmed／unconfirmed でない" % x)
+            elif v["status"] == "confirmed" and not isinstance(v.get("winners"), list):
+                iss.append("platforms.%s.winners がリストでない（いなければ []）" % x)
+    if not isinstance(d.get("supporters"), list): iss.append("supporters がリストでない")
+    if d.get("supporters_confirmed") is not True: iss.append("supporters_confirmed が true でない（未確認）")
     return d, iss
+
+def confirmed(d):
+    return [x for x in PLATFORMS if (d.get("platforms") or {}).get(x, {}).get("status") == "confirmed"]
 
 def names(n):
     d, iss = load_input(n)
     if iss: return {"status": "未確認", "winners": None, "supporters": None, "problems": iss}
-    return {"status": "確認ずみ", "winners": d["winners"], "supporters": d["supporters"],
-            "requests": d.get("requests", []), "trends": d.get("trends", []), "source": "%s（%s）" % (d["checked_by"], d["checked_at"])}
+    ok = confirmed(d)
+    return {"status": "確認ずみ（%s）" % "・".join(PLATFORM_NAME[x] for x in ok) if ok else "未確認",
+            "platforms": {x: d["platforms"][x] for x in PLATFORMS},
+            "unconfirmed": [x for x in PLATFORMS if x not in ok],
+            "supporters": d["supporters"], "requests": d.get("requests", []), "trends": d.get("trends", []),
+            "source": "%s（%s）" % (d["checked_by"], d["checked_at"])}
 
 
 def probe(mp4):
@@ -162,16 +181,27 @@ def main():
         n = int(sys.argv[2]); t = traces(n)
         print("第%d話：" % n + ("作ってある／作っている → 作らない（%s）" % "・".join(t) if t else "未制作"))
         sys.exit(3 if t else 0)
-    elif cmd == "ready":
-        n = next_no(); _, iss = load_input(n)
-        print("第%d話の入力：" % n + ("そろっている" if not iss else "そろっていない → 新作を始めない"))
+    elif cmd == "ready":   # NN 話の確定版（finalize）に進めるか：入力がそろい、確認ずみの媒体があるか
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else next_no() - 1
+        d, iss = load_input(n)
+        ok = confirmed(d) if d and not iss else []
+        print("第%d話の確定用の入力：" % n + ("そろっている（確認ずみ：%s／未確認：%s）" % ("・".join(ok) or "なし", "・".join(x for x in PLATFORMS if x not in ok) or "なし") if not iss else "そろっていない → 確定版は作らない（保管版のまま）"))
         for x in iss: print("  -", x)
-        sys.exit(4 if iss else 0)
+        sys.exit(0 if (not iss and ok) else 4)
+    elif cmd == "log":     # 進み具合の記録：log NN 工程 start|end [メモ]
+        n, stage, ev = int(sys.argv[2]), sys.argv[3], sys.argv[4]
+        os.makedirs(Q, exist_ok=True)
+        rec = {"episode": n, "stage": stage, "event": ev, "note": " ".join(sys.argv[5:]),
+               "at_jst": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds")}
+        open(os.path.join(Q, "progress.jsonl"), "a", encoding="utf-8").write(json.dumps(rec, ensure_ascii=False) + "\n")
+        print(rec["at_jst"], n, stage, ev, rec["note"])
+    elif cmd == "progress":
+        p = os.path.join(Q, "progress.jsonl")
+        for l in (open(p, encoding="utf-8") if os.path.exists(p) else []):
+            r = json.loads(l); print(r["at_jst"], "第%d話" % r["episode"], r["stage"], r["event"], r["note"])
     elif cmd == "claim":
         n = next_no(); t = traces(n)
         if t: print("第%d話はすでにある：%s" % (n, t)); sys.exit(3)
-        _, iss = load_input(n)
-        if iss: print("第%d話の入力がそろっていない（未確認）→ 始めない：%s" % (n, iss)); sys.exit(4)
         os.makedirs(Q, exist_ok=True)
         json.dump({"episode": n, "claimed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
                    "previous_preview": preview_of(n - 1)}, open(os.path.join(Q, "ep%d.lock" % n), "w", encoding="utf-8"), ensure_ascii=False)

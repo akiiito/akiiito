@@ -1,2 +1,6 @@
 {"episode": 39, "stage": "本体", "event": "start", "note": "企画・素材・テスト描画・声 → 本描画(約70分) → 仕上げ", "at_jst": "2026-12-30T09:38:05+09:00"}
 {"episode": 38, "stage": "finalize準備", "event": "start", "note": "kb_finalize.py・make_reel_kb38 二段階化", "at_jst": "2026-12-30T09:38:05+09:00"}
+{"episode": 39, "stage": "本描画", "event": "start", "note": "607コマ・約70分（約14秒/2コマ）", "at_jst": "2026-12-30T09:50:59+09:00"}
+{"episode": 38, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T09:51:05+09:00"}
+{"episode": 38, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T09:52:31+09:00"}
+{"episode": 38, "stage": "finalize準備", "event": "end", "note": "kb_ep38_hold.mp4 作成・確定版の流れをテスト（IG 約4分・YT 写し数秒・TikTok 未確認で停止）", "at_jst": "2026-12-30T10:02:41+09:00"}
