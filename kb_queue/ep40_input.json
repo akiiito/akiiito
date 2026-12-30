@@ -1,0 +1,38 @@
+{
+ "episode": 40,
+ "about": "第39話の予告の答え＝塗り壁（ぬりかべ）を当てた人の確認。第40話の確定版の入力",
+ "checked_by": "ドミール",
+ "checked_at": "2026-12-31T06:00+09:00",
+ "platforms": {
+  "instagram": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "06:00 JST 最終確認：第39話の公開コメント0件"
+  },
+  "youtube": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "06:00 JST 最終確認：YouTube Studio 977再生・コメント0"
+  },
+  "tiktok": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "06:00 JST 最終確認：個別動画の表示復旧・コメント0"
+  }
+ },
+ "winners_display": "all_confirmed",
+ "none_display": "neutral",
+ "supporters": [],
+ "supporters_confirmed": true,
+ "supporters_evidence": "06:00 JST：BOOTH 確定購入0（公式通知と照合）",
+ "display_policy": "全3媒体で正解者なし（正解は塗り壁）。架空の正解者は載せない。中立表示＋「見てくれたみなさん、ありがとう」。透かし・確認中なしの正式版",
+ "requests": [],
+ "trends": [],
+ "notes": "投稿はドミール。出力は kb_ep40_final.mp4（3媒体で同じ中身）",
+ "history": [
+  {
+   "at": "2026-12-31T06:00+09:00",
+   "change": "初回：全3媒体 確認ずみ（正解者なし）・BOOTH 0"
+  }
+ ]
+}
