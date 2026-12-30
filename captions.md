@@ -1349,8 +1349,8 @@ A カーテンをしめる と B 肉まんを半分に、どっちだと思っ�
 3. 「…いい読みです。答えは、次の話で」
 
 ## 深夜2時のコンビニ ―異形接客マニュアル― 第38話 来店編「お箸、おつけしますか」（公開版：kb_ep38_final_instagram.mp4／kb_ep38_final_youtube.mp4／kb_ep38_final_tiktok.mp4）
-※2026-12-30 確定：公開できるのは kb_ep38_final_instagram.mp4（Instagram）と kb_ep38_final_youtube.mp4（YouTube）だけ。kb_ep38.mp4・kb_ep38_hold.mp4 は保管版（公開不可）。TikTok 版 kb_ep38_final_tiktok.mp4 も公開可（10:58 JST TikTok 確認ずみ・3本とも同じ中身）。
-※入力（kb_queue/ep38_input.json・ドミール 10:00 JST 確認）：Instagram・YouTube とも公開コメント0件で正解者なし／TikTok 未確認／BOOTH 支払注文0件。映像は「前回の『次の客は、だれ？』の答え／ガイコツ」だけ（「当てた人：なし」は出さない）。
+※2026-12-30 12:02 確定（差し替え）：公開できるのは kb_ep38_final_instagram.mp4／_youtube.mp4／_tiktok.mp4（3本とも同じ中身・sha256 29574c7a…）。kb_ep38.mp4・kb_ep38_hold.mp4・kb_ep38_final_v1_neutral.mp4 は保管（公開不可）。
+※入力（kb_queue/ep38_input.json・ドミール 12:02 再確認）：YouTube の公開済みコメントに正解者 @kkeeiikkoo840296／Instagram・TikTok 0件／BOOTH 0件。
 制作シート：kb_eps/ep38.md（型：E 禁止事項・L0／§19 C1 次の客の正体当て／尺25.3秒・0秒目に一番おかしい絵）
 サムネ：「お箸、／おつけしますか？」（指の骨のお箸を持つガイコツ）
 前の客：第37話（フランケン）
@@ -1360,7 +1360,7 @@ A カーテンをしめる と B 肉まんを半分に、どっちだと思っ�
 「…自分のが、あります」
 
 前回の「次の客は、だれ？」の答え：ガイコツ。
-前回の正解：ガイコツ（2026-12-30 確認時点：Instagram・YouTube 10:00、TikTok 10:58 とも正解コメントなし。映像では「当てた人：なし」は出さない）
+前回の正解：ガイコツ。当てた人：@kkeeiikkoo840296 さん（YouTube のコメント）。おめでとうございます
 
 次の夜――小さな、ぼうずの客（ヒント：目薬が、1滴で足りる）
 当てた人は、次の話で紹介します。

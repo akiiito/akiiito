@@ -2,32 +2,34 @@
  "episode": 38,
  "about": "第37話（フランケン）の予告の答え＝ガイコツ を当てた人の確認。第38話の確定版の入力",
  "checked_by": "ドミール",
- "checked_at": "2026-12-30T10:00+09:00",
+ "checked_at": "2026-12-30T12:02+09:00",
  "platforms": {
   "instagram": {
    "status": "confirmed",
    "winners": [],
    "post_url": "https://www.instagram.com/reel/DhifGGLgbng/",
-   "evidence": "@henna.sekai の実投稿。公開コメント0件・2いいね（10:00 JST 確認時点）"
+   "evidence": "12:02 JST 再確認：公開コメント0件"
   },
   "youtube": {
    "status": "confirmed",
-   "winners": [],
+   "winners": [
+    "@kkeeiikkoo840296"
+   ],
    "post_url": "https://youtube.com/shorts/Qqvl_dq9ET8",
-   "evidence": "Studio の未返信フィルタ解除後も公開コメント0件・218視聴（10:00 JST 確認時点）"
+   "evidence": "12:02 JST 再確認：YouTube Studio の公開済みコメントに @kkeeiikkoo840296 さん「フランケンだったかー！次は ガイコツ！」（正解）"
   },
   "tiktok": {
    "status": "confirmed",
    "winners": [],
    "post_url": "https://www.tiktok.com/@henna.sekai/video/7724909927881346310",
-   "evidence": "TikTok @henna.sekai 公式認証・Buffer 無料連携成功。第37話は 10:55 に TikTok 公開確定、10:58 公開コメント0件（第36話も公式画面で公開コメント0件）"
+   "evidence": "12:02 JST 再確認：公開コメント0件（第37話 TikTok 10:55 公開）"
   }
  },
  "winners_display": "all_confirmed",
  "supporters": [],
  "supporters_confirmed": true,
- "supporters_evidence": "BOOTH 公式通知の同期 09:07 JST 正常・確認済み支払注文0件・支援者名なし",
- "display_policy": "映像・音声は中立（前回の正解：ガイコツ）。全媒体確認ずみでも「当てた人：なし」は出さない。架空・テストの名前は入れない",
+ "supporters_evidence": "12:02 JST：BOOTH 確定購入通知0",
+ "display_policy": "冒頭の既存テロップに公開ハンドルと、YouTube のコメントの正解者であることを出す。3媒体同一ファイル。架空・テストの名前は入れない",
  "requests": [],
  "trends": [],
  "notes": "12時直前にドミールが全3媒体のコメントを再確認。差分があれば差し替えを依頼。第37話は全3媒体で公開ずみ（重複投稿禁止）",
@@ -41,6 +43,10 @@
   {
    "at": "2026-12-30T10:58+09:00",
    "change": "TikTok 復旧：確認ずみ（0件）"
+  },
+  {
+   "at": "2026-12-30T12:02+09:00",
+   "change": "再確認：YouTube に正解者 @kkeeiikkoo840296。IG・TikTok 0件。旧版（中立・正解者なし）は kb_ep38_final_v1_neutral.mp4 に保管"
   }
  ]
 }

@@ -90,6 +90,9 @@ def main():
         sup = d["supporters"]
         unconf = [x for x in KN.PLATFORMS if x not in ok]
         scope = "・".join(KN.PLATFORM_NAME[x] for x in src) if (unconf or src != list(KN.PLATFORMS)) else ""
+        wsrc = [x for x in src if d["platforms"][x].get("winners")]
+        if names and not unconf and len(wsrc) < len(src):   # 全媒体確認ずみで、正解者は一部の媒体だけ → どの媒体のコメントかを出す（2026-12-30 ドミール指示）
+            scope = "・".join(KN.PLATFORM_NAME[x] for x in wsrc) + " のコメント"
         out = ("test_" if os.environ.get("KB_QUEUE") else "") + "final_" + plat; voice = bool(names)   # テスト（KB_QUEUE）は test_ をつけて、本物と混ぜない
         os.environ["KB_SCOPE_PARTIAL"] = "1" if scope else "0"
         env = {K + "_WINNERS": "／".join(names) if names else "なし", K + "_SUPPORT": "／".join(sup), K + "_WIN_SCOPE": scope, K + "_OUT": out}

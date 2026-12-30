@@ -14,28 +14,30 @@
  "version": "final_tiktok",
  "platform": "tiktok",
  "output_file": "kb_ep38_final_tiktok.mp4",
- "sha256": "096d5ec5f1a5cb989a1e0f5ef41e302edcc3a1566711e764f7205ad9f1c6487a",
- "duration_sec": 25.3,
+ "sha256": "29574c7a8dc5e2c1cdb7a758de7f4e2e34a9d5798e96f447b031df4718ca9aa1",
+ "duration_sec": 26.92,
  "width": 1080,
  "height": 1920,
  "fps": "24/1",
  "has_audio": true,
  "integrated_lufs": -14.0,
- "winners_shown": [],
+ "winners_shown": [
+  "@kkeeiikkoo840296"
+ ],
  "supporters_shown": [],
- "winners_scope": "全媒体",
+ "winners_scope": "YouTube のコメント",
  "platform_status": {
   "instagram": "confirmed",
   "youtube": "confirmed",
   "tiktok": "confirmed"
  },
- "input_source": "ドミール（2026-12-30T10:00+09:00）",
+ "input_source": "ドミール（2026-12-30T12:02+09:00）",
  "publishable": true,
  "qc_problems": [],
  "check_image": "kb_queue/ep38_final_tiktok_check.png",
- "build_key": "[\"なし\", \"\", \"neutral\"]",
+ "build_key": "[\"@kkeeiikkoo840296\", \"\", \"YouTube のコメント\"]",
  "copied_from": "final_instagram",
- "started_at_jst": "2026-12-30T11:14:46+09:00",
- "finished_at_jst": "2026-12-30T11:14:48+09:00",
+ "started_at_jst": "2026-12-30T12:03:10+09:00",
+ "finished_at_jst": "2026-12-30T12:03:12+09:00",
  "note": "確認ずみの媒体だけの確定版。投稿はドミール（Claude は投稿しない）"
 }
