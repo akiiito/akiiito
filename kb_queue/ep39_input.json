@@ -1,0 +1,41 @@
+{
+ "episode": 39,
+ "about": "第38話（ガイコツ）の予告の答え＝一つ目小僧 を当てた人の確認。第39話の確定版の入力",
+ "checked_by": "ドミール",
+ "checked_at": "2026-12-30T16:00+09:00",
+ "platforms": {
+  "instagram": {
+   "status": "confirmed",
+   "winners": [],
+   "post_url": "https://www.instagram.com/reel/DhjpeHWu-09/",
+   "evidence": "16:00 JST 実確認：第38話の公開コメント0件"
+  },
+  "youtube": {
+   "status": "confirmed",
+   "winners": [],
+   "post_url": "https://youtube.com/shorts/sDkbBQ2xHpc",
+   "evidence": "16:00 JST 実確認：YouTube Studio 705再生・コメント0件"
+  },
+  "tiktok": {
+   "status": "confirmed",
+   "winners": [],
+   "post_url": "https://www.tiktok.com/@henna.sekai/video/7724928315433291014",
+   "evidence": "16:00 JST 実確認：TikTok 公式の個別ページ Comments 0"
+  }
+ },
+ "winners_display": "all_confirmed",
+ "none_display": "neutral",
+ "supporters": [],
+ "supporters_confirmed": true,
+ "supporters_evidence": "16:00 JST：BOOTH 直近の公式支払い確定0",
+ "display_policy": "全3媒体で正解者なし（正解は一つ目小僧）。架空の正解者は載せない。中立表示（前回の正解だけ・「当てた人：なし」は出さない）。透かしなしの正式版を3媒体向けに",
+ "requests": [],
+ "trends": [],
+ "notes": "第40・41話は hold のまま（変更・公開しない）。投稿はドミール／ユーザー",
+ "history": [
+  {
+   "at": "2026-12-30T16:00+09:00",
+   "change": "初回：全3媒体 確認ずみ（正解者なし）・BOOTH 0"
+  }
+ ]
+}

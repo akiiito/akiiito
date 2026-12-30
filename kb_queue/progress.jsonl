@@ -46,3 +46,10 @@
 {"episode": 41, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T15:47:02+09:00"}
 {"episode": 41, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T15:47:35+09:00"}
 {"episode": 41, "stage": "本体", "event": "end", "note": "kb_ep41_hold.mp4（公開不可）384b2af6… QC問題0", "at_jst": "2026-12-30T15:48:04+09:00"}
+{"episode": 39, "stage": "final_instagram", "event": "start", "note": "なし", "at_jst": "2026-12-30T15:57:02+09:00"}
+{"episode": 39, "stage": "final_instagram", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T15:57:33+09:00"}
+{"episode": 39, "stage": "final_youtube", "event": "start", "note": "なし", "at_jst": "2026-12-30T15:57:33+09:00"}
+{"episode": 39, "stage": "final_youtube", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T15:57:36+09:00"}
+{"episode": 39, "stage": "final_tiktok", "event": "start", "note": "なし", "at_jst": "2026-12-30T15:57:36+09:00"}
+{"episode": 39, "stage": "final_tiktok", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T15:57:38+09:00"}
+{"episode": 39, "stage": "確定版", "event": "end", "note": "3媒体 同一 75e0bbcc… 中立・正解者なし・QC0", "at_jst": "2026-12-30T15:57:49+09:00"}

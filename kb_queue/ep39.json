@@ -23,7 +23,7 @@
  "post_text": "前の客：第38話（ガイコツ）\n\n「…目薬、ください」\n「…2つ目、半額です」\n「…目、ひとつなので」\n\n前回の「次の客は、だれ？」の答え：一つ目小僧。\n当てた人：（確定版で、ドミールの確認した名前を入れる。未確認のあいだは書かない）\n\n小僧のまばたき、何回？　数字でどうぞ。\n\n次の夜――店の入口を、ふさぐ客（ヒント：自動ドアが、開かない）\n当てた人は、次の話で紹介します。\n\nインストール不要のゲーム『深夜2時の夜勤』。ショップから、作者を応援することもできます。\n▶ https://henna-sekai.github.io/2am-konbini/\n\n#深夜2時のコンビニ #異形接客マニュアル #ホラーコメディ #アニメ #一つ目小僧 #目薬 #2つ目半額 #コンビニバイト\n音声：AivisSpeech（まお / M1 / コハク）",
  "pinned_comment": "まばたきの答え：3回（ぱちっ／「…よく、見える」のあと／シンの台詞のあと）。\n次の客（ヒント：自動ドアが、開かない）も、当ててみてください。",
  "audio": "声：AivisSpeech（まお / M1 / ほか captions.md の記載どおり）。効果音・BGM はスクリプトで合成（第三者の楽曲なし）",
- "status": "hold",
+ "status": "ready_to_publish",
  "created_at": "2026-12-30T02:13:30+00:00",
  "publish_slot_jst": "2026-12-30 16:00（目標）",
  "publish_files": {
@@ -40,5 +40,22 @@
   "sha256": "01888213d8b179355ff6a170ae5c0b48fda023fb52d50d568864e6ed83df885d",
   "frames": "frames_KB39_post（確定版で使う。消さない）",
   "note": "確定データ待ち。再生成しない。確定版は kb_finalize.py 39 --platform … で別名に出す"
+ },
+ "final": {
+  "made_at": "2026-12-30T15:57+09:00",
+  "input": "kb_queue/ep39_input.json（16:00 JST ドミール実確認：全3媒体 正解者なし・BOOTH 0）",
+  "files": {
+   "instagram": "kb_ep39_final_instagram.mp4",
+   "youtube": "kb_ep39_final_youtube.mp4",
+   "tiktok": "kb_ep39_final_tiktok.mp4"
+  },
+  "sha256": "75e0bbcce47be02aed4ef1c2ab4d534203bd7cb295355fca7f5805471850a971",
+  "same_file_all_platforms": true,
+  "display": "中立：前回の『次の客は、だれ？』の答え／一つ目小僧（「当てた人：なし」は出さない・架空の名前なし）",
+  "watermark": false,
+  "duration_sec": 25.3,
+  "lufs": -14.3,
+  "qc_problems": 0,
+  "hold_kept": "kb_ep39_hold.mp4（01888213…・変更なし）"
  }
 }
