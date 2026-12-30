@@ -155,12 +155,12 @@ for k in range(24):
 # ---- 次の客の予告（§19 F1）：ドアの外を、ふさぐ大きな壁の影（ぬりかべ）。小さな目がふたつ。小物に文字は入れない
 SILM = ST.cmat("silm", (0.05, 0.05, 0.06), shade=(0.02, 0.02, 0.03))
 bpy.ops.object.empty_add(location=(0, 0, 0)); SKEL = bpy.context.object; SKEL.name = "sk_root"
-o = ST.bx("sk_wall", (0, 0, 1.35), (2.3, 0.5, 2.7), SILM, 0.06); o.parent = SKEL
+o = ST.bx("sk_wall", (0, 0, 1.0), (1.15, 0.45, 2.0), SILM, 0.05); o.parent = SKEL
 for sx in (-1, 1):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=6, radius=0.06, location=(0.35 * sx, 0.26, 2.05)); o = bpy.context.object; o.name = "sk_eye%d" % sx
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=6, radius=0.06, location=(0.2 * sx, 0.24, 1.55)); o = bpy.context.object; o.name = "sk_eye%d" % sx
     o.data.materials.append(emit_mat("sk_eye%d" % sx, (1.0, 0.85, 0.3), 10.0)); o.scale = (1, 0.4, 0.7); o.parent = SKEL
-bpy.ops.mesh.primitive_plane_add(size=1, location=(1.45, -8.5, 1.4), rotation=(math.radians(90), 0, 0)); o = bpy.context.object   # 影のうしろの、街灯のあかり
-o.name = "frglow"; o.scale = (3.0, 2.6, 1); o.data.materials.append(emit_mat("frglow", (0.95, 0.85, 0.65), 2.2)); FGLOW = o
+bpy.ops.mesh.primitive_plane_add(size=1, location=(1.45, -6.4, 1.4), rotation=(math.radians(90), 0, 0)); o = bpy.context.object   # 影のうしろの、街灯のあかり
+o.name = "frglow"; o.scale = (3.0, 2.6, 1); o.data.materials.append(emit_mat("frglow", (0.95, 0.85, 0.65), 6.0)); FGLOW = o
 PROPS = [o for o in bpy.data.objects if o.name.startswith(("prop_", "sk_"))]
 for o in PROPS:
     if o.type == "MESH": o.visible_shadow = False

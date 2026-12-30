@@ -8,3 +8,13 @@
 {"episode": 38, "stage": "final_instagram", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T10:04:42+09:00"}
 {"episode": 38, "stage": "final_youtube", "event": "start", "note": "なし", "at_jst": "2026-12-30T10:04:42+09:00"}
 {"episode": 38, "stage": "final_youtube", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T10:04:46+09:00"}
+{"episode": 39, "stage": "本描画", "event": "end", "note": "607コマ", "at_jst": "2026-12-30T10:54:09+09:00"}
+{"episode": 39, "stage": "仕上げ", "event": "start", "note": "post_kb6", "at_jst": "2026-12-30T10:54:13+09:00"}
+{"episode": 39, "stage": "仕上げ", "event": "end", "note": "", "at_jst": "2026-12-30T11:01:36+09:00"}
+{"episode": 39, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T11:01:36+09:00"}
+{"episode": 39, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T11:02:07+09:00"}
+{"episode": 39, "stage": "予告の描き直し", "event": "start", "note": "555-607（ぬりかべの影が見えない→光の位置を直す）", "at_jst": "2026-12-30T11:06:20+09:00"}
+{"episode": 39, "stage": "予告の描き直し", "event": "end", "note": "", "at_jst": "2026-12-30T11:12:30+09:00"}
+{"episode": 39, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T11:12:30+09:00"}
+{"episode": 39, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T11:13:02+09:00"}
+{"episode": 39, "stage": "本体", "event": "end", "note": "kb_ep39_hold.mp4（公開不可）QC問題0", "at_jst": "2026-12-30T11:13:38+09:00"}
