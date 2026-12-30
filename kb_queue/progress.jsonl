@@ -86,3 +86,4 @@
 {"episode": 46, "stage": "QC", "event": "end", "note": "hold完了 sha 6d47f7a0", "at_jst": "2026-12-31T01:38:30+09:00"}
 {"episode": 40, "stage": "final_instagram", "event": "start", "note": "なし", "at_jst": "2026-12-31T06:05:18+09:00"}
 {"episode": 40, "stage": "final_instagram", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-31T06:05:53+09:00"}
+{"episode": 44, "stage": "v3描画", "event": "start", "note": "642コマ（舌スキャン別案）", "at_jst": "2026-12-31T06:49:05+09:00"}

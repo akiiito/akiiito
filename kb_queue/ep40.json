@@ -23,7 +23,7 @@
  "post_text": "前の客：第39話（一つ目小僧）／塗り壁は第29話以来の再来店\n\n深夜2時まで、あと20秒。\n「…ぬり」\n「…引換券、2時までです」\n「…横向きで、どうぞ」\n\n前回の「次の客は、だれ？」の答え：塗り壁。\n当てた人：（確定版で、ドミールの確認した名前を入れる。未確認のあいだは書かない）\n\n※当店のきまり：自動ドアを、手で開けないでください。\n\n次の夜――ざるを持った、小さな客（ヒント：しょきしょき、と音がする）\n当てた人は、次の話で紹介します。\n\nインストール不要のゲーム『深夜2時の夜勤』。ショップから、作者を応援することもできます。\n▶ https://henna-sekai.github.io/2am-konbini/\n\n#深夜2時のコンビニ #異形接客マニュアル #ホラーコメディ #アニメ #塗り壁 #妖怪 #引換券 #コンビニバイト\n音声：AivisSpeech（まお / M1 / 阿井田 茂）",
  "pinned_comment": "次の客、だれだと思う？（ヒント：しょきしょき、と音がする）\n塗り壁は、第29話にも来ています。",
  "audio": "声：AivisSpeech（まお / M1 / ほか captions.md の記載どおり）。効果音・BGM はスクリプトで合成（第三者の楽曲なし）",
- "status": "hold",
+ "status": "published",
  "created_at": "2026-12-30T04:25:37+00:00",
  "publish_files": {
   "instagram": null,
@@ -33,5 +33,26 @@
  "hold_files": [
   "kb_ep40_hold.mp4"
  ],
- "depends_on": "第39話の公開（第39話は第38話の正解者確認まで公開不可）"
+ "depends_on": "第39話の公開（第39話は第38話の正解者確認まで公開不可）",
+ "published": {
+  "instagram": {
+   "status": "published",
+   "url": "https://www.instagram.com/reel/DhlldFICLuS/",
+   "at": "2026-12-31T06:10〜06:12+09:00",
+   "story": "IG ストーリーも公開"
+  },
+  "youtube": {
+   "status": "published",
+   "url": "https://youtube.com/shorts/72UD_yOObHk",
+   "at": "2026-12-31T06:10〜06:12+09:00"
+  },
+  "tiktok": {
+   "status": "published",
+   "url": "https://www.tiktok.com/@henna.sekai/video/7725207402622012678",
+   "at": "2026-12-31T06:10〜06:12+09:00"
+  },
+  "file": "kb_ep40_final.mp4（sha256 573a8b280ee5c432cc285b1718ab04616af624cdc8c6daf45af76f7f11b358db・正解：塗り壁・正解者なし・お礼の表示）",
+  "source": "ドミール連絡（2026-12-31）",
+  "note": "3媒体＋IG ストーリーで公開確定。再投稿しない"
+ }
 }
