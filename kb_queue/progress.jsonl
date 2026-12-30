@@ -29,3 +29,9 @@
 {"episode": 38, "stage": "final_tiktok", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T12:03:12+09:00"}
 {"episode": 40, "stage": "本体", "event": "start", "note": "塗り壁の再来店（横向き）", "at_jst": "2026-12-30T12:05:10+09:00"}
 {"episode": 40, "stage": "本描画", "event": "start", "note": "607コマ・約65分", "at_jst": "2026-12-30T12:19:13+09:00"}
+{"episode": 40, "stage": "本描画", "event": "end", "note": "607コマ", "at_jst": "2026-12-30T13:17:07+09:00"}
+{"episode": 40, "stage": "仕上げ", "event": "start", "note": "post_kb6", "at_jst": "2026-12-30T13:17:07+09:00"}
+{"episode": 40, "stage": "仕上げ", "event": "end", "note": "", "at_jst": "2026-12-30T13:24:44+09:00"}
+{"episode": 40, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T13:24:44+09:00"}
+{"episode": 40, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T13:25:15+09:00"}
+{"episode": 40, "stage": "本体", "event": "end", "note": "kb_ep40_hold.mp4（公開不可）QC問題0", "at_jst": "2026-12-30T13:25:37+09:00"}
