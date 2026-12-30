@@ -4,3 +4,7 @@
 {"episode": 38, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-30T09:51:05+09:00"}
 {"episode": 38, "stage": "hold", "event": "end", "note": "publishable=False problems=0", "at_jst": "2026-12-30T09:52:31+09:00"}
 {"episode": 38, "stage": "finalize準備", "event": "end", "note": "kb_ep38_hold.mp4 作成・確定版の流れをテスト（IG 約4分・YT 写し数秒・TikTok 未確認で停止）", "at_jst": "2026-12-30T10:02:41+09:00"}
+{"episode": 38, "stage": "final_instagram", "event": "start", "note": "なし", "at_jst": "2026-12-30T10:03:45+09:00"}
+{"episode": 38, "stage": "final_instagram", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T10:04:42+09:00"}
+{"episode": 38, "stage": "final_youtube", "event": "start", "note": "なし", "at_jst": "2026-12-30T10:04:42+09:00"}
+{"episode": 38, "stage": "final_youtube", "event": "end", "note": "publishable=True problems=0", "at_jst": "2026-12-30T10:04:46+09:00"}

@@ -48,6 +48,8 @@ def qc(n, mp4, ass, expect_names, hold_sec, pending):
             res["problems"].append("字幕に名前「%s」がない" % nm)
     if not pending and ("確認中" in a or "仮版" in a): res["problems"].append("確定版に「確認中／仮版」が残っている")
     if pending and "仮版・公開不可" not in a: res["problems"].append("仮版の透かしがない")
+    if not pending and ("当てた人（" in a or "当てた人：なし" in a) and os.environ.get("KB_SCOPE_PARTIAL") == "1":
+        res["problems"].append("未確認の媒体があるのに「当てた人…なし」が出ている")
     if "当てた人は、次の話で紹介します" not in a: res["problems"].append("予告の最後の行がない")
     r = subprocess.run(["python3", "kb_check.py", str(n)], cwd=HERE, capture_output=True, text=True)
     warn = [l.strip() for l in r.stdout.splitlines() if l.strip().startswith("- ")]
@@ -89,6 +91,7 @@ def main():
         unconf = [x for x in KN.PLATFORMS if x not in ok]
         scope = "・".join(KN.PLATFORM_NAME[x] for x in src) if (unconf or src != list(KN.PLATFORMS)) else ""
         out = ("test_" if os.environ.get("KB_QUEUE") else "") + "final_" + plat; voice = bool(names)   # テスト（KB_QUEUE）は test_ をつけて、本物と混ぜない
+        os.environ["KB_SCOPE_PARTIAL"] = "1" if scope else "0"
         env = {K + "_WINNERS": "／".join(names) if names else "なし", K + "_SUPPORT": "／".join(sup), K + "_WIN_SCOPE": scope, K + "_OUT": out}
     print("第%d話 %s：当てた人=%s／応援=%s／出どころ=%s" % (n, out, env[K + "_WINNERS"], env[K + "_SUPPORT"] or "（なし）", scope or "全媒体"))
     if "--dry-run" in sys.argv: return
