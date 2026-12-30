@@ -202,7 +202,7 @@ def build_ui(path):
     T(585, 125, 22, "&HFFFFFF&", "200年待った客", HUD0, HUD_END, 13, "", 2)
     bar(210, 560, 150, 172, hp_rei, HUD0, HUD_END, "&HF0C040&")
     T(112, 161, 24, "&HFFFFFF&", "レイ", HUD0, HUD_END, 13, "", 3)
-    T(360, 760, 64, "&HFFFFFF&", "ROUND 1", FIGHT - 0.6, FIGHT, 17, pop + r"\i1", 6)
+    T(360, 760, 64, "&HFFFFFF&", "ROUND 1", FIGHT - 0.35, FIGHT, 17, pop + r"\i1", 6)
     T(360, 770, 150, "&H30C0FF&", "FIGHT!", FIGHT, FIGHT + 0.6, 17, r"\i1\frz6\fscx220\fscy220\t(0,90,\fscx100\fscy100)\t(450,600,\alpha&HFF&)", 9, "&H000060&")
     emove(KAIRIKI + 0.1, SHIN2 - 0.1, "豆腐小僧の技", "ぷるぷる")
     flash(D1, "&HE0E0E0&"); dmg(470, 200, "-30", D1)
@@ -261,7 +261,9 @@ def build_ui(path):
     for st_, en, text, _, _, who in R.LINES:
         nxt = min([s2 for s2 in starts if s2 > st_] + [END])
         y_ = 1130 if st_ >= TAG - 0.01 else 1060   # 決め台詞：C4 の文字（その上）と重ねない
-        if st_ >= TAG - 0.01: en = min(en, NEXT - 0.05)   # 予告カードの下に透けて残らないよう、予告の前に消す
+        if st_ >= TAG - 0.01: en = min(en, NEXT - 0.05)
+        for b0 in (FIGHT - 0.35, KAIRIKI + 0.1, HODEN + 0.1):   # §21④：技・ROUND の帯が出る前に、会話の字幕を消す（同時に重ねない）
+            if st_ < b0 - 0.01 < en: en = b0 - 0.05   # 予告カードの下に透けて残らないよう、予告の前に消す
         if HIT1 - 0.4 <= st_ < KO + 0.3: y_ = 760                        # お取り替えのカード（下）と重ねない
         if GAME and G0 - 0.01 <= st_ < G1: y_, en = 1150, min(en, G1 - 0.05)   # ゲーム紹介：スマホと下の文字の下
         if LED - 0.01 <= st_ < LED + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。カードが出る前に消す
