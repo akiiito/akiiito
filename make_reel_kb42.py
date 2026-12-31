@@ -26,6 +26,7 @@ TAIL = 0.0
 WINNERS = os.environ.get("KB42_WINNERS")
 NONE_WIN = WINNERS in ("なし", "")
 PENDING = WINNERS == "未確認"                   # 当てた人が未確認の仮版（公開不可）：「当てた人：確認中」＋透かし
+SUB_DLY = 0.35   # 正式版：COUNTER のあとに「…おふたり、ですね」の字幕（声はそのまま）
 SCOPE = os.environ.get("KB42_WIN_SCOPE", "")      # 確認できた媒体（全部確認ずみなら空）
 NEUTRAL = os.environ.get("KB42_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB42_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
@@ -181,13 +182,13 @@ def build_ui(path):
     S(CD0, CD1, rect(0, 0, 720, 1280), "&H000000&", "&H50&", 24, r"\fad(120,0)")
     S(CD0, CD1, rect(40, 330, 680, 860), "&H000000&", "&H18&", 25, pop)
     T(360, 390, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", CD0, CD1, 26, pop, 3)
-    T(360, 480, 88, "&HC8B4F0&", "二口女", CD0 + 0.1, CD1, 26, pop, 7, "&H402850&")
+    T(360, 480, 88 if PENDING else 76, "&HC8B4F0&", "二口女" if PENDING else "正解：二口女", CD0 + 0.1, CD1, 26, pop, 7, "&H402850&")   # 正式版（2026-12-31 16時 ドミール指示）：「正解：二口女」
     T(360, 560, 28, "&HFFFFFF&", "（うしろ頭にも口がある女の妖怪）", CD0 + 0.2, CD1, 26, r"\fad(120,0)", 2)
     if PENDING:   # 未確認：なしと書かない（仮版・公開不可）
         T(360, 660, 40, "&HFFFFFF&", "当てた人：確認中", CD0 + 0.3, CD1, 26, pop, 4)
         T(360, 720, 24, "&HC0C0C0&", "（仮版・公開不可：確認後に差し替え）", CD0 + 0.4, CD1, 26, r"\fad(150,0)", 2)
-    elif NONE_WIN and (SCOPE or NEUTRAL):   # 中立の表示（2026-12-30 ドミール指示）：答えだけ
-        pass
+    elif NONE_WIN and (SCOPE or NEUTRAL):   # 中立の表示（2026-12-30／12-31 16時 ドミール指示）：答え＋中立のお礼（0件・正解者なしとは断言しない）
+        T(360, 660, 34, "&HFFFFFF&", "予想してくれた皆さん、ありがとう！", CD0 + 0.3, CD1, 26, pop, 4)
     elif NONE_WIN:   # 全媒体を確認して当てた人がいない
         T(360, 660, 40, "&HFFFFFF&", "当てた人：なし", CD0 + 0.3, CD1, 26, pop, 4)
     else:
@@ -223,9 +224,13 @@ def build_ui(path):
     T(360, 695, 46, "&HFFFFFF&", "B　うしろの口に、からあげ", CH0 + 0.25, CH1, 22, pop, 4)
     T(360, 830, 30, "&HC0C0C0&", "コメントで、A か B", CH0 + 0.4, CH1, 22, r"\fad(150,0)", 2)
     # ---- 反撃：おふたり、ですね（接客技㉗）。中身は画面のカード（小物には書かない）
-    T(360, 700, 96, "&H30E0FF&", "COUNTER", LED + 0.1, LED + 0.9, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 8, "&H003060&")
-    move(LED + 0.1, KO - 0.05, "接客技㉗", "おふたり、ですね", "&HFFC060&")
     C0, C1 = HIT1 - 0.35, KO + 0.3
+    if PENDING:   # hold（確認中）は作った時のまま
+        T(360, 700, 96, "&H30E0FF&", "COUNTER", LED + 0.1, LED + 0.9, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(600,800,\alpha&HFF&)", 8, "&H003060&")
+        move(LED + 0.1, KO - 0.05, "接客技㉗", "おふたり、ですね", "&HFFC060&")
+    else:   # §21「1カット1メッセージ」（第46・47話と同じ合意ずみの直し・2026-12-31 16時 正式版）：COUNTER → 台詞の字幕 → 技の帯（順番に、重ねない）
+        T(360, 700, 96, "&H30E0FF&", "COUNTER", LED - 0.1, LED + SUB_DLY, 18, r"\i1\frz-6\fscx200\fscy200\t(0,90,\fscx100\fscy100)\t(350,450,\alpha&HFF&)", 8, "&H003060&")
+        move(C0, KO - 0.05, "接客技㉗", "おふたり、ですね", "&HFFC060&")
     S(C0, C1, rect(110, 900, 610, 1190), "&HF4F6F6&", "&H00&", 14, pop)
     S(C0, C1, rect(110, 900, 610, 960), "&H405060&", "&H00&", 15, pop)
     T(360, 930, 32, "&HFFFFFF&", "答え：両方（おふたり 対応）", C0, C1, 16, pop, 0)
@@ -281,6 +286,7 @@ def build_ui(path):
         if HIT1 - 0.4 <= st_ < KO + 0.3: y_ = 760                        # おふたり対応のカード（下）と重ねない
         if GAME and G0 - 0.01 <= st_ < G1: y_, en = 1150, min(en, G1 - 0.05)   # ゲーム紹介：スマホと下の文字の下
         if LED - 0.01 <= st_ < LED + 0.7: y_, en = 1185, min(en, C0)   # 上の COUNTER と重ねない。カードが出る前に消す
+        if not PENDING and LED - 0.01 <= st_ < LED + 0.7: st_, en = st_ + SUB_DLY, min(en, C0 - 0.05)   # 正式版：COUNTER のあと・技の帯の前（声はそのまま）
         if CD0 - 0.01 <= st_ < CD1: y_, en = 980, min(en, CD1 - 0.03)   # 前回の答えのカード（まん中）の下
         E(st_, min(en, nxt), who, r"{\an5\pos(360,%d)\fad(40,100)}%s" % (y_, text), 27 if CD0 - 0.01 <= st_ < CD1 else (23 if (GAME and G0 - 0.01 <= st_ < G1) else 9))
     T(360, 1250, 24, "&HC0C0C0&", "深夜2時のコンビニ ―異形接客マニュアル―", TAG + 0.6, NEXT, 16, r"\fad(200,0)", 2)
