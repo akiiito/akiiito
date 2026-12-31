@@ -1,0 +1,38 @@
+{
+ "episode": 43,
+ "about": "第42話の予告の答え＝豆腐小僧を当てた人の確認。第43話の確定版の入力",
+ "checked_by": "ドミール",
+ "checked_at": "2027-01-01T06:00+09:00",
+ "platforms": {
+  "instagram": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "1/1 06:00 JST：第42話 Instagram 実コメント0"
+  },
+  "tiktok": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "1/1 06:00 JST：第42話 TikTok 公式個別ページ 0コメント"
+  },
+  "youtube": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "1/1 06:00 JST：第42話 YouTube Studio 1031視聴・0コメント・4高評価（平均視聴78.0%）"
+  }
+ },
+ "winners_display": "all_confirmed",
+ "none_display": "neutral",
+ "supporters": [],
+ "supporters_confirmed": true,
+ "supporters_evidence": "1/1 06:00 の指示に応援者名の掲載依頼なし（名前は載せない。BOOTH の件数は今回の連絡に記載なし＝未確認）",
+ "display_policy": "正解者名なし。「正解：豆腐小僧」＋「予想してくれた皆さん、ありがとう！」の中立表示。透かし・確認中なしの正式版。次の提灯お化けのヒントは維持。字幕などほかの変更なし",
+ "requests": [],
+ "trends": [],
+ "notes": "投稿はドミール。出力は kb_ep43_final.mp4（3媒体で同じ中身）",
+ "history": [
+  {
+   "at": "2027-01-01T06:00+09:00",
+   "change": "初回：IG 0・YouTube 0（1031視聴）・TikTok 0。全3媒体実確認済"
+  }
+ ]
+}

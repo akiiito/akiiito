@@ -117,3 +117,5 @@
 {"episode": 49, "stage": "hold", "event": "end", "note": "publishable=False problems=2", "at_jst": "2026-12-31T20:04:50+09:00"}
 {"episode": 49, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-31T20:05:16+09:00"}
 {"episode": 49, "stage": "hold", "event": "end", "note": "publishable=False problems=2", "at_jst": "2026-12-31T20:05:47+09:00"}
+{"episode": 43, "stage": "final_instagram", "event": "start", "note": "なし", "at_jst": "2027-01-01T06:04:51+09:00"}
+{"episode": 43, "stage": "final_instagram", "event": "end", "note": "publishable=True problems=0", "at_jst": "2027-01-01T06:06:26+09:00"}
