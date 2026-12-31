@@ -91,3 +91,8 @@
 {"episode": 44, "stage": "v3", "event": "end", "note": "hold_v3 sha 896b8817", "at_jst": "2026-12-31T07:59:08+09:00"}
 {"episode": 47, "stage": "企画", "event": "end", "note": "枕返し：型F・L1・次=子泣き爺", "at_jst": "2026-12-31T08:25:42+09:00"}
 {"episode": 47, "stage": "描画", "event": "start", "note": "650コマ", "at_jst": "2026-12-31T08:30:34+09:00"}
+{"episode": 47, "stage": "描画", "event": "end", "note": "650f", "at_jst": "2026-12-31T09:34:46+09:00"}
+{"episode": 47, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-31T09:42:59+09:00"}
+{"episode": 47, "stage": "hold", "event": "end", "note": "publishable=False problems=7", "at_jst": "2026-12-31T09:43:34+09:00"}
+{"episode": 47, "stage": "hold", "event": "start", "note": "未確認", "at_jst": "2026-12-31T09:44:12+09:00"}
+{"episode": 47, "stage": "hold", "event": "end", "note": "publishable=False problems=2", "at_jst": "2026-12-31T09:44:46+09:00"}
