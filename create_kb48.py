@@ -272,7 +272,7 @@ cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 36; cam.data.clip_sta
 CAMO = [float(x) for x in arg("--cam", "").split(",") if x]
 OPEN_CAM = (V((2.42, 0.62, 1.15)), V((2.32, 2.1, 0.72)), 22)                       # 客側の正面：だっこしたシンの全身と、足もとのひび
 HALF_CAM = (V((2.62, 0.45, 1.25)), V((2.55, 2.0, 0.95)), 22)                        # レイも入る（シンの横）
-LIFT_CAM = (V((2.55, 0.2, 1.45)), V((2.5, 2.05, 1.32)), 20)                        # ケースを頭の上に
+LIFT_CAM = (V((2.6, -1.5, 2.5)), V((2.6, 2.0, 2.5)), 24)                         # ケースを頭の上に＋レイ（全身を画面の下半分に：上のレシートにかけない）
 NEXT_CAM = (V((1.6, 3.1, 1.22)), V((1.5, -4.5, 1.0)), 30)                          # レジのうしろから：ドアの外の影
 def kcu(t, d=0.72, lens=32):
     h = kona_head(t); return h + V((0.06, -d, 0.02)), h + V((0, 0, -0.06)), lens
@@ -292,8 +292,7 @@ def CK(t):
     if t < RECEIPT - 0.1: return kcu(t, 0.75) + ("kona2",)
     if t < CHIKARA - 0.1: return HALF_CAM + ("receipt",)
     if t < OCHI - 0.05: return LIFT_CAM + ("lift",)
-    if t < TAG - 0.1:
-        h = rei_head(t); return h + V((0.12, -0.9, -0.02)), h + V((0, 0, -0.1)), 26, "ochi"
+    if t < TAG - 0.1: return LIFT_CAM + ("ochi",)                                       # オチ：ケース3つのシン＋レイ（レシートの下）
     if t < NEXT - 0.05:
         u = ramp(t, TAG, NEXT - TAG); h = rei_head(t)
         return h + V((0.3, -1.2, -0.12)) * lerp(1.0, 0.92, u), h + V((0.2, 0.6, -0.08)), 26, "tagline"

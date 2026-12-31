@@ -217,7 +217,7 @@ def build_ui(path):
         T(360, 770, 30 if not SCOPE else 24, "&HC0C0C0&", cong, CD0 + 0.5, CD1, 26, r"\fad(150,0)", 2)
     # ---- レシート（絶対事項）
     R0, R1 = RECEIPT, REC_END
-    S(R0, R1, rect(150, 70, 570, 640), "&HF8FAFA&", "&H00&", 13, r"\move(0,-560,0,0,0,400)\fad(0,200)")
+    S(R0, R1, rect(150, 70, 570, 550), "&HF8FAFA&", "&H00&", 13, r"\move(0,-560,0,0,0,400)\fad(0,200)")
     y = 120
     for k, (txt, fs, col) in enumerate(RECEIPT_ROWS):
         t0 = R0 + 0.35 + 0.12 * k
