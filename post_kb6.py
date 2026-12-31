@@ -70,7 +70,10 @@ def process(name):
         yy, xx = np.mgrid[0:H, 0:W]; d2 = ((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.75)) ** 2
         VIG = (1 - 0.18 * np.clip(d2, 0, 1))[..., None].astype(np.float32)
     a = a * VIG
-    Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(DST, name))
+    # 2026-12-31：同じ中身のコマはハードリンクでまとめてある → その場で上書きせず、新しい一時ファイルに書いて原子的に置き換える（他のコマを変えない）
+    out = os.path.join(DST, name); tmp = out + ".post_tmp.png"
+    Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(tmp)
+    os.replace(tmp, out)
 
 if __name__ == "__main__":
     names = sorted(f for f in os.listdir(SRC) if f.endswith(".png") and "_tmp" not in f)
