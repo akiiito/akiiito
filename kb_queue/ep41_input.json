@@ -1,0 +1,38 @@
+{
+ "episode": 41,
+ "about": "第40話の予告の答え＝小豆洗い（あずきあらい）を当てた人の確認。第41話の確定版の入力",
+ "checked_by": "ドミール",
+ "checked_at": "2026-12-31T12:04+09:00",
+ "platforms": {
+  "instagram": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "12:04 JST 実確認：第40話の公開コメント0件（Instagram 0）"
+  },
+  "youtube": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "12:04 JST 実確認：第40話の公開コメント0件（YouTube Studio 0・集計遅れあり）"
+  },
+  "tiktok": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "12:04 JST 実確認：第40話の公開コメント0件（TikTok 0）"
+  }
+ },
+ "winners_display": "all_confirmed",
+ "none_display": "neutral",
+ "supporters": [],
+ "supporters_confirmed": true,
+ "supporters_evidence": "12:04 JST：BOOTH 支払確定同期0",
+ "display_policy": "全3媒体で正解者なし（正解は小豆洗い）。架空の正解者は載せない。中立表示＋「見てくれたみなさん、ありがとう」。透かし・確認中なしの正式版。ゲーム告知はドミール側で実ゲームv2を合成（本体のみ）",
+ "requests": [],
+ "trends": [],
+ "notes": "投稿はドミール。出力は kb_ep41_final.mp4（3媒体で同じ中身）",
+ "history": [
+  {
+   "at": "2026-12-31T12:04+09:00",
+   "change": "初回：全3媒体 確認ずみ（正解者なし）・BOOTH 0"
+  }
+ ]
+}
