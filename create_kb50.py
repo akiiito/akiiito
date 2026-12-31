@@ -260,7 +260,7 @@ def shin_state(t):
     elif t >= SIGN + 0.3: p = SHIN_D; look = flat(SHIN_D, V((1.5, -8, 0)))
     if SHIN2 - 0.1 <= t < SHIN2 + 1.0: pn = "flail"
     if t >= RECEIPT: look = flat(SHIN_D, REI_D)
-    if TANJOU <= t < TAG - 0.1:                               # つるっ：うしろへ、しりもち
+    if TANJOU <= t < NEXT - 0.05:                             # つるっ：うしろへ、しりもち（決め台詞のあいだも、すわったまま）
         pn = "flail"; u = ramp(t, TANJOU, 0.3); p = SHIN_D + V((0.25 * u, 0.2 * u, 0)); look = flat(SHIN_D, REI_D)
         m_extra = Matrix.Translation(V((0, 0, -0.55 * u))) @ Matrix.Rotation(math.radians(-18) * u, 4, "X")
     if pn == "flail": hop = 0.04 * abs(math.sin(10 * t))
@@ -408,11 +408,12 @@ def meta(t, shot):
     return {"t": t, "shot": shot, "imp": max([spike(t, a, g, 0.3) for a, g in IMPS] + [0.0]),
             "focus": any(a <= t < b for a, b in FOCUS), "speed": any(a <= t < b for a, b in SPEED)}
 
+REDO = [int(x) for x in arg("--redo", "").split("-") if x]   # 描きなおすコマの範囲（このフォルダの自分のコマだけ。一時ファイル → os.replace）
 frames = TEST if TEST else list(range(1, N + 1, 2))
 for f in frames:
     t = (f - 1) / FPS
     path = os.path.join(OUT, "%04d.png" % f)
-    if not TEST and os.path.exists(path):
+    if not TEST and os.path.exists(path) and not (REDO and REDO[0] <= f <= REDO[1]):
         nx = os.path.join(OUT, "%04d.png" % (f + 1))
         if f + 1 <= N and not os.path.exists(nx):
             shutil.copy(path, nx + ".cp"); os.replace(nx + ".cp", nx)
