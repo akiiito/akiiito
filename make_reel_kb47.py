@@ -32,6 +32,8 @@ SCOPE = os.environ.get("KB47_WIN_SCOPE", "")      # 確認できた媒体（全�
 NEUTRAL = os.environ.get("KB47_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB47_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
 SUF = ("_" + OUT) if OUT else ""
+V3 = "v3" in OUT   # v3（2027-01-02 本人の修正指示）：描きなおした絵（frames_KB47v3）＋冒頭の逆さまを早く（0.15秒）＋数字は動いた瞬間に切りかえ（光・音）
+if V3: FLIP1 = 0.15
 V2 = "v2" in OUT   # rules §22 の改修版（2027-01-01 23時 本人指示「明日の朝のやつから」）：絵はそのまま、目標・ルール・数字・色の調整を足す。原版（hold）は変えない
 if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep47.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("kb_ep47.mp4（保管版）がすでにある：上書きしない。KB47_OUT=hold か final_<媒体> をつける")
@@ -133,6 +135,32 @@ def name_png(text, fs):
         x += w
     path = os.path.join(HERE, "kb47_name%s.png" % SUF); out.save(path); return path
 
+def build_v3_open(S, T, rect, pop):
+    """v3 の冒頭〜中盤の文字：黒帯で最初から画面をおおわない。0.35秒（逆さまの顔が出てから）短い目標 → 1.6秒ルール → 6.15秒 新しい制約。
+    逆さまの回数は、体がまわりきった瞬間（シン 0.35・6.15秒／レイ 11.2秒）に切りかえ、白く光らせて「+1」と音"""
+    A0, A1 = 1.6, NANBON + 1.5
+    g0 = FLIP1 + 0.25
+    S(g0, A0, rect(0, 70, 720, 190), "&H000000&", "&H40&", 10, r"\fad(80,0)")
+    T(360, 100, 28, "&HFFFFFF&", "深夜2時・夜勤9時間目", g0, A0, 11, "", 3)
+    T(360, 152, 54, "&H30E0FF&", "目標：朝まで、起きていろ", g0, A0, 11, pop, 6, "&H003060&")
+    S(A0, A1, rect(0, 70, 720, 235), "&H000000&", "&H30&", 10, pop)
+    T(360, 118, 50, "&HFFFFFF&", "ルール：勤務中は、ねない", A0, A1, 11, pop, 6)
+    T(360, 192, 60, "&H30E0FF&", "ねたら → 逆さま!?", A0 + 0.15, A1, 11, pop, 7, "&H000060&")
+    c0 = FLIP2 + 0.2
+    S(c0, COLD - 0.05, rect(0, 70, 720, 180), "&H000000&", "&H30&", 10, pop)
+    T(360, 125, 56, "&H30E0FF&", "もどっても、また逆さ!?", c0, COLD - 0.05, 11, pop, 7, "&H000060&")
+    C_0, C_1 = FLIP1 + 0.2, LED - 0.1
+    S(C_0, C_1, rect(470, 330, 700, 470), "&H000000&", "&H30&", 10)
+    T(585, 358, 24, "&HFFFFFF&", "逆さま", C_0, C_1, 11, "", 2)
+    steps = [(C_0, 1), (FLIP2 + 0.2, 2), (D1 + 0.1, 3)]
+    for k, (a_, n) in enumerate(steps):
+        b_ = steps[k + 1][0] if k + 1 < len(steps) else C_1
+        T(585, 425, 64, "&H3030FF&" if n >= 3 else "&H30E0FF&", "%d回" % n, a_, b_, 11, r"\fscx170\fscy170\t(0,180,\fscx100\fscy100)", 5)
+        S(a_, a_ + 0.3, rect(470, 330, 700, 470), "&HFFFFFF&", "&H40&", 12, r"\fad(0,260)")                 # 切りかえの瞬間、白く光る
+        T(640, 320, 40, "&H30FFFF&", "+1", a_, a_ + 0.6, 13, r"\fad(0,200)\move(640,330,640,290)", 4)
+    T(585, 500, 28, "&H3030FF&", "レイも!", D1 + 0.1, SHIN2 + 0.9, 12, pop, 3, "&HFFFFFF&")
+    T(560, 860, 48, "&HFFC060&", "4回目", FLIP3 + 0.2, FLIP3 + 1.3, 12, pop + r"\i1\fad(0,150)", 4, "&H402000&")
+
 def build_ui(path):
     ev = []
     def E(t0, t1, style, text, layer=5):
@@ -168,21 +196,25 @@ def build_ui(path):
             t = u
     # ---- 冒頭（改善方針①）：0〜1.6秒は怪異（うとうとしたシンが、くるっと逆さま）→ 1.6秒から具体的な問題を大きく短く
     A0 = 1.6
-    S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
-    T(360, 118, 52, "&HFFFFFF&", "深夜2時、夜勤9時間目" if V2 else "深夜2時、", 0.0, A0, 11, "", 5)
-    if V2:   # §22-1：0〜1秒に異変＋具体的な目標
+    if V3:
+        build_v3_open(S, T, rect, pop)
+    S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10) if not V3 else None
+    if not V3: T(360, 118, 52, "&HFFFFFF&", "深夜2時、夜勤9時間目" if V2 else "深夜2時、", 0.0, A0, 11, "", 5)
+    if V3: pass
+    elif V2:   # §22-1：0〜1秒に異変＋具体的な目標
         T(360, 200, 50, "&H30E0FF&", "朝まで、レジで起きていろ", 0.0, A0, 11, "", 6, "&H003060&")
     else:
         T(360, 200, 52, "&HFFD8C0&", "夜勤9時間目の新人", 0.0, A0, 11, "", 6, "&H483830&")
     A1 = NANBON + 1.5
-    S(A0, A1, rect(0, 60, 720, 290), "&H000000&", "&H20&", 10, pop)
-    if V2:   # §22-2：3秒までにルール（＋起きている問題）
+    if not V3: S(A0, A1, rect(0, 60, 720, 290), "&H000000&", "&H20&", 10, pop)
+    if V3: pass
+    elif V2:   # §22-2：3秒までにルール（＋起きている問題）
         T(360, 128, 56, "&HFFFFFF&", "ルール：勤務中は、ねない", A0, A1, 11, pop, 7)
         T(360, 225, 62, "&H30E0FF&", "うとうと → 体が、逆さま!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
     else:
         T(360, 128, 62, "&HFFFFFF&", "うとうとしたら", A0, A1, 11, pop, 7)
         T(360, 225, 66, "&H30E0FF&", "体が、逆さま!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
-    if V2:   # §22-3：5〜7秒の新しい制約（もどっても、また）／§22-6：逆さまの回数をリアルタイムで（レシートの「3回」・オチの4回目と同じ数）
+    if V2 and not V3:   # §22-3：5〜7秒の新しい制約（もどっても、また）／§22-6：逆さまの回数をリアルタイムで（レシートの「3回」・オチの4回目と同じ数）
         S(FLIP2, COLD - 0.05, rect(0, 60, 720, 200), "&H000000&", "&H20&", 10, pop)
         T(360, 130, 58, "&H30E0FF&", "もどっても、また逆さ!?", FLIP2, COLD - 0.05, 11, pop, 7, "&H000060&")
         C_0, C_1 = FLIP1 + 0.05, LED - 0.1   # 技の帯（COUNTER 以降）と重ねない
@@ -194,7 +226,7 @@ def build_ui(path):
             T(585, 425, 60, "&H3030FF&" if n >= 3 else "&H30E0FF&", "%d回" % n, a_, b_, 11, pop, 5)
         T(585, 500, 26, "&H3030FF&", "レイも!", KAIRIKI + 0.3, SHIN2 + 0.9, 12, pop, 3, "&HFFFFFF&")   # §22-4：中盤の難化（先輩まで）
         T(560, 860, 44, "&HFFC060&", "4回目", FLIP3 + 0.1, FLIP3 + 1.2, 12, pop + r"\i1\fad(0,150)", 4, "&H402000&")
-    T(560, 520, 60, "&HFFFFFF&", "こっくり", 0.0, FLIP1, 12, r"\i1\frz8\fad(0,100)", 4, "&H604030&")   # 擬音：こっくり → くるっ
+    T(560, 520, 44 if V3 else 60, "&HFFFFFF&", "こっくり", 0.0, FLIP1, 12, r"\i1\frz8\fad(0,100)", 4, "&H604030&")   # 擬音：こっくり → くるっ
     for x, y, t0 in ((540, 760, FLIP1), (540, 760, FLIP2)):
         T(x, y, 72, "&HFFC060&", "くるっ", t0, t0 + 0.6, 12, pop + r"\i1\frz-10\fad(0,150)", 5, "&H402000&")
     # ---- 前回の答え＋当てた人（オチの直後・絵を止めたあいだ）。予告の回収は毎回かならず
@@ -407,6 +439,11 @@ def build_sfx():
     add(printer(0.8), RECEIPT + 0.3, 0.5); add(printer(0.6), RECEIPT + 1.2, 0.4)
     for k in range(2): add(snore(1.1), RECEIPT + 1.4 + 1.2 * k, 0.25)                   # すぅ…（ねている）
     add(flip(), FLIP3, 0.45)                                                             # オチ：ねごとで、くるっ
+    if V3:   # 逆さまの回数が増える瞬間：ピコン（数字の切りかえと同時）・体がまわりきる瞬間のどすっ
+        for a_ in (FLIP1 + 0.2, FLIP2 + 0.2, D1 + 0.1):
+            add(mx(tone(1568, 0.16, 0.05) * 0.5, tone(2093, 0.22, 0.06) * 0.35), a_, 0.35)
+        for a_ in (FLIP1 + 0.2, FLIP2 + 0.2, FLIP3 + 0.2):
+            add(bigthud(), a_, 0.18)
 
 def gap_check(voice, lines):
     """台詞の途中に 0.5秒以上の無音（途切れ。読点の間は0.4秒台まで出るので0.5秒から）があれば、その台詞を返す（第26話の「急いでんだよ」の反省）"""
@@ -449,7 +486,7 @@ def render_mp4():
     ass = os.path.join(HERE, "kb47_ui%s.ass" % SUF); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
     mp4 = os.path.join(HERE, "kb_ep47%s.mp4" % SUF)
-    src = os.path.join(HERE, "frames_KB47_post" if os.path.isdir(os.path.join(HERE, "frames_KB47_post")) else "frames_KB47", "%04d.png")
+    src = os.path.join(HERE, ("frames_KB47v3_post" if V3 else "frames_KB47_post") if os.path.isdir(os.path.join(HERE, "frames_KB47v3_post" if V3 else "frames_KB47_post")) else "frames_KB47", "%04d.png")
     if HOLD:
         cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
         hold = "[0:v]split=%d%s;" % (n, "".join("[h%d]" % i for i in range(n)))
@@ -459,7 +496,7 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if V2 else "")   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ。UI の前）
+    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if (V2 and not V3) else ("vignette=PI/6," if V3 else ""))   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ。UI の前）
     fc = hold + GRADE + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb47_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
     ins = []
     if GAME:   # スマホの画面（ASS の 172..548 x 230..1044 → 1080x1920 で 576x1024 くらい）に、ゲームの録画を重ねる
