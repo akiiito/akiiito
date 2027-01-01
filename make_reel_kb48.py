@@ -375,7 +375,7 @@ def render_mp4():
     ass = os.path.join(HERE, "kb48_ui%s.ass" % SUF); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
     mp4 = os.path.join(HERE, "kb_ep48%s.mp4" % SUF)
-    src = os.path.join(HERE, ("frames_KB48v3_post" if V3 else "frames_KB48_post") if os.path.isdir(os.path.join(HERE, "frames_KB48v3_post" if V3 else "frames_KB48_post")) else "frames_KB48", "%04d.png")
+    src = os.path.join(HERE, ("frames_KB48v3pov_post" if "pov" in OUT else ("frames_KB48v3_post" if V3 else "frames_KB48_post")), "%04d.png")
     if HOLD:
         cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
         hold = "[0:v]split=%d%s;" % (n, "".join("[h%d]" % i for i in range(n)))
