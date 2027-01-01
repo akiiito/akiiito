@@ -30,7 +30,8 @@ SCOPE = os.environ.get("KB49_WIN_SCOPE", "")      # 確認できた媒体（全�
 NEUTRAL = os.environ.get("KB49_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB49_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
 SUF = ("_" + OUT) if OUT else ""
-V2 = "v2" in OUT   # rules §22 の改修版（2027-01-01 本人指示「明日の朝のやつから」）：絵はそのまま、目標・ルール・制約の字幕と色の調整を足す。原版（hold）は変えない
+V3 = "v3" in OUT   # v3（2027-01-02 本人の修正指示）：描きなおした絵（frames_KB49v3）。冒頭は黒帯で最初から画面をおおわない
+V2 = "v2" in OUT or V3   # rules §22 の改修版（2027-01-01 本人指示「明日の朝のやつから」）：絵はそのまま、目標・ルール・制約の字幕と色の調整を足す。原版（hold）は変えない
 if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep49.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("kb_ep49.mp4（保管版）がすでにある：上書きしない。KB49_OUT=hold か final_<媒体> をつける")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
@@ -166,10 +167,11 @@ def build_ui(path):
             t = u
     # ---- 冒頭（改善方針①）：0〜1.6秒は怪異（レジのシンの頭に、天井から砂がぱらぱら）→ 1.6秒から具体的な問題
     A0 = 1.6
-    S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
-    T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
+    G0 = SAND1 + 0.3 if V3 else 0.0
+    S(G0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
+    T(360, 118, 52, "&HFFFFFF&", "深夜2時、", G0, A0, 11, "", 5)
     if V2:   # §22-1：0〜1秒に異変＋具体的な目標
-        T(360, 200, 50, "&H30E0FF&", "目標：レジを、砂から守れ", 0.0, A0, 11, "", 6, "&H003060&")
+        T(360, 200, 50, "&H30E0FF&", "目標：レジを、砂から守れ", G0, A0, 11, "", 6, "&H003060&")
     else:
         T(360, 200, 52, "&HFFD8C0&", "レジの新人の頭に", 0.0, A0, 11, "", 6, "&H483830&")
     A1 = UE + 1.5
@@ -434,7 +436,7 @@ def render_mp4():
     ass = os.path.join(HERE, "kb49_ui%s.ass" % SUF); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
     mp4 = os.path.join(HERE, "kb_ep49%s.mp4" % SUF)
-    src = os.path.join(HERE, "frames_KB49_post" if os.path.isdir(os.path.join(HERE, "frames_KB49_post")) else "frames_KB49", "%04d.png")
+    src = os.path.join(HERE, ("frames_KB49v3_post" if V3 else "frames_KB49_post"), "%04d.png")
     if HOLD:
         cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
         hold = "[0:v]split=%d%s;" % (n, "".join("[h%d]" % i for i in range(n)))
@@ -444,7 +446,7 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if V2 else "")   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ）
+    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if (V2 and not V3) else ("vignette=PI/6," if V3 else ""))   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ）
     fc = hold + GRADE + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb49_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
     ins = []
     if GAME:   # スマホの画面（ASS の 172..548 x 230..1044 → 1080x1920 で 576x1024 くらい）に、ゲームの録画を重ねる
