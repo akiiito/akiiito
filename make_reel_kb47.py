@@ -238,8 +238,8 @@ def build_ui(path):
     if PENDING:   # 未確認：なしと書かない（仮版・公開不可）
         T(360, 660, 40, "&HFFFFFF&", "当てた人：確認中", CD0 + 0.3, CD1, 26, pop, 4)
         T(360, 720, 24, "&HC0C0C0&", "（仮版・公開不可：確認後に差し替え）", CD0 + 0.4, CD1, 26, r"\fad(150,0)", 2)
-    elif NONE_WIN and (SCOPE or NEUTRAL):   # 中立の表示（2026-12-30 ドミール指示）：答えだけ
-        pass
+    elif NONE_WIN and (SCOPE or NEUTRAL):   # 中立の表示（2027-01-02 05時 ドミール指示）：答え＋「予想してくれた皆さんありがとう！」（実名はのせない）
+        T(360, 660, 34, "&HFFFFFF&", "予想してくれた皆さんありがとう！", CD0 + 0.3, CD1, 26, pop, 4)
     elif NONE_WIN:   # 全媒体を確認して当てた人がいない
         T(360, 660, 40, "&HFFFFFF&", "当てた人：なし", CD0 + 0.3, CD1, 26, pop, 4)
     else:
