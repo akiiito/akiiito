@@ -29,6 +29,7 @@ SCOPE = os.environ.get("KB50_WIN_SCOPE", "")      # 確認できた媒体（全�
 NEUTRAL = os.environ.get("KB50_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB50_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
 SUF = ("_" + OUT) if OUT else ""
+V2 = "v2" in OUT   # rules §22 の改修版（2027-01-02 本人指示）：絵はそのまま、目標・ルール・制約の字幕と色の調整を足す。原版（hold）は変えない
 if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep50.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("kb_ep50.mp4（保管版）がすでにある：上書きしない。KB50_OUT=hold か final_<媒体> をつける")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
@@ -166,11 +167,17 @@ def build_ui(path):
     A0 = 1.6
     S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
     T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
-    T(360, 200, 52, "&HB0D0F0&", "駐車場に、足あとの池", 0.0, A0, 11, "", 6, "&H203040&")
+    if V2:   # §22-1：0〜1秒に異変＋具体的な目標
+        T(360, 200, 50, "&H30E0FF&", "目標：店を、ふまれないように", 0.0, A0, 11, "", 6, "&H003060&")
+    else:
+        T(360, 200, 52, "&HB0D0F0&", "駐車場に、足あとの池", 0.0, A0, 11, "", 6, "&H203040&")
     A1 = REI1 + 1.3
     S(A0, A1, rect(0, 60, 720, 290), "&H000000&", "&H20&", 10, pop)
-    T(360, 128, 62, "&HFFFFFF&", "店まで、あと2歩", A0, A1, 11, pop, 7)
-    T(360, 225, 70, "&H30E0FF&", "ふまれる!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
+    T(360, 128, 56 if V2 else 62, "&HFFFFFF&", "ルール：床がぬれたら、看板" if V2 else "店まで、あと2歩", A0, A1, 11, pop, 7)
+    T(360, 225, (60 if V2 else 70), "&H30E0FF&", "店まで、あと2歩!?" if V2 else "ふまれる!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
+    if V2:   # §22-3：5〜7秒の新しい制約（原版の台詞・絵のとおり）
+        S(GIANT1 + 0.3, FIGHT0 - 0.65, rect(0, 60, 720, 200), "&H000000&", "&H20&", 10, pop)
+        T(360, 130, 54, "&H30E0FF&", "店が小さくて、見えない!?", GIANT1 + 0.3, FIGHT0 - 0.65, 11, pop, 7, "&H000060&")
     T(520, 560, 72, "&HFFFFFF&", "ずしん", STEP1, STEP1 + 0.9, 12, pop + r"\i1\frz-8\fad(0,150)", 5, "&H303030&")
     T(520, 560, 72, "&HFFFFFF&", "ずしん", STEP2, STEP2 + 0.9, 12, pop + r"\i1\frz8\fad(0,150)", 5, "&H303030&")
     # 店までの歩数（右のまん中：上の字幕・下の会話と重ねない）
@@ -433,7 +440,8 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb50_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
+    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if V2 else "")   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ）
+    fc = hold + GRADE + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb50_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
     ins = []
     if GAME:   # スマホの画面（ASS の 172..548 x 230..1044 → 1080x1920 で 576x1024 くらい）に、ゲームの録画を重ねる
         ins += ["-i", GAME_CLIP]; gi = 2
