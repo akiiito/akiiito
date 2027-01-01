@@ -283,6 +283,10 @@ def kcu(t, d=0.72, lens=32):
     h = kona_head(t); return h + V((0.06, -d, 0.02)), h + V((0, 0, -0.06)), lens
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
+    if t < ZUSHI1 + 0.02:   # v3：0秒目は、泣く子をだっこしたシンの顔の寄り
+        h = shin_head(t); return h + V((0.08, -0.8, -0.12)), h + V((0.1, 0, -0.22)), 28, "open"
+    if t < 1.3:             # v3：ずしっ → 足もとの寄り（床にめりこむ・ひび）
+        f_ = shin_state(twos(t))[0].translation; return V((f_.x + 0.2, f_.y - 1.3, 0.55)), V((f_.x, f_.y, 0.42)), 24, "open"
     if t < REI1 - 0.1:
         u = ramp(t, 0.0, REI1); c = OPEN_CAM
         return c[0] + V((0, 0.12 * u, -0.03 * u)), c[1], c[2], "open"

@@ -31,7 +31,8 @@ SCOPE = os.environ.get("KB48_WIN_SCOPE", "")      # 確認できた媒体（全�
 NEUTRAL = os.environ.get("KB48_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB48_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
 SUF = ("_" + OUT) if OUT else ""
-V2 = "v2" in OUT   # rules §22 の改修版（2027-01-01 本人指示「明日の朝のやつから」）：絵はそのまま、目標・ルール・制約の字幕と色の調整を足す。原版（hold）は変えない
+V3 = "v3" in OUT   # v3（2027-01-02 本人の修正指示）：描きなおした絵（frames_KB48v3）。冒頭は黒帯で最初から画面をおおわない
+V2 = "v2" in OUT or V3   # rules §22 の改修版（2027-01-01 本人指示「明日の朝のやつから」）：絵はそのまま、目標・ルール・制約の字幕と色の調整を足す。原版（hold）は変えない
 if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep48.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("kb_ep48.mp4（保管版）がすでにある：上書きしない。KB48_OUT=hold か final_<媒体> をつける")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
@@ -170,10 +171,11 @@ def build_ui(path):
             t = u
     # ---- 冒頭（改善方針①）：0〜1.6秒は怪異（泣く子をだっこしたら、ずしっと床にめりこむ）→ 1.6秒から具体的な数字（2秒で30kg）
     A0 = 1.6
-    S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
-    T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
+    G0 = ZUSHI1 + 0.25 if V3 else 0.0
+    S(G0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
+    T(360, 118, 52, "&HFFFFFF&", "深夜2時、", G0, A0, 11, "", 5)
     if V2:   # §22-1：0〜1秒に異変＋具体的な目標
-        T(360, 200, 50, "&H30E0FF&", "目標：泣きやむまで、だっこ", 0.0, A0, 11, "", 6, "&H003060&")
+        T(360, 200, 50, "&H30E0FF&", "目標：泣きやむまで、だっこ", G0, A0, 11, "", 6, "&H003060&")
     else:
         T(360, 200, 52, "&HFFD8C0&", "泣いてる子を、だっこしたら", 0.0, A0, 11, "", 6, "&H483830&")
     A1 = REI1 + 1.0
@@ -197,6 +199,9 @@ def build_ui(path):
         col = "&H3030FF&" if (w.endswith("kg") and w[:-2].isdigit() and int(w[:-2]) >= 50) else ("&H80FF80&" if w == "0.5kg" else "&H30E0FF&")
         T(570, 425, 44 if "＋" in w else 60, col, w, t, u, 11, "", 5)
         t = u
+    if V3:   # v3：ずしっ（重さが増える瞬間）に、重さの枠を白く光らせる
+        for z in (ZUSHI1, ZUSHI2, ZUSHI3, ZUSHI4, HALF, KARU):
+            S(z, z + 0.3, rect(440, 330, 700, 470), "&HFFFFFF&", "&H40&", 12, r"\fad(0,260)")
     T(560, 720, 80, "&HFFFFFF&", "ふわっ", KARU, KARU + 0.7, 12, pop + r"\i1\frz6\fad(0,150)", 6, "&H806020&")
     T(560, 760, 80, "&HFFFFFF&", "ひょいっ", CHIKARA, CHIKARA + 0.6, 12, pop + r"\i1\frz-6\fad(0,150)", 6, "&H204080&")
     # ---- 前回の答え＋当てた人（オチの直後・絵を止めたあいだ）。予告の回収は毎回かならず
@@ -370,7 +375,7 @@ def render_mp4():
     ass = os.path.join(HERE, "kb48_ui%s.ass" % SUF); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
     mp4 = os.path.join(HERE, "kb_ep48%s.mp4" % SUF)
-    src = os.path.join(HERE, "frames_KB48_post" if os.path.isdir(os.path.join(HERE, "frames_KB48_post")) else "frames_KB48", "%04d.png")
+    src = os.path.join(HERE, ("frames_KB48v3_post" if V3 else "frames_KB48_post") if os.path.isdir(os.path.join(HERE, "frames_KB48v3_post" if V3 else "frames_KB48_post")) else "frames_KB48", "%04d.png")
     if HOLD:
         cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
         hold = "[0:v]split=%d%s;" % (n, "".join("[h%d]" % i for i in range(n)))
@@ -380,7 +385,7 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if V2 else "")   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ）
+    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if (V2 and not V3) else ("vignette=PI/6," if V3 else ""))   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ）
     fc = hold + GRADE + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb48_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
     ins = []
     if GAME:   # スマホの画面（ASS の 172..548 x 230..1044 → 1080x1920 で 576x1024 くらい）に、ゲームの録画を重ねる
