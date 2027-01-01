@@ -332,7 +332,7 @@ BELLY_CAM = lambda t: shin_cu(t, 1.35, -0.1, 0.25, 26, 0.0)                     
 BIG_CAM = (V((1.5, -0.7, 1.35)), V((1.6, 2.4, 1.3)), 24)                              # 客側から：カウンターの前に浮かぶ獣・うしろにレイとシン
 POV_CAM = (V((1.2, 3.4, 1.6)), V((0.45, 2.7, 1.15)), 28)                              # レジの手元（レイの目線）：電子レンジ
 REC_CAM = (V((0.75, 0.75, 1.35)), V((2.0, 3.2, 1.35)), 22)
-REG_CAM = (V((1.2, 1.55, 1.45)), V((1.05, 2.72, 1.22)), 30)                            # 寄り：レジの上で丸くなった獣と画面
+REG_CAM = (V((1.25, 1.6, 1.3)), V((1.05, 2.72, 1.62)), 30)                            # 寄り：レジの上で丸くなった獣と画面
 NEXT_CAM = (V((1.5, -2.6, 1.2)), V((1.5, -9.0, 1.2)), 24)
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
@@ -413,6 +413,7 @@ def place(t):
     MWDM.node_tree.nodes["Emission"].inputs["Strength"].default_value = 2.2 if heat else 0.05
     MWBTN.scale = (1, 0.5 if HIT1 <= tc < HIT1 + 0.15 else 1.0, 1)
     REGGLOW.node_tree.nodes["Emission"].inputs["Strength"].default_value = 3.0 if pulse else 0.0
+    bpy.data.objects["prop_regglow"].hide_render = not pulse                          # 光らないときは、もとのレジの画面を見せる（hold の確認で直し）
     # 雷（窓の外）・ばちばち（獣 → レジ）
     fl = flash_at(t); rr_ = random.Random(int(tc * 24))
     lp = [V((-1.2 + (0.5 if k % 2 else -0.3), -11.0, 7.5 - k * 1.2)) for k in range(7)] if tc < 1.0 else [V((2.6 + (0.4 if k % 2 else -0.2), -12.0, 7.0 - k * 1.15)) for k in range(7)]

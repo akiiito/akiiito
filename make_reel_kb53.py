@@ -189,7 +189,7 @@ def build_ui(path):
         T(567, 385, 44, "&HFFFFFF&", "0:%02d" % int(el), t, u, 11, "", 4)
         col = "&H3030FF&" if (rem <= 8 and int(t * 4) % 2 == 0) else ("&H30E0FF&" if rem > 8 else "&H2020D0&")
         T(567, 500, 64, col, "0:%02d" % max(0, math.ceil(rem - 1e-6)), t, u, 11, "", 5); t = u
-    T(655, 500, 40, "&H3030FF&", "×2", DOUBLE, HIT3, 12, pop + r"\i1", 5, "&HFFFFFF&")                 # 難化：経過1秒で、2秒へる
+    T(655, 440, 30, "&H3030FF&", "×2", DOUBLE, HIT3, 12, pop + r"\i1", 5, "&HFFFFFF&")                 # 難化：経過1秒で、2秒へる
     T(567, 595, 26, "&H3030FF&", "1秒で、2秒へる", DOUBLE + 0.1, HODEN + 0.9, 12, pop, 3, "&HFFFFFF&")
     T(567, 595, 30, "&H60FF60&", "停止", HIT3, W1, 12, pop, 3)
     # ---- 前回の答え＋当てた人（オチの直後・絵を止めたあいだ）。予告の回収は毎回かならず
