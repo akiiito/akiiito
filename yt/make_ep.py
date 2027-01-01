@@ -216,7 +216,7 @@ def card(kind):
         d.text((410, 820), "ショート／Instagram で", font=font(FONT_B, 44), fill=(255, 225, 90), anchor="mm")
         d.rounded_rectangle((800, 800, 1880, 1020), 30, fill=(200, 30, 40))
         outlined(d, (1340, 910), "チャンネル登録、お願いします", font(FONT_D, 74), (255, 255, 255), (90, 0, 10), 6)
-        outlined(d, (1340, 90), "深夜は、よくあること", font(FONT_B, 52), (255, 255, 255), (0, 0, 0), 5)
+        outlined(d, (1340, 90), "深夜は、よくあること。", font(FONT_B, 52), (255, 255, 255), (0, 0, 0), 5)
         return im
     raise ValueError(kind)
 
