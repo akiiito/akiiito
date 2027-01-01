@@ -281,7 +281,7 @@ def fz_pos(t):
         u = ramp(t, HIT1 + 0.15, HIT2 - HIT1 - 0.15); a = V((F_C.x, F_C.y, fz_rad(HIT1 + 0.15))); b = HOTTOP + V((0, 0, r))
         return a.lerp(b, u) + V((0, 0, 0.7 * math.sin(math.pi * u))), None
     if t < TANJOU: return HOTTOP + V((0, 0, r)), None
-    sh = shin_head(t) + V((0, 0, 0.2))                                                  # シンの頭へ、ぴょん
+    sh = shin_head(t) + V((0, 0, 0.3))                                                  # シンの頭へ、ぴょん（逆立った毛の上）
     u = ramp(t, TANJOU, 0.45); return (HOTTOP + V((0, 0, r))).lerp(sh, u) + V((0, 0, 0.5 * math.sin(math.pi * u))), None
 def fz_state(t):
     m_ = mouth("keu", t)
@@ -318,6 +318,10 @@ def shin_cu(t, dist=1.0, up=0.05, down=0.0, lens=26, side=0.0):
     m = shin_state(twos(t))[0]; h = head(m, 1.5); f = m.to_3x3() @ PY; f.z = 0; f.normalize(); sd = V((-f.y, f.x, 0))
     return h + f * dist + sd * side + V((0, 0, up)), h + V((0, 0, -down)), lens
 SPIKE_ON = SHIN2 - 0.05
+def ochi_cam(t, k=0.6):
+    """オチ：シンと頭の上の毛の客を、画面の右はしへ（まん中の上はレシート）"""
+    m = shin_state(twos(t))[0]; h = head(m, 1.6); f = m.to_3x3() @ PY; f.z = 0; f.normalize(); sd = V((-f.y, f.x, 0))
+    return h + f * 1.5 + V((0, 0, 0.05)), h + sd * k + V((0, 0, 0.05)), 26
 
 # ================================================================ カメラ
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); bpy.context.collection.objects.link(cam); sc.camera = cam
@@ -346,7 +350,7 @@ def CK(t):
     if t < HIT2 - 0.15: return DOOR_CAM + ("door",)
     if t < RECEIPT - 0.1: return HOT_CAM + ("hot",)
     if t < TANJOU - 0.1: return REC_CAM + ("receipt",)
-    if t < TAG - 0.1: return shin_cu(t, 1.2, 0.12, -0.08, 26, 0.0) + ("ochi",)
+    if t < TAG - 0.1: return ochi_cam(t) + ("ochi",)   # 見上げて、頭と毛の客を画面の下半分へ（上のレシートと重ねない）
     if t < NEXT - 0.05:
         u = ramp(t, TAG, NEXT - TAG); return rei_cu(t, lerp(1.25, 1.1, u), -0.1, 0.06, 26, 0.22) + ("tagline",)
     return NEXT_CAM + ("next",)
@@ -403,7 +407,7 @@ def place(t):
             s_ = 0.6 + ph * 1.2; o.scale = (s_, s_, s_ * 0.5)
     # 毛羽毛現
     r = fz_rad(tc); p, d = fz_pos(tc)
-    fvis = FUZZ1 - 0.05 <= tc < NEXT - 0.05
+    fvis = FUZZ1 - 0.05 <= tc < NEXT - 0.05 and shot != "led"   # レイのアップ：うしろの大きな毛がカメラにかからないよう消す（hold の確認で直し）
     dv = cp - p; dv.z = 0
     yaw = math.atan2(dv.x, -dv.y) if dv.length > 1e-4 else 0.0
     FZ.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Diagonal((r, r, r, 1))
