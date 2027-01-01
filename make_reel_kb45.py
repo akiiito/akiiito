@@ -193,6 +193,9 @@ def build_ui(path):
         cong = "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else "")
         if len(names) == 1 and has_emoji(WINNERS):   # 絵文字入りの名前 → 画像にして重ねる（ASS は色の絵文字を描けない）
             OVER.append((name_png("当てた人：" + WINNERS, 36 if len(WINNERS) > 16 else 44), 360, 660, CD0 + 0.3, CD1))
+        elif len(names) == 1 and len(WINNERS) > 16:   # 長い名前（媒体名つき・2027-01-01 16時 ドミール指示）：2行に分けて読みやすく
+            T(360, 640, 34, "&HFFFFFF&", "当てた人", CD0 + 0.3, CD1, 26, pop, 4)
+            T(360, 700, 36, "&HFFFFFF&", WINNERS, CD0 + 0.3, CD1, 26, pop, 4)
         elif len(names) == 1:
             T(360, 660, 36 if len(WINNERS) > 16 else 44, "&HFFFFFF&", "当てた人：" + WINNERS, CD0 + 0.3, CD1, 26, pop, 4)
         else:   # 何人もいるとき：2行に分ける
