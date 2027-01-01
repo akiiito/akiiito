@@ -178,13 +178,13 @@ def build_ui(path):
     S(CD0, CD1, rect(0, 0, 720, 1280), "&H000000&", "&H50&", 24, r"\fad(120,0)")
     S(CD0, CD1, rect(40, 330, 680, 860), "&H000000&", "&H18&", 25, pop)
     T(360, 390, 34, "&H30E0FF&", "前回の「次の客は、だれ？」の答え", CD0, CD1, 26, pop, 3)
-    T(360, 480, 80, "&HB8C8E0&", "べとべとさん", CD0 + 0.1, CD1, 26, pop, 7, "&H303848&")
+    T(360, 480, 80 if PENDING else 72, "&HB8C8E0&", "べとべとさん" if PENDING else "正解：べとべとさん", CD0 + 0.1, CD1, 26, pop, 7, "&H303848&")
     T(360, 560, 28, "&HFFFFFF&", "（夜道で、うしろをついてくる妖怪）", CD0 + 0.2, CD1, 26, r"\fad(120,0)", 2)
     if PENDING:   # 未確認：なしと書かない（仮版・公開不可）
         T(360, 660, 40, "&HFFFFFF&", "当てた人：確認中", CD0 + 0.3, CD1, 26, pop, 4)
         T(360, 720, 24, "&HC0C0C0&", "（仮版・公開不可：確認後に差し替え）", CD0 + 0.4, CD1, 26, r"\fad(150,0)", 2)
-    elif NONE_WIN and (SCOPE or NEUTRAL):   # 中立の表示（2026-12-30 ドミール指示）：答えだけ
-        pass
+    elif NONE_WIN and (SCOPE or NEUTRAL):   # 中立の表示（2026-12-31 ドミール指示・第43〜44話の正式版と同じ）：答え＋中立のお礼
+        T(360, 660, 34, "&HFFFFFF&", "予想してくれた皆さん、ありがとう！", CD0 + 0.3, CD1, 26, pop, 4)
     elif NONE_WIN:   # 全媒体を確認して当てた人がいない
         T(360, 660, 40, "&HFFFFFF&", "当てた人：なし", CD0 + 0.3, CD1, 26, pop, 4)
     else:
@@ -192,6 +192,9 @@ def build_ui(path):
         cong = "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else "")
         if len(names) == 1 and has_emoji(WINNERS):   # 絵文字入りの名前 → 画像にして重ねる（ASS は色の絵文字を描けない）
             OVER.append((name_png("当てた人：" + WINNERS, 36 if len(WINNERS) > 16 else 44), 360, 660, CD0 + 0.3, CD1))
+        elif len(names) == 1 and len(WINNERS) > 16:   # 長い名前（媒体名つき・第45話の正式版と同じ）：2行に分けて読みやすく
+            T(360, 640, 34, "&HFFFFFF&", "当てた人", CD0 + 0.3, CD1, 26, pop, 4)
+            T(360, 700, 36, "&HFFFFFF&", WINNERS, CD0 + 0.3, CD1, 26, pop, 4)
         elif len(names) == 1:
             T(360, 660, 36 if len(WINNERS) > 16 else 44, "&HFFFFFF&", "当てた人：" + WINNERS, CD0 + 0.3, CD1, 26, pop, 4)
         else:   # 何人もいるとき：2行に分ける
