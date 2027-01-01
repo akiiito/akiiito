@@ -318,7 +318,7 @@ def shin_cu(t, dist=1.0, up=0.05, down=0.0, lens=26, side=0.0):
     m = shin_state(twos(t))[0]; h = head(m, 1.5); f = m.to_3x3() @ PY; f.z = 0; f.normalize(); sd = V((-f.y, f.x, 0))
     return h + f * dist + sd * side + V((0, 0, up)), h + V((0, 0, -down)), lens
 SPIKE_ON = SHIN2 - 0.05
-def ochi_cam(t, k=0.6):
+def ochi_cam(t, k=0.42):
     """オチ：シンと頭の上の毛の客を、画面の右はしへ（まん中の上はレシート）"""
     m = shin_state(twos(t))[0]; h = head(m, 1.6); f = m.to_3x3() @ PY; f.z = 0; f.normalize(); sd = V((-f.y, f.x, 0))
     return h + f * 1.5 + V((0, 0, 0.05)), h + sd * k + V((0, 0, 0.05)), 26
