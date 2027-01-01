@@ -30,6 +30,7 @@ SCOPE = os.environ.get("KB49_WIN_SCOPE", "")      # 確認できた媒体（全�
 NEUTRAL = os.environ.get("KB49_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB49_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
 SUF = ("_" + OUT) if OUT else ""
+V2 = "v2" in OUT   # rules §22 の改修版（2027-01-01 本人指示「明日の朝のやつから」）：絵はそのまま、目標・ルール・制約の字幕と色の調整を足す。原版（hold）は変えない
 if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep49.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("kb_ep49.mp4（保管版）がすでにある：上書きしない。KB49_OUT=hold か final_<媒体> をつける")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
@@ -167,11 +168,17 @@ def build_ui(path):
     A0 = 1.6
     S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
     T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
-    T(360, 200, 52, "&HFFD8C0&", "レジの新人の頭に", 0.0, A0, 11, "", 6, "&H483830&")
+    if V2:   # §22-1：0〜1秒に異変＋具体的な目標
+        T(360, 200, 50, "&H30E0FF&", "目標：レジを、砂から守れ", 0.0, A0, 11, "", 6, "&H003060&")
+    else:
+        T(360, 200, 52, "&HFFD8C0&", "レジの新人の頭に", 0.0, A0, 11, "", 6, "&H483830&")
     A1 = UE + 1.5
     S(A0, A1, rect(0, 60, 720, 290), "&H000000&", "&H20&", 10, pop)
-    T(360, 128, 62, "&HFFFFFF&", "天井から", A0, A1, 11, pop, 7)
-    T(360, 225, 66, "&H30E0FF&", "砂が、ふってくる!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
+    T(360, 128, 56 if V2 else 62, "&HFFFFFF&", "ルール：カウンターは、きれいに" if V2 else "天井から", A0, A1, 11, pop, 7)
+    T(360, 225, 66, "&H30E0FF&", "天井から、砂が!?" if V2 else "砂が、ふってくる!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
+    if V2:   # §22-3：5〜7秒の新しい制約（砂は、まだまだある＝カウンターの砂がふえつづける）。数字は右の「カウンターの砂」の表示のまま
+        S(HIHI + 0.3, FIGHT0 - 0.65, rect(0, 60, 720, 200), "&H000000&", "&H20&", 10, pop)
+        T(360, 130, 56, "&H30E0FF&", "砂は、まだまだ、ふえる!?", HIHI + 0.3, FIGHT0 - 0.65, 11, pop, 7, "&H000060&")
     T(540, 560, 60, "&HFFFFFF&", "ぱらぱら", SAND1, SAND1 + 0.9, 12, pop + r"\i1\frz8\fad(0,150)", 4, "&H604030&")
     # カウンターの砂（右のまん中：上の字幕・下の会話と重ねない）
     W0, W1 = SAND1 + 0.2, FIGHT - 0.7
@@ -437,7 +444,8 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb49_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
+    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if V2 else "")   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ）
+    fc = hold + GRADE + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb49_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
     ins = []
     if GAME:   # スマホの画面（ASS の 172..548 x 230..1044 → 1080x1920 で 576x1024 くらい）に、ゲームの録画を重ねる
         ins += ["-i", GAME_CLIP]; gi = 2
