@@ -32,6 +32,7 @@ SCOPE = os.environ.get("KB47_WIN_SCOPE", "")      # 確認できた媒体（全�
 NEUTRAL = os.environ.get("KB47_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB47_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
 SUF = ("_" + OUT) if OUT else ""
+V2 = "v2" in OUT   # rules §22 の改修版（2027-01-01 23時 本人指示「明日の朝のやつから」）：絵はそのまま、目標・ルール・数字・色の調整を足す。原版（hold）は変えない
 if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep47.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("kb_ep47.mp4（保管版）がすでにある：上書きしない。KB47_OUT=hold か final_<媒体> をつける")
 if WINNERS is None and "--voice" not in sys.argv and "--ui" not in sys.argv:
@@ -168,12 +169,31 @@ def build_ui(path):
     # ---- 冒頭（改善方針①）：0〜1.6秒は怪異（うとうとしたシンが、くるっと逆さま）→ 1.6秒から具体的な問題を大きく短く
     A0 = 1.6
     S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
-    T(360, 118, 52, "&HFFFFFF&", "深夜2時、", 0.0, A0, 11, "", 5)
-    T(360, 200, 52, "&HFFD8C0&", "夜勤9時間目の新人", 0.0, A0, 11, "", 6, "&H483830&")
+    T(360, 118, 52, "&HFFFFFF&", "深夜2時、夜勤9時間目" if V2 else "深夜2時、", 0.0, A0, 11, "", 5)
+    if V2:   # §22-1：0〜1秒に異変＋具体的な目標
+        T(360, 200, 50, "&H30E0FF&", "朝まで、レジで起きていろ", 0.0, A0, 11, "", 6, "&H003060&")
+    else:
+        T(360, 200, 52, "&HFFD8C0&", "夜勤9時間目の新人", 0.0, A0, 11, "", 6, "&H483830&")
     A1 = NANBON + 1.5
     S(A0, A1, rect(0, 60, 720, 290), "&H000000&", "&H20&", 10, pop)
-    T(360, 128, 62, "&HFFFFFF&", "うとうとしたら", A0, A1, 11, pop, 7)
-    T(360, 225, 66, "&H30E0FF&", "体が、逆さま!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
+    if V2:   # §22-2：3秒までにルール（＋起きている問題）
+        T(360, 128, 56, "&HFFFFFF&", "ルール：勤務中は、ねない", A0, A1, 11, pop, 7)
+        T(360, 225, 62, "&H30E0FF&", "うとうと → 体が、逆さま!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
+    else:
+        T(360, 128, 62, "&HFFFFFF&", "うとうとしたら", A0, A1, 11, pop, 7)
+        T(360, 225, 66, "&H30E0FF&", "体が、逆さま!?", A0 + 0.15, A1, 11, pop, 8, "&H000060&")
+    if V2:   # §22-3：5〜7秒の新しい制約（もどっても、また）／§22-6：逆さまの回数をリアルタイムで（レシートの「3回」・オチの4回目と同じ数）
+        S(FLIP2, COLD - 0.05, rect(0, 60, 720, 200), "&H000000&", "&H20&", 10, pop)
+        T(360, 130, 58, "&H30E0FF&", "もどっても、また逆さ!?", FLIP2, COLD - 0.05, 11, pop, 7, "&H000060&")
+        C_0, C_1 = FLIP1 + 0.05, LED - 0.1   # 技の帯（COUNTER 以降）と重ねない
+        S(C_0, C_1, rect(470, 330, 700, 470), "&H000000&", "&H30&", 10)
+        T(585, 360, 24, "&HFFFFFF&", "逆さま", C_0, C_1, 11, "", 2)
+        steps = [(C_0, 1), (FLIP2 + 0.05, 2), (KAIRIKI + 0.3, 3)]
+        for k, (a_, n) in enumerate(steps):
+            b_ = steps[k + 1][0] if k + 1 < len(steps) else C_1
+            T(585, 425, 60, "&H3030FF&" if n >= 3 else "&H30E0FF&", "%d回" % n, a_, b_, 11, pop, 5)
+        T(585, 500, 26, "&H3030FF&", "レイも!", KAIRIKI + 0.3, SHIN2 + 0.9, 12, pop, 3, "&HFFFFFF&")   # §22-4：中盤の難化（先輩まで）
+        T(560, 860, 44, "&HFFC060&", "4回目", FLIP3 + 0.1, FLIP3 + 1.2, 12, pop + r"\i1\fad(0,150)", 4, "&H402000&")
     T(560, 520, 60, "&HFFFFFF&", "こっくり", 0.0, FLIP1, 12, r"\i1\frz8\fad(0,100)", 4, "&H604030&")   # 擬音：こっくり → くるっ
     for x, y, t0 in ((540, 760, FLIP1), (540, 760, FLIP2)):
         T(x, y, 72, "&HFFC060&", "くるっ", t0, t0 + 0.6, 12, pop + r"\i1\frz-10\fad(0,150)", 5, "&H402000&")
@@ -439,7 +459,8 @@ def render_mp4():
             hold += "[h%d]%s,setpts=PTS-STARTPTS%s[g%d];" % (i, tr, pad, i)
         hold += "".join("[g%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[s];[s]" % n
     else: hold = "[0:v]"
-    fc = hold + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb47_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
+    GRADE = ("colorbalance=rs=-0.06:gs=0.02:bs=0.07:rm=-0.03:gm=0.02:bm=0.03:rh=0.03:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=1.05,vignette=PI/5," if V2 else "")   # §22-8：青緑の影・暖色のハイライト・周辺を少し暗く（絵の上だけ。UI の前）
+    fc = hold + GRADE + "tpad=stop_mode=clone:stop_duration=0.5[b];[b]ass=kb47_ui%s.ass" % SUF + ("[u0]" if (OVER or GAME) else "[v]")
     ins = []
     if GAME:   # スマホの画面（ASS の 172..548 x 230..1044 → 1080x1920 で 576x1024 くらい）に、ゲームの録画を重ねる
         ins += ["-i", GAME_CLIP]; gi = 2
