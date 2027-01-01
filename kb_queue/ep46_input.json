@@ -12,9 +12,9 @@
    "evidence": "22時：第45話 YouTube に正解の実コメント「ベトベトさん？」＝@あみ2児のママ さん（公開ハンドル正確）"
   },
   "instagram": {
-   "status": "unconfirmed",
-   "winners": null,
-   "evidence": "最終コメント確認は追って必要時のみ連絡（未確認）"
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "ドミール報告：第45話 IG 最終コメント 0件"
   },
   "tiktok": {
    "status": "ended",
@@ -30,6 +30,15 @@
   {
    "at": "2027-01-01T22:00+09:00",
    "change": "初回"
+  },
+  {
+   "at": "2027-01-01T22:30+09:00",
+   "change": "IG 最終コメント0件を記録。正式版は維持"
   }
- ]
+ ],
+ "final": {
+  "file": "kb_ep46_final_winner.mp4",
+  "sha256": "f01cd439b4a6d657e00aa2184551f7f1a0ae6c416094dd07460ba7d2dc9da2fe",
+  "status": "ドミールが実取得・SHA・コンタクトシート確認済み。既存の正式版を維持（作り直さない）"
+ }
 }
