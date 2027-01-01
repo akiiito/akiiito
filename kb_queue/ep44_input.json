@@ -1,0 +1,39 @@
+{
+ "episode": 44,
+ "version": "v3（舌を41回スキャン→取消。kb_ep44_hold_v3.mp4 から）",
+ "about": "第43話の予告の答え＝提灯お化けを当てた人の確認。第44話 v3 の正式版の入力",
+ "checked_by": "ドミール",
+ "checked_at": "2027-01-01T12:00+09:00",
+ "platforms": {
+  "instagram": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "12時公開前：第43話 Instagram 公式コメント0"
+  },
+  "youtube": {
+   "status": "confirmed",
+   "winners": [],
+   "evidence": "12時公開前：第43話 YouTube Studio 982再生・コメント0"
+  },
+  "tiktok": {
+   "status": "unconfirmed",
+   "winners": null,
+   "evidence": "12時公開前：Buffer 公式連携 Community で第43話の実投稿に新着コメントなし（TikTok 直接は未確認）＝0件とは断定しない"
+  }
+ },
+ "winners_display": "all_confirmed",
+ "none_display": "neutral",
+ "supporters": [],
+ "supporters_confirmed": true,
+ "supporters_evidence": "12時の指示に応援者名の掲載依頼なし（名前は載せない）",
+ "display_policy": "確認できた正解者なし。「正解：提灯お化け」＋「予想してくれた皆さん、ありがとう！」の中立表示。透かし・確認中なし。次のアマビエの予告は維持。旧版・v2 は使わない",
+ "requests": [],
+ "trends": [],
+ "notes": "投稿はドミール。kb_finalize.py 44 は旧版（make_reel_kb44.py）を使うので使わず、make_reel_kb44v3.py（KB44V3_OUT=final_v3・WINNERS=なし・NEUTRAL=1）で作成。声は hold_v3 と同じもの（止めの長さが同じ＝時刻の変更なし）。出力 kb_ep44_final.mp4（= kb_ep44_final_v3.mp4・3媒体同じ中身）",
+ "history": [
+  {
+   "at": "2027-01-01T12:00+09:00",
+   "change": "初回：IG 0・YouTube 0（982再生）・TikTok は Buffer で新着なし（直接未確認）"
+  }
+ ]
+}
