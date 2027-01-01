@@ -1,0 +1,35 @@
+{
+ "episode": 46,
+ "about": "第45話の予告の答え＝べとべとさんを当てた人の確認。第46話の確定版の入力",
+ "checked_by": "ドミール",
+ "checked_at": "2027-01-01T22:00+09:00",
+ "platforms": {
+  "youtube": {
+   "status": "confirmed",
+   "winners": [
+    "@あみ2児のママ"
+   ],
+   "evidence": "22時：第45話 YouTube に正解の実コメント「ベトベトさん？」＝@あみ2児のママ さん（公開ハンドル正確）"
+  },
+  "instagram": {
+   "status": "unconfirmed",
+   "winners": null,
+   "evidence": "最終コメント確認は追って必要時のみ連絡（未確認）"
+  },
+  "tiktok": {
+   "status": "ended",
+   "winners": null,
+   "evidence": "本人指示でアニメ投稿終了"
+  }
+ },
+ "display": "答えカードに「YouTube @あみ2児のママ さん」を1人だけ掲載（2行：当てた人／名前）",
+ "supporters": [],
+ "subtitle_rule": "決め台詞の字幕は「深夜は、よくあること。」（句点つき・今話と今後すべて）",
+ "notes": "kb_finalize は使わず make_reel_kb46.py を KB46_OUT=final_winner で直接実行（絵は既存フレーム・描画なし）。当てた人ありで止め2.0秒＋「…よく、見てますね」→ 声を作り直し",
+ "history": [
+  {
+   "at": "2027-01-01T22:00+09:00",
+   "change": "初回"
+  }
+ ]
+}

@@ -10,7 +10,7 @@
 import numpy as np
 
 CANON = "深夜は、よくあること"
-CANON_SUB = "深夜は、\\Nよくあること"
+CANON_SUB = "深夜は、\\Nよくあること。"   # 字幕は句点つき（2027-01-01 22時 ユーザー指定・第46話から）
 CANON_KANA = "しんやは、よくあること"
 
 def find(lines):
