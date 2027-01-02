@@ -31,10 +31,13 @@ rain = lp(rng.standard_normal(N) * 0.05, 3000) - lp(rng.standard_normal(N) * 0.0
 room = hum + vent + buzz + rain * 0.8
 # 一瞬の引き（止まった瞬間、耳が詰まる）→ 解放で環境音が戻る
 duck = 1 - 0.8 * sm(t, 4.62, 4.75) + 0.8 * sm(t, 9.0, 10.2)
+# 最後の接近の直前：一瞬、音を引く（3.86〜4.08）
+pre = 1 - 0.75 * sm(t, 3.86, 3.93) * (1 - sm(t, 4.02, 4.1))
+duck = duck * pre
 room *= duck
 # 3段の押し寄せ：低く短い。段ごとに強く・短く（加速）。音量の急な上げはしない
 push = np.zeros(N)
-for a, b, g in ((1.1, 2.4, 0.3), (2.9, 3.8, 0.5), (4.1, 4.7, 0.75)):
+for a, b, g in ((1.1, 2.4, 0.3), (2.9, 3.8, 0.5), (4.1, 4.7, 0.8)):
     d = b - a
     e = env(a, b + 0.5, d * 0.7, d * 0.35)
     push += g * e * (np.sin(2 * np.pi * (34 + 12 * g) * t) * 0.55 + lp(rng.standard_normal(N), 160) * 2.0)
@@ -44,7 +47,9 @@ breath = 0.45 * (sm(t, 7.0, 7.5) * (1 - sm(t, 7.6, 8.8))) * lp(rng.standard_norm
 heart = np.zeros(N)
 for bt in np.arange(5.2, 9.0, 0.74):
     heart += 0.22 * env(bt, bt + 0.3, 0.01, 0.06) * np.sin(2 * np.pi * 45 * t) + 0.13 * env(bt + 0.2, bt + 0.5, 0.01, 0.06) * np.sin(2 * np.pi * 42 * t)
-mix = room + push + creak + breath + heart
+recoil = 0.35 * env(4.7, 5.2, 0.005, 0.09) * np.sin(2 * np.pi * 27 * t) * np.cos(2 * np.pi * 3 * t)   # 停止の小さい反動
+push *= np.where((t > 3.86) & (t < 4.1), pre, 1.0)
+mix = room + push + creak + breath + heart + recoil
 mix = mix / (np.max(np.abs(mix)) + 1e-9) * 0.6
 nfr = len([f for f in os.listdir(FR) if f.endswith(".png") and not f.endswith(".tmp.png")])
 i0 = int(T0 * SR); i1 = min(N, i0 + int(nfr / 24 * SR)); seg = mix[i0:i1].copy()
@@ -70,7 +75,13 @@ Style: wm,IPAPGothic,36,&H900000FF,&H900000FF,&H90FFFFFF,&H00000000,1,0,0,0,100,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """ + tag + "Dialogue: 1,0:00:00.00,0:00:%05.2f,wm,,0,0,0,,試作・非公開\n" % (nfr / 24))
 vf = "scale=1080:1920:flags=lanczos,ass=%s" % ass
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", os.path.join(FR, "%04d.png"), "-i", wav, "-vf", vf,
+import json, re
+COMP = "acompressor=threshold=0.06:ratio=5:attack=4:release=160:knee=4,"   # 低い押し寄せの山をならす（大音量にしない）
+r = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", COMP + "loudnorm=I=-16:TP=-2.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
+ms = json.loads(re.findall(r"\{[^{}]*\}", r.stderr)[-1])
+af = COMP + ("loudnorm=I=-16:TP=-2.5:LRA=11:linear=true:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s,"
+      "aresample=192000,alimiter=limit=0.75:level=false,aresample=48000") % (ms["input_i"], ms["input_tp"], ms["input_lra"], ms["input_thresh"], ms["target_offset"])
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", os.path.join(FR, "%04d.png"), "-i", wav, "-vf", vf, "-af", af,
                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                 "-shortest", "-movflags", "+faststart", OUT], check=True)
 print("wrote", OUT, nfr, "frames")
