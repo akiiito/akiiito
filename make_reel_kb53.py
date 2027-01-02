@@ -28,6 +28,7 @@ SUB_DLY = 0.35  # COUNTER のあとに「…500ワット、どうぞ」の字幕
 SCOPE = os.environ.get("KB53_WIN_SCOPE", "")      # 確認できた媒体（全部確認ずみなら空）
 NEUTRAL = os.environ.get("KB53_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB53_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
+V3 = "v3" in OUT   # v3（2027-01-02 本人の修正指示）：描きなおした絵（frames_KB53v3：看板・0秒の顔の寄り・衝突の止め・スナップズーム）。0秒の顔の寄りを黒帯でおおわない
 SUF = ("_" + OUT) if OUT else ""
 if not OUT and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_ep53.mp4")) and "--voice" not in sys.argv and "--ui" not in sys.argv:
     sys.exit("kb_ep53.mp4（保管版）がすでにある：上書きしない。KB53_OUT=hold か final_<媒体> をつける")
@@ -171,9 +172,10 @@ def build_ui(path):
             t = u
     # ---- 冒頭（§22）：0.15秒 落雷＋目標 → 1.6秒 ルール（数字）。右のまん中：経過（実時間）と停電まで（予測）を並べる
     A0 = PROB
-    S(0.0, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
-    T(360, 118, 52, "&HFFFFFF&", "深夜2時、雷が、来店", 0.0, A0, 11, "", 5)
-    T(360, 200, 48, "&H30E0FF&", "レジの電気を、守れ", 0.25, A0, 11, pop, 6, "&H003060&")
+    GA = 0.36 if V3 else 0.0
+    S(GA, A0, rect(0, 60, 720, 250), "&H000000&", "&H30&", 10)
+    T(360, 118, 52, "&HFFFFFF&", "深夜2時、雷が、来店", GA, A0, 11, "", 5)
+    T(360, 200, 48, "&H30E0FF&", "レジの電気を、守れ", max(0.25, GA), A0, 11, pop, 6, "&H003060&")
     T(500, 560, 96, "&HFFFFFF&", "ドーン", BOLT, BOLT + 0.8, 12, pop + r"\i1\frz-8\fad(0,150)", 7, "&H30A0E0&")
     A1 = REI1 + 1.0
     S(A0, A1, rect(0, 60, 720, 290), "&H000000&", "&H20&", 10, pop)
@@ -447,7 +449,7 @@ def render_mp4():
     ass = os.path.join(HERE, "kb53_ui%s.ass" % SUF); build_ui(ass)
     if "--ui" in sys.argv: print("wrote", wav, ass); return
     mp4 = os.path.join(HERE, "kb_ep53%s.mp4" % SUF)
-    src = os.path.join(HERE, "frames_KB53_post" if os.path.isdir(os.path.join(HERE, "frames_KB53_post")) else "frames_KB53", "%04d.png")
+    src = os.path.join(HERE, "frames_KB53v3_post", "%04d.png") if V3 else os.path.join(HERE, "frames_KB53_post" if os.path.isdir(os.path.join(HERE, "frames_KB53_post")) else "frames_KB53", "%04d.png")
     if HOLD:
         cuts = [0.0] + [a for a, _ in HOLDS]; n = len(cuts)
         hold = "[0:v]split=%d%s;" % (n, "".join("[h%d]" % i for i in range(n)))
