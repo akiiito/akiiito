@@ -389,7 +389,7 @@ def hud_at(ui_all, t):
     for e in ui_all:
         if e["t"] > t: break
         if e["kind"] == "hud": on = e["on"]
-        if e["kind"] == "round": on = True; lab = {"ROUND 1": "R1", "ROUND 2": "R2", "ROUND 3": "R3", "FINAL ROUND": "FINAL"}[e["text"]]
+        if e["kind"] == "round": on = True; lab = {"ROUND 1": "R1", "ROUND 2": "R2", "ROUND 3": "R3", "ROUND 4": "R4", "FINAL ROUND": "FINAL"}[e["text"]]
     return on, lab
 
 def cam_rect(mode, u, tsec, focus):
