@@ -278,6 +278,7 @@ def fz_rad(t):
     r = lerp(r, 0.15, ramp(t, HIT3, 0.35))                                              # しゅるる
     return r * (1.0 + 0.03 * math.sin(t * 7))
 def shin_head(t): return head(shin_state(twos(t))[0], 1.57)
+def rei_head(t): return head(rei_state(twos(t))[0])
 def fz_pos(t):
     r = fz_rad(t)
     if t < HIT1 + 0.15:
@@ -343,11 +344,13 @@ REC_CAM = (V((0.75, 0.75, 1.35)), V((2.0, 3.2, 1.35)), 22)
 NEXT_CAM = (V((1.5, -2.6, 1.2)), V((1.5, -9.0, 1.0)), 24)
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
+    if not CAMO and t < 0.35:   # v3（2027-01-02 本人指示）：0秒は顔の寄り（シン）
+        return shin_cu(t, 0.62, 0.0, 0.04, 28) + ("open",)
     if t < SHIN1 - 0.05: return OPEN_CAM + ("open",)
     if t < PROB - 0.05: return shin_cu(t, 0.95, 0.03, 0.02) + ("shin1",)
     if t < REI1 - 0.1: return GROW_CAM + ("grow",)
     if t < KEU1 - 0.1: return rei_cu(t, 0.9, 0.02, 0.06) + ("rei1",)
-    if t < FIGHT0 - 0.35: return FACE_CAM + ("face",)
+    if t < FIGHT0 - 0.35: return FACE_CAM + ("face",)   # （POV は客の背中しか見えないため戻す。レジの手元の POV は grow・hot のカット）
     if t < SHIN2 - 0.1: return BIG_CAM + ("kairiki",)
     if t < HODEN - 0.05: return shin_cu(t, 1.05, 0.12, -0.05) + ("shin2",)
     if t < LED - 0.1: return BOLT_CAM + ("bolt",)
@@ -456,12 +459,15 @@ def place(t):
     BLOB_SHIN.location = (sm.translation.x, sm.translation.y, 0.004); BLOB_SHIN.hide_render = not svis
     if STAGE == "light":
         dim = 0.45 if (t < REI1 - 0.1 or KEU1 - 0.1 <= t < FIGHT0 - 0.35) else 0.7 if (HODEN <= t < LED - 0.1) else 1.0   # 怪談の間は暗く（緩急）
-        for o in CEIL: o.data.energy = 70 * dim
+        for o in CEIL: o.data.energy = 62 * dim; o.data.color = (0.72, 0.95, 0.93)   # v3：青緑の店内
         GLOW.location = look + V((0, -0.4, 0.5)); GLOW.data.energy = 25
         DOORL.data.energy = (600 if flash else 50) if nb else 0; DOORL.location = (1.5, -6.6, 2.2); DOORL.data.color = (0.85, 0.88, 1.0)
         CANDL.data.energy = 120 if dopen else (60 if HIT2 <= tc < TANJOU else 0)
         CANDL.data.color = (0.6, 0.8, 1.0) if dopen else (1.0, 0.62, 0.3)
+        if CANDL.data.energy == 0:   # v3：扉の光がないときは、暖色のレジ
+            CANDL.data.energy = 55; CANDL.data.color = (1.0, 0.66, 0.35); CANDL.location = V((1.5, 2.9, 1.9))
         CANDL.location = V((ST.X0 + 1.0, DOOR_Y, 1.2)) if dopen else HOTTOP + V((0, -0.3, 0.4))
+        if not dopen and not (HIT2 <= tc < TANJOU): CANDL.location = V((1.5, 2.9, 1.9))   # v3：暖色のレジ
         RIM.location = look + (look - cp).normalized() * 1.6 + V((0, 0, 0.9))
         RIM.rotation_euler = (look - RIM.location).to_track_quat("-Z", "Y").to_euler()
         RIM.data.color = (0.55, 0.75, 1.0) if shot in ("open", "grow", "face", "kairiki", "bolt") else (1.0, 0.7, 0.4) if shot in ("hot", "ochi") else (1.0, 0.82, 0.55)
