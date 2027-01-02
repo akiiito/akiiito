@@ -288,6 +288,8 @@ REC_CAM = (V((0.3, -1.0, 1.4)), V((1.8, -4.6, 1.0)), 22)                        
 NEXT_CAM = (V((1.5, -2.6, 1.2)), V((1.5, -9.0, 1.2)), 24)                           # ドアの外：火の車輪
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
+    if not CAMO and t < 0.38:   # v3（2027-01-02 本人指示）：0秒は顔の寄り（ドア側から、見上げるシンの顔）
+        h = shin_head(t); return h + V((0.1, -0.75, -0.1)), h + V((0, 0, 0.05)), 28, "open"
     if t < REI1 - 0.1: return OPEN_CAM + ("open",)
     if t < SIGN - 0.9:
         return rei_cu(t, 0.9, 0.02, 0.06) + ("rei1",)
