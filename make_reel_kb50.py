@@ -26,6 +26,14 @@ NONE_WIN = WINNERS in ("なし", "")
 PENDING = WINNERS == "未確認"                   # 当てた人が未確認の仮版（公開不可）：「当てた人：確認中」＋透かし
 SUB_DLY = 0.35  # COUNTER のあとに「…足もとに、ご注意ください」の字幕（声はそのまま）
 SCOPE = os.environ.get("KB50_WIN_SCOPE", "")      # 確認できた媒体（全部確認ずみなら空）
+SAFE = os.environ.get("KB50_SAFE", "0") == "1"   # 当てた人の欄を左右の安全域（各5%）より内側に
+def fit_fs(txt, fs, wmax):   # ASS の count スタイル（太字・字間2）の幅を PIL で見積もって、wmax に収まる大きさ
+    from PIL import ImageFont
+    while fs > 20:
+        w = ImageFont.truetype("/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf", fs).getlength(txt) * 1.06 + 2 * len(txt) + 2 * 4
+        if w <= wmax: return fs
+        fs -= 1
+    return fs
 NEUTRAL = os.environ.get("KB50_NEUTRAL", "0") == "1"   # 正解者なしでも「当てた人：なし」を出さない中立表示（ドミール指示 2026-12-30）
 OUT = os.environ.get("KB50_OUT", "")              # 版の名前（hold／final_instagram …）。別名で書く
 SUF = ("_" + OUT) if OUT else ""
@@ -207,6 +215,10 @@ def build_ui(path):
         cong = "おめでとうございます" + ("（%s）" % SCOPE if SCOPE else "")
         if len(names) == 1 and has_emoji(WINNERS):   # 絵文字入りの名前 → 画像にして重ねる（ASS は色の絵文字を描けない）
             OVER.append((name_png("当てた人：" + WINNERS, 36 if len(WINNERS) > 16 else 44), 360, 660, CD0 + 0.3, CD1))
+        elif len(names) == 1 and SAFE:   # 安全域（2027-01-02 23:17 ドミール指示）：左右5%より内側に。「当てた人：」と名前を2行・名前は幅に合わせて縮める
+            fsn = fit_fs(WINNERS, 40, 720 * 0.78)
+            T(360, 632, 30, "&HFFFFFF&", "当てた人：", CD0 + 0.3, CD1, 26, pop, 4)
+            T(360, 684, fsn, "&HFFFFFF&", WINNERS, CD0 + 0.3, CD1, 26, pop, 4)
         elif len(names) == 1:
             T(360, 660, 36 if len(WINNERS) > 16 else 44, "&HFFFFFF&", "当てた人：" + WINNERS, CD0 + 0.3, CD1, 26, pop, 4)
         else:   # 何人もいるとき：2行に分ける
