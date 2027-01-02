@@ -289,7 +289,7 @@ NEXT_CAM = (V((1.5, -2.6, 1.2)), V((1.5, -9.0, 1.2)), 24)                       
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
     if not CAMO and t < 0.38:   # v3（2027-01-02 本人指示）：0秒は顔の寄り（ドア側から、見上げるシンの顔）
-        h = shin_head(t); return h + V((0.1, -0.75, -0.1)), h + V((0, 0, 0.05)), 28, "open"
+        h = shin_head(t); return h + V((-0.05, -0.85, -0.05)), h + V((-0.03, 0, -0.08)), 28, "open"
     if t < REI1 - 0.1: return OPEN_CAM + ("open",)
     if t < SIGN - 0.9:
         return rei_cu(t, 0.9, 0.02, 0.06) + ("rei1",)
@@ -303,7 +303,7 @@ def CK(t):
     if t < HIT1 - 0.6:
         return rei_cu(t, 0.9, -0.02, 0.12) + ("led",)
     if t < KO - 0.1: return HIT_CAM + ("hits",)
-    if t < RECEIPT - 0.1: return UP_CAM + ("ko",)
+    if t < RECEIPT - 0.1: return (V((0.55, -1.7, 1.35)), V((1.75, -6.2, 1.55)), 22) + ("ko",)   # v3 修正（2027-01-02 本人指示）：胸の高さ（下から見上げない）
     if t < TANJOU - 0.1: return REC_CAM + ("receipt",)
     if t < OCHI + 0.2: return REC_CAM + ("tanjou",)
     if t < TAG - 0.1:   # オチ：レイの顔（画面の下半分）

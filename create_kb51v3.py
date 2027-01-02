@@ -313,6 +313,8 @@ RACK_CAM = (V((3.2, -4.3, 1.0)), V((3.2, -7.3, 0.42)), 26)                      
 NEXT_CAM = (V((1.5, -2.6, 1.2)), V((1.5, -9.0, 1.0)), 24)
 def CK(t):
     if CAMO: return V(CAMO[0:3]), V(CAMO[3:6]), CAMO[6], "camtest"
+    if not CAMO and t < 0.38:   # v3（2027-01-02 本人指示）：0秒は顔の寄り（シン）
+        h = shin_head(t); return h + V((-0.05, -0.85, -0.05)), h + V((-0.03, 0, -0.08)), 28, "open"
     if t < REI1 - 0.1: return OPEN_CAM + ("open",)
     if t < STOP - 0.1: return rei_cu(t, 0.9, 0.02, 0.06) + ("rei1",)
     if t < FIGHT0 - 0.35: return FACE_CAM + ("face",)
