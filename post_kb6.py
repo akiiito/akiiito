@@ -79,7 +79,19 @@ if __name__ == "__main__":
     names = sorted(f for f in os.listdir(SRC) if f.endswith(".png") and "_tmp" not in f)
     if ONLY: names = [n for n in names if n[:4] in ONLY]
     todo = [n for n in names if ONLY or not os.path.exists(os.path.join(DST, n))]
+    LINK = os.environ.get("KB_POST_LINK", "0") == "1"   # 2027-01-03：容量節約。元のコマが前のコマと同じファイル（ハードリンク）で、設定（json）も同じなら、出力もハードリンクにする（絵は同じ）
+    prev = None
     for i, n in enumerate(todo):
-        process(n)
+        if LINK:
+            sp = os.path.join(SRC, n); jp = sp[:-4] + ".json"
+            mj = json.load(open(jp)) if os.path.exists(jp) else {}; mj.pop("t", None)          # 時刻以外（imp・focus・speed）が同じ
+            key = (os.stat(sp).st_ino, json.dumps(mj, sort_keys=True), (int(n[:4]) + 1) // 2)      # 線の乱数（2コマ打ち）も同じ
+            if prev and prev[0] == key and os.path.exists(prev[1]):
+                out = os.path.join(DST, n); tmp = out + ".post_tmp.png"
+                if os.path.exists(tmp): os.remove(tmp)
+                os.link(prev[1], tmp); os.replace(tmp, out); prev = (key, out); continue
+            process(n); prev = (key, os.path.join(DST, n))
+        else:
+            process(n)
         if i % 50 == 0: print("post", n, "%d/%d" % (i + 1, len(todo)), flush=True)
     print("done", len(todo))
