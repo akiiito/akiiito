@@ -20,28 +20,32 @@ FPS = 24; DUR = 12.0; N = int(DUR * FPS)
 random.seed(7)
 
 # ---------------------------------------------------------------- 時間の設計
-T_APPEAR = 0.35      # 顔が見える（遠く）
-T_MOVE0 = 2.0        # 迫りはじめ
-T_STOP = 6.6         # ガラスの寸前で止まる
-T_EYES = 7.6         # 目がこちらへ動く
-T_FOG = 8.2          # ガラスがくもる（息）
+T_APPEAR = 0.35      # 顔が見える（遠く・暗がり）
+# ブランコのように「ぐん、ぐん、ぐん」：予兆 → 第1段 → 第2段 → 第3段。動く時間も間も、だんだん短く（2027-01-02 本人指示）
+STAGES = [(2.0, 1.2, 62.0, 40.0), (3.8, 0.85, 40.0, 21.0), (5.05, 0.55, 21.0, None)]   # (開始, 長さ, から, まで)
+T_STOP = 5.6         # ガラスの寸前で止まる（第3段の終わり）
+T_MOVE0 = 2.0
+T_EYES = 7.2         # 目がこちらへ動く
+T_FOG = 7.9          # ガラスがくもる（息）
 T_BACK = 10.0        # 離れていく
 Y_GLASS = 7.0
-R_HEAD = 2.6
-Y_FAR, Y_NEAR = 30.0, Y_GLASS + R_HEAD * 0.92 + 0.08
+R_HEAD = 5.5         # 頭の高さ 約10m：窓（2.2m）よりずっと大きい
+Y_FAR = 62.0
+Y_NEAR = Y_GLASS + R_HEAD * 1.02 + 0.08
 def smooth(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
+def surge(u):   # ぐん：出だしが速く、最後に少し行きすぎて戻る（慣性）
+    u = min(1, max(0, u)); e = 1 - (1 - u) ** 3
+    return e + 0.06 * math.sin(u * math.pi) * u
 def head_y(t):
-    if t < T_MOVE0: return Y_FAR
-    if t < T_STOP:   # 加速して近づき、最後の0.5秒でぐっと止まる（慣性：わずかに行きすぎて戻る）
-        u = (t - T_MOVE0) / (T_STOP - T_MOVE0)
-        e = u ** 2.6 if u < 0.88 else 0.88 ** 2.6 + (1 - 0.88 ** 2.6) * smooth((u - 0.88) / 0.12)
-        return Y_FAR + (Y_NEAR - Y_FAR) * e
-    if t < T_STOP + 0.5:
-        k = (t - T_STOP) / 0.5; return Y_NEAR - 0.05 * math.sin(k * math.pi) * (1 - k)
-    if t < T_BACK: return Y_NEAR + 0.015 * math.sin((t - T_STOP) * 1.3)   # ゆっくり呼吸
-    return Y_NEAR + (Y_FAR * 0.6 - Y_NEAR) * smooth((t - T_BACK) / 2.0) ** 1.6
+    y = Y_FAR
+    for a, d, y0, y1 in STAGES:
+        y1 = Y_NEAR if y1 is None else y1
+        if t >= a: y = y0 + (y1 - y0) * surge((t - a) / d)
+    if t < T_STOP: return y + 0.15 * math.sin(t * 2.1) * (1 - smooth((t - 1.0) / 4))   # 予兆：遠くでゆらり
+    if t < T_BACK: return Y_NEAR + 0.02 * math.sin((t - T_STOP) * 1.3)   # ゆっくり呼吸
+    return Y_NEAR + (Y_FAR * 0.7 - Y_NEAR) * smooth((t - T_BACK) / 2.0) ** 1.6
 def head_z(t):
-    return 1.9 + 0.08 * math.sin(t * 0.7) - 0.25 * smooth((t - T_MOVE0) / 4.0) * (1 if t < T_BACK else 1 - smooth((t - T_BACK) / 2))
+    return 0.85 + 0.1 * math.sin(t * 0.7)
 
 # ---------------------------------------------------------------- シーン
 sc = bpy.context.scene
@@ -158,34 +162,54 @@ bpy.ops.object.light_add(type="AREA", location=(0, Y_GLASS + 0.3, 2.4)); O = bpy
 O.data.energy = 700; O.data.size = 8; O.data.size_y = 0.5; O.data.shape = "RECTANGLE"; O.rotation_euler = (math.radians(-60), 0, 0); O.data.color = (0.85, 0.97, 1.0)
 
 # ---------------------------------------------------------------- 巨大な顔（大首：この作品の元の設計）
-skin = mat("skin", (0.72, 0.66, 0.6), 0.55, sss=0.15, bump=(14, 0.25))
+skin = mat("skin", (0.36, 0.31, 0.28), 0.6, sss=0.12, bump=(18, 0.35))
 hairm = mat("hair", (0.012, 0.012, 0.014), 0.6, bump=(40, 0.4))
-eyew = mat("eyew", (0.5, 0.46, 0.4), 0.15)
-iris = mat("iris", (0.02, 0.018, 0.016), 0.05)
-lipm = mat("lip", (0.32, 0.2, 0.19), 0.5)
+eyew = mat("eyew", (0.2, 0.17, 0.15), 0.08)   # 白目を見せない：くぼんだ暗い目（濡れた反射だけ）
+iris = mat("iris", (0.015, 0.012, 0.01), 0.03)
+lipm = mat("lip", (0.5, 0.4, 0.37), 0.5, bump=(20, 0.2))
 dark = mat("mouth", (0.01, 0.005, 0.005), 0.9)
 HEAD = bpy.data.objects.new("HEAD", None); sc.collection.objects.link(HEAD)
 def part(o): o.parent = HEAD; return o
 R = R_HEAD
-part(sph("face", (0, 0, 0), R, skin, 64, (0.82, 0.78, 1.0)))
+# 顔：1枚のつながった皮膚（高密度の球を、顔の形に押し出し・へこませる。貼り付けの球をやめる）
+def sculpt_face():
+    bpy.ops.mesh.primitive_uv_sphere_add(location=(0, 0, 0), radius=R, segments=220, ring_count=140); o = bpy.context.object; o.name = "face"
+    def g(u, v, cu, cv, su, sv): return math.exp(-(((u - cu) / su) ** 2 + ((v - cv) / sv) ** 2))
+    for vt in o.data.vertices:
+        p = vt.co.copy(); d = p.normalized(); u, v = d.x, d.z
+        front = max(0.0, -d.y) ** 1.5
+        h = 0.0
+        h += 0.2 * g(u, v, 0, -0.02, 0.07, 0.17) + 0.08 * g(u, v, 0, -0.16, 0.11, 0.05)          # 鼻
+        h -= 0.035 * (g(u, v, -0.055, -0.17, 0.025, 0.02) + g(u, v, 0.055, -0.17, 0.025, 0.02))   # 鼻の穴
+        for sx in (-1, 1):
+            h -= 0.17 * g(u, v, sx * 0.3, 0.15, 0.12, 0.085)                                     # 目のくぼみ
+            h += 0.05 * g(u, v, sx * 0.38, -0.08, 0.13, 0.1)                                     # ほお骨
+            h += 0.025 * g(u, v, sx * 0.3, 0.03, 0.1, 0.03)                                      # 下まぶたのたるみ
+            h -= 0.03 * g(u, v, sx * 0.2, -0.3, 0.04, 0.14)                                      # ほうれい線
+        h += 0.06 * g(u, v, 0, 0.3, 0.55, 0.05)                                                  # まゆの骨
+        h -= 0.05 * g(u, v, 0, -0.4, 0.2, 0.018)                                                 # 口の線
+        h += 0.03 * g(u, v, 0, -0.36, 0.17, 0.03) + 0.035 * g(u, v, 0, -0.45, 0.15, 0.035)      # くちびる
+        h += 0.05 * g(u, v, 0, -0.66, 0.16, 0.08)                                                # あご
+        h += 0.004 * math.sin(u * 90 + v * 13) * math.sin(v * 70) * (1 if v > 0.35 else 0.4)      # ひたいのしわ
+        k = 0.82 + 0.18 * (1 - front)                                                            # 前は平ら（顔の面）
+        vt.co = d * R * (k if d.y < 0 else 0.92) + d * R * h * front
+    o.data.materials.append(skin); bpy.ops.object.shade_smooth(); return o
+part(sculpt_face())
 part(sph("hair", (0, 0.35 * R, 0.25 * R), R * 1.08, hairm, 48, (0.92, 0.85, 1.0)))
-part(sph("hair_fr", (0, -0.35 * R, 0.78 * R), R * 0.62, hairm, 32, (1.3, 0.55, 0.32)))
-part(sph("nose", (0, -0.86 * R, -0.02 * R), R * 0.16, skin, 32, (0.7, 1.0, 1.1)))
-part(sph("lipU", (0, -0.74 * R, -0.36 * R), R * 0.2, lipm, 32, (1.5, 0.35, 0.22)))
-part(sph("lipL", (0, -0.72 * R, -0.45 * R), R * 0.19, lipm, 32, (1.4, 0.35, 0.22)))
-part(sph("mouth", (0, -0.8 * R, -0.405 * R), R * 0.18, dark, 32, (1.45, 0.1, 0.05)))
 EYES = []
 for sx in (-1, 1):
-    part(sph("socket", (sx * 0.3 * R, -0.66 * R, 0.16 * R), R * 0.17, mat("sock", (0.35, 0.25, 0.22), 0.7), 32, (1.25, 0.6, 0.75)))
-    e = part(sph("eye", (sx * 0.3 * R, -0.7 * R, 0.16 * R), R * 0.13, eyew, 32, (1.2, 0.9, 0.62)))
-    piv = bpy.data.objects.new("eyepiv", None); sc.collection.objects.link(piv); piv.parent = HEAD; piv.location = (sx * 0.3 * R, -0.62 * R, 0.16 * R)
-    ir = sph("iris", (0, -0.2 * R, 0), R * 0.085, iris, 32, (1, 0.35, 1)); ir.parent = piv
+    e = part(sph("eye", (sx * 0.3 * R, -0.69 * R, 0.15 * R), R * 0.1, eyew, 32, (1.15, 0.8, 0.6)))
+    piv = bpy.data.objects.new("eyepiv", None); sc.collection.objects.link(piv); piv.parent = HEAD; piv.location = (sx * 0.3 * R, -0.69 * R, 0.15 * R)
+    ir = sph("iris", (0, -0.07 * R, 0), R * 0.05, iris, 32, (1, 0.2, 1)); ir.parent = piv
     EYES.append(piv)
-    part(sph("lid", (sx * 0.3 * R, -0.69 * R, 0.215 * R), R * 0.15, skin, 32, (1.22, 0.92, 0.42)))   # 重いまぶた
-    part(sph("brow", (sx * 0.3 * R, -0.72 * R, 0.37 * R), R * 0.12, hairm, 16, (1.5, 0.35, 0.18)))
 # 顔を照らす光（店の光が、近づくほど当たる）
-bpy.ops.object.light_add(type="AREA", location=(0, Y_GLASS - 0.6, 1.8)); FL = bpy.context.object
-FL.data.size = 3; FL.data.color = (0.85, 0.97, 1.0)
+bpy.ops.object.light_add(type="AREA", location=(0, Y_GLASS + 0.2, 2.2)); FL = bpy.context.object   # 店の光：窓から外へ（遠いほど暗い＝物理の減衰）
+FL.data.size = 8; FL.data.size_y = 1.5; FL.data.shape = "RECTANGLE"; FL.data.color = (0.85, 0.97, 1.0); FL.data.energy = 900
+FL.rotation_euler = (math.radians(80), 0, 0)
+bpy.ops.object.light_add(type="AREA", location=(0, 40, 30)); NM = bpy.context.object   # 夜空のうすい光（遠くでも輪郭だけ見える）
+NM.data.size = 40; NM.data.energy = 6000;
+bpy.ops.object.light_add(type="SPOT", location=(9, 30, 9)); ST_ = bpy.context.object; ST_.data.energy = 60000; ST_.data.spot_size = math.radians(25); ST_.data.color = (1.0, 0.8, 0.55); ST_.data.shadow_soft_size = 1.0   # 道の街灯（遠くの顔の横を照らす）
+NM.data.color = (0.45, 0.55, 0.8); NM.rotation_euler = (math.radians(-160), 0, 0)
 
 # カメラ：人の目の高さ 1.6m・レジの中・少し下向き
 cam = bpy.data.cameras.new("cam"); C = bpy.data.objects.new("cam", cam); sc.collection.objects.link(C); sc.camera = C
@@ -194,12 +218,13 @@ C.location = (0.12, -0.35, 1.6)
 
 def pose(t):
     y, z = head_y(t), head_z(t)
-    HEAD.location = (0.05, y, z)
+    ST_.rotation_euler = (V((0.05, y, z + 1)) - ST_.location).to_track_quat("-Z", "Y").to_euler()
+    near = smooth((62.0 - y) / 45.0); HEAD.location = (0.05 + 1.65 * near, y, z - 0.35 * near)   # 近づくほど、片目が窓のまん中に
     vis = t >= T_APPEAR
     for o in HEAD.children_recursive: o.hide_render = not vis
     HEAD.rotation_euler = (math.radians(4), 0, math.radians(2.5 * math.sin(t * 0.5)))
     d = max(0.0, y - Y_GLASS)
-    FL.location = (0.05, y - R_HEAD - 0.3, z + R_HEAD + 1.2); FL.rotation_euler = (math.radians(-35), 0, 0); FL.data.energy = 250 + 900 * (1 - min(1, d / 30)) ** 2   # 顔の前：外の街灯＋店の光
+    pass
     # 目：はじめは少し下（店の中）を見て、T_EYES でこちらへ。離れるときはそのまま
     k = smooth((t - T_EYES) / 0.5)
     for i, p in enumerate(EYES):
@@ -209,12 +234,12 @@ def pose(t):
     fogo.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.55 * f
     fogo.hide_render = f < 0.01
     # カメラ：息をのむ。迫るあいだはわずかに後ろへ（体が固まる）、止まった瞬間はぴたっと止める
-    back = 0.06 * smooth((t - 3.5) / 3.0) * (1 - smooth((t - T_BACK) / 1.5))
+    back = 0.02 * smooth((t - 2.0) / 0.5) + 0.03 * smooth((t - 3.8) / 0.4) + 0.05 * smooth((t - 5.05) / 0.3); back *= (1 - smooth((t - T_BACK) / 1.5))   # 段ごとに、体がのけぞる * (1 - smooth((t - T_BACK) / 1.5))
     br = 0.004 * math.sin(t * 1.6) * (1 - 0.8 * smooth((t - 5.5) / 1.0)) * (0.2 + 0.8 * smooth((t - T_BACK) / 1.0) if t > 5.5 else 1)
     C.location = (0.12, -0.35 - back, 1.6 + br)
     look = V((0.0, 8.0, 1.25 - 0.06 * smooth((t - T_MOVE0) / 4.0)))
     C.rotation_euler = (look - C.location).to_track_quat("-Z", "Y").to_euler()
-    cam.lens = 18 + 1.5 * smooth((t - 5.0) / 2.0) * (1 - smooth((t - T_BACK) / 2.0))
+    cam.lens = 18 + 1.0 * smooth((t - 5.6) / 2.5) * (1 - smooth((t - T_BACK) / 2.0))
 
 def render(t, path):
     pose(t); tmp = path.replace(".png", "_tmp.png"); sc.render.filepath = tmp
